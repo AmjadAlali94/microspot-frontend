@@ -1,0 +1,50 @@
+:host {
+  display: inline-flex;
+}
+
+.btn {
+  height: 32px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--ms-r-sm);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+  background: rgba(61, 117, 244, 0.18);
+  border: 1px solid rgba(61, 117, 244, 0.4);
+  color: var(--ms-blue-ink);
+}
+.btn:hover {
+  background: rgba(61, 117, 244, 0.28);
+}
+
+.btn.secondary {
+  background: var(--ms-fill);
+  border-color: var(--ms-line-12);
+  color: var(--ms-ink);
+}
+.btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.btn.danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--ms-red-ink);
+}
+.btn.danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn i {
+  font-size: 15px;
+}

@@ -1,0 +1,30 @@
+<!-- legacy _fvMakeEl markup verbatim (ids → classes/bindings) -->
+<canvas class="bldfv-canvas" #cv></canvas>
+<div class="bldfv-title">
+  <b>{{ name || ('MAP.BUILDING' | translate) }}</b><span>{{ floorName(floor) }}</span>
+</div>
+<div class="bldfv-fls">
+  <button
+    class="bldfv-fl"
+    *ngFor="let f of floors"
+    [class.on]="f === floor"
+    (click)="selectFloor(f)"
+  >
+    {{ floorLabel(f) }}
+  </button>
+</div>
+<!-- v1099: the ONLY tool in here — hide the nearby ghost floors -->
+<button
+  class="bldfv-gh"
+  [class.off]="!ghosts"
+  [title]="'MAP.NEARBY_FLOORS' | translate"
+  (click)="toggleGhosts()"
+>
+  <i class="ti ti-stack-2"></i>
+</button>
+<button class="bldfv-x" [title]="'COMMON.BACK' | translate" (click)="close()">
+  <i class="ti ti-x"></i>
+</button>
+<div class="bldfv-hint">
+  <i class="ti ti-rotate-3d"></i>{{ 'MAP.FLOOR_VIEW_HINT' | translate }}
+</div>

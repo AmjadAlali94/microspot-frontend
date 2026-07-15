@@ -1,0 +1,31 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* legacy global reset (styles/map.css line 2) — dl-* sizes depend on it */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;background:#080d18;}
+
+/* global language toggle (app.component) — floats above every screen */
+.app-lang-toggle {
+  position: fixed;
+  bottom: 16px;
+  inset-inline-start: 16px; /* left in LTR, right in RTL */
+  z-index: 100002;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(10, 16, 34, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  font-family: Poppins, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s, transform 0.1s;
+}
+.app-lang-toggle:hover {
+  background: rgba(61, 117, 244, 0.35);
+  transform: scale(1.06);
+}

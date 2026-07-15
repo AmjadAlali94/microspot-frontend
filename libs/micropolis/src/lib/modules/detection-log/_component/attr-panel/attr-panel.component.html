@@ -1,0 +1,42 @@
+<div class="dl-attr-panel" *ngIf="f.type">
+  <ng-container *ngIf="f.type === 'person'">
+    <div class="dl-attr-group"><div class="dl-attr-lbl">{{ 'DETECTION_LOG.CLOTHING_COLOURS' | translate }}</div><div class="dl-attr-cards">
+      <div class="dl-acard" [class.on]="f.upper.length > 0" (click)="openColors('upper', $event)">
+        <span class="dl-acard-check"><i class="ti ti-check"></i></span>
+        <i class="ti ti-shirt dl-acard-icon"></i>
+        <div class="dl-acard-name">{{ 'DETECTION_LOG.UPPER_COLOUR' | translate }}</div>
+        <div class="dl-acard-dots" *ngIf="f.upper.length"><span class="dl-cdot" *ngFor="let c of dots(f.upper)" [style.background]="hex(c) || '#888'"></span></div>
+      </div>
+      <div class="dl-acard" [class.on]="f.lower.length > 0" (click)="openColors('lower', $event)">
+        <span class="dl-acard-check"><i class="ti ti-check"></i></span>
+        <i class="ti ti-arrow-bar-down dl-acard-icon"></i>
+        <div class="dl-acard-name">{{ 'DETECTION_LOG.LOWER_COLOUR' | translate }}</div>
+        <div class="dl-acard-dots" *ngIf="f.lower.length"><span class="dl-cdot" *ngFor="let c of dots(f.lower)" [style.background]="hex(c) || '#888'"></span></div>
+      </div>
+    </div></div>
+    <div class="dl-attr-group dim"><div class="dl-attr-lbl">{{ 'DETECTION_LOG.COMING_SOON' | translate }}</div><div class="dl-attr-cards">
+      <div class="dl-acard off"><i class="ti ti-mood-kid dl-acard-icon"></i><div class="dl-acard-name">{{ 'DETECTION_LOG.AGE' | translate }}</div></div>
+      <div class="dl-acard off"><i class="ti ti-hat-beanie dl-acard-icon"></i><div class="dl-acard-name">{{ 'DETECTION_LOG.HEADWEAR' | translate }}</div></div>
+      <div class="dl-acard off"><i class="ti ti-run dl-acard-icon"></i><div class="dl-acard-name">{{ 'DETECTION_LOG.BEHAVIOUR' | translate }}</div></div>
+    </div></div>
+  </ng-container>
+  <ng-container *ngIf="f.type === 'vehicle'">
+    <div class="dl-attr-group"><div class="dl-attr-lbl">{{ 'DETECTION_LOG.VEHICLE_TYPE' | translate }}</div><div class="dl-attr-cards">
+      <div class="dl-acard" *ngFor="let v of vtypes" [class.on]="f.vtypes.includes(v[0].toLowerCase())" (click)="toggleVtype(v[0])">
+        <span class="dl-acard-check"><i class="ti ti-check"></i></span>
+        <i class="ti dl-acard-icon" [ngClass]="v[1]"></i>
+        <div class="dl-acard-name">{{ ('DETECTION_LOG.VCLASS.' + v[0].toUpperCase()) | translate }}</div>
+      </div>
+    </div></div>
+    <div class="dl-attr-group"><div class="dl-attr-lbl">{{ 'DETECTION_LOG.COLOUR' | translate }}</div><div class="dl-attr-cards">
+      <div class="dl-acard" [class.on]="f.vcolors.length > 0" (click)="openColors('vcolors', $event)">
+        <span class="dl-acard-check"><i class="ti ti-check"></i></span>
+        <i class="ti ti-palette dl-acard-icon"></i>
+        <div class="dl-acard-name">{{ 'DETECTION_LOG.VEHICLE_COLOUR' | translate }}</div>
+        <div class="dl-acard-dots" *ngIf="f.vcolors.length"><span class="dl-cdot" *ngFor="let c of dots(f.vcolors)" [style.background]="hex(c) || '#888'"></span></div>
+      </div>
+    </div></div>
+    <div class="dl-attr-group dim"><div class="dl-attr-lbl">{{ 'DETECTION_LOG.TIP' | translate }}</div>
+      <div class="dl-attr-hint">{{ 'DETECTION_LOG.PLATE_TIP' | translate }}</div></div>
+  </ng-container>
+</div>

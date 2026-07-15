@@ -1,0 +1,36 @@
+<div class="dl-player" *ngIf="spec" (click)="onBackdrop($event)">
+  <div class="dl-player-card">
+    <div class="dl-player-head">
+      <div class="dl-player-title">{{ spec.title }}<span class="dl-player-sub">{{ spec.sub }}</span></div>
+      <button class="ppl-detail-close" style="position:static" (click)="close()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div class="dl-player-media" *ngIf="mode === 'live'">
+      <img [src]="feedSrc" alt="">
+      <span class="dl-card-live big">{{ 'RECORDINGS.PLAYER.LIVE' | translate }}</span>
+    </div>
+
+    <div class="dl-player-media dl-player-wait" *ngIf="mode === 'looking'">
+      <i class="ti ti-loader-2 cam-live-spin"></i> {{ 'RECORDINGS.PLAYER.LOOKING' | translate }}
+    </div>
+
+    <div class="dl-player-media" *ngIf="mode === 'video'">
+      <div class="rec-spot-wrap">
+        <video #vid [src]="videoSrc" controls autoplay (loadedmetadata)="onMeta()"></video>
+        <canvas #spotCanvas class="dl-video-spot"></canvas>
+      </div>
+      <button class="rec-spot-btn" *ngIf="spotAvailable" (click)="toggleSpot()">
+        <i class="ti ti-contrast"></i> {{ 'RECORDINGS.PLAYER.SPOTLIGHT' | translate }} {{ (spotOn ? 'RECORDINGS.PLAYER.ON' : 'RECORDINGS.PLAYER.OFF') | translate }}
+      </button>
+    </div>
+
+    <div class="dl-player-media dl-player-wait" *ngIf="mode === 'norec'">
+      <i class="ti ti-video-off"></i> {{ 'RECORDINGS.PLAYER.NO_REC' | translate }}
+      <span class="dl-player-hint">{{ 'RECORDINGS.PLAYER.NO_REC_HINT' | translate }}</span>
+    </div>
+
+    <div class="dl-player-media dl-player-wait" *ngIf="mode === 'unreachable'">
+      <i class="ti ti-plug-x"></i> {{ 'RECORDINGS.PLAYER.ENGINE_UNREACHABLE' | translate }}
+    </div>
+  </div>
+</div>

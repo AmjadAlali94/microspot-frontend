@@ -1,0 +1,108 @@
+<div class="robots-screen">
+  <main class="frame">
+    <div class="map" aria-hidden="true">
+      <div id="mapbox-map" class="mapbox-map"></div>
+    </div>
+
+    <header class="top">
+      <div class="left-title">
+        <button class="hamburger" [attr.aria-label]="'ROBOTS.OPEN_MENU' | translate"><i class="ti ti-menu-2"></i></button>
+        <span>{{ 'ROBOTS.MY_ROBOTS' | translate }}</span>
+        <span class="fleet-chip"><b>M02</b> <span id="fleet-count">8 units</span></span>
+      </div>
+      <div class="alerts"><i class="ti ti-bell-filled"></i><span>{{ 'ROBOTS.NEW_ALERTS' | translate }}</span><strong>543</strong></div>
+    </header>
+
+    <section class="hud" id="hud">
+      <section class="cards" id="cards" [attr.aria-label]="'ROBOTS.ROBOT_CARDS_ARIA' | translate"></section>
+
+      <section class="drawer" id="drawer" [attr.aria-label]="'ROBOTS.ROBOT_DRAWER_ARIA' | translate">
+        <button class="drawer-details" id="drawer-details" [title]="'ROBOTS.ROBOT_DETAILS_TIP' | translate"><i class="ti ti-history"></i><span>{{ 'ROBOTS.ROBOT_DETAILS' | translate }}</span></button>
+        <button class="drawer-x" id="drawer-x" [attr.aria-label]="'ROBOTS.CLOSE_DRAWER' | translate"><i class="ti ti-x"></i></button>
+
+        <div class="viewer" id="viewer" data-cam="front">
+          <div class="viewer-feed"></div>
+          <div class="viewer-offline"><span><i class="ti ti-video-off"></i>{{ 'ROBOTS.CAMERAS_OFFLINE' | translate }}</span></div>
+          <span class="vchip live">{{ 'ROBOTS.LIVE' | translate }}</span>
+          <button class="vchip setting" type="button"><i class="ti ti-settings" style="font-size:14px"></i>&nbsp;{{ 'ROBOTS.SETTING' | translate }}</button>
+          <span class="vchip stamp" id="cam-stamp">00:00:00</span>
+          <div class="cam-tabs" id="cam-tabs">
+            <button class="cam-tab on" data-cam="front">{{ 'ROBOTS.CAM.FRONT' | translate }}</button>
+            <button class="cam-tab" data-cam="rear">{{ 'ROBOTS.CAM.REAR' | translate }}</button>
+            <button class="cam-tab" data-cam="left">{{ 'ROBOTS.CAM.LEFT' | translate }}</button>
+            <button class="cam-tab" data-cam="right">{{ 'ROBOTS.CAM.RIGHT' | translate }}</button>
+            <button class="cam-tab" data-cam="cam5">{{ 'ROBOTS.CAM.CAM5' | translate }}</button>
+          </div>
+        </div>
+
+        <div class="mission">
+          <div class="mission-title" id="drawer-title">Mission Details</div>
+          <div id="drawer-body"></div>
+          <button class="get-in" id="drawer-action">Get In</button>
+        </div>
+
+        <div class="navprev idle" id="navprev">
+          <div class="navprev-map" id="navprev-map"></div>
+          <div class="navprev-idle"><span><i class="ti ti-route-off"></i><span id="navprev-idle-text">No active mission</span></span></div>
+          <span class="vchip type" id="navprev-type">Active Mission</span>
+          <span class="vchip name" id="navprev-name">City Walk Loop</span>
+          <div class="navprev-progress"><span id="navprev-bar"></span></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section class="hist" id="hist" [attr.aria-label]="'ROBOTS.DETAILS_HISTORY_ARIA' | translate">
+    <header class="hist-head">
+      <button class="hist-back" id="hist-back"><i class="ti ti-arrow-left"></i>{{ 'ROBOTS.BACK_TO_LIVE' | translate }}</button>
+      <div class="hist-id"><b id="hist-name">HQ-1</b><small>M-02/P · {{ 'ROBOTS.AUTONOMOUS_SWEEPER' | translate }}</small></div>
+      <span class="hist-chip"><i class="ti ti-road"></i>{{ 'ROBOTS.ODOMETER_TODAY' | translate }} <b id="hist-odo">—</b></span>
+      <span class="hist-chip"><i class="ti ti-flag-3"></i>{{ 'ROBOTS.MISSIONS_TODAY' | translate }} <b id="hist-missions">1 done · 1 running</b></span>
+      <span class="hist-chip" id="hist-statechip"><i class="ti ti-activity"></i>{{ 'ROBOTS.STATE' | translate }} <b id="hist-state">—</b></span>
+      <span class="hist-chip"><i class="ti ti-battery-3"></i>{{ 'ROBOTS.BATTERY' | translate }} <b id="hist-batt">—</b></span>
+      <span class="hist-mode" id="hist-mode"><span class="dot"></span><span id="hist-mode-text">HISTORY</span></span>
+    </header>
+
+    <div class="hist-main">
+      <div class="hist-mapwrap">
+        <div class="hist-map" id="hist-map"></div>
+        <div class="hist-legend">
+          <span class="lg"><span class="sw dash"></span>{{ 'ROBOTS.LEGEND_PLANNED' | translate }}</span>
+          <span class="lg"><span class="sw"></span>{{ 'ROBOTS.LEGEND_ACTUAL' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="hist-side">
+        <div class="hist-cams">
+          <div class="hist-cam-main" id="hist-cam-main">
+            <span class="rec"><span id="hist-rec-cam">Front</span> · <span id="hist-rec-time">--:--:--</span></span>
+            <span class="norec-msg"><span><i class="ti ti-video-off"></i><br>{{ 'ROBOTS.NO_RECORDING' | translate }}<br><small style="color:var(--muted)">{{ 'ROBOTS.POWERED_OFF' | translate }}</small></span></span>
+          </div>
+          <div class="hist-cam-thumbs" id="hist-cam-thumbs">
+            <button class="hist-cam-thumb on" data-hcam="front">{{ 'ROBOTS.CAM.FRONT' | translate }}</button>
+            <button class="hist-cam-thumb" data-hcam="rear">{{ 'ROBOTS.CAM.REAR' | translate }}</button>
+            <button class="hist-cam-thumb" data-hcam="left">{{ 'ROBOTS.CAM.LEFT' | translate }}</button>
+            <button class="hist-cam-thumb" data-hcam="right">{{ 'ROBOTS.CAM.RIGHT' | translate }}</button>
+            <button class="hist-cam-thumb" data-hcam="cam5">{{ 'ROBOTS.CAM.CAM5' | translate }}</button>
+          </div>
+        </div>
+
+        <div class="hist-log">
+          <h4>{{ 'ROBOTS.EVENT_LOG' | translate }}</h4>
+          <div class="hist-log-list" id="hist-log-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hist-tl">
+      <h4><span>{{ 'ROBOTS.TIMELINE' | translate }}</span><span id="hist-tl-range"></span></h4>
+      <button class="hist-live-btn" id="hist-live-btn">{{ 'ROBOTS.JUMP_TO_LIVE' | translate }}</button>
+      <div class="hist-track" id="hist-track">
+        <div class="hist-bands" id="hist-bands"></div>
+        <div class="hist-ticks" id="hist-ticks"></div>
+        <div class="hist-cursor" id="hist-cursor"><span class="bubble" id="hist-bubble">--:--</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>

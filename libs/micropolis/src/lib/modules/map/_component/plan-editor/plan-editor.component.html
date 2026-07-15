@@ -1,0 +1,116 @@
+<div class="pe-screen">
+  <div class="pe-topbar">
+    <button class="pe-back" (click)="backToMap()">
+      <i class="ti ti-arrow-left"></i> {{ 'MAP.BACK_TO_MAP' | translate }}
+    </button>
+    <div class="pe-title">{{ buildingName }}</div>
+    <button
+      class="pe-back pe-edit-btn"
+      *ngIf="!loading && !noModel"
+      (click)="editMode = true"
+    >
+      <i class="ti ti-pencil"></i> {{ 'MAP.EDIT_PLAN' | translate }}
+    </button>
+    <!-- legacy #bld3d-btn-fx → the viewer's FX panel toggle -->
+    <button
+      class="pe-back pe-fx-btn"
+      *ngIf="!loading && !noModel"
+      [class.active]="fxOpen"
+      (click)="toggleFx()"
+      [title]="'MAP.EFFECTS_TIP' | translate"
+    >
+      <i class="ti ti-sparkles"></i> {{ 'MAP.EFFECTS' | translate }}
+    </button>
+    <div class="pe-floor-tag" *ngIf="!loading && !noModel">
+      {{ floor === 1 ? ('MAP.GROUND' | translate) : (('MAP.FLOOR' | translate) + ' ' + (floor - 1)) }}
+    </div>
+  </div>
+
+  <!-- v495: FX control panel — legacy #bld3d-fx-panel (map.html 481–609),
+       rows data-driven (ids → bindings), values via resolveFxValues, full
+       object written back to the VERBATIM v699 key on every change -->
+  <div class="bld3d-fx-panel" *ngIf="fxOpen">
+    <div class="bld3d-fx-head">
+      <span>{{ 'MAP.EFFECTS_CAPS' | translate }}</span>
+      <button
+        class="bld3d-fx-close"
+        [attr.aria-label]="'COMMON.CLOSE' | translate"
+        (click)="fxOpen = false"
+      >
+        ×
+      </button>
+    </div>
+    <ng-container *ngFor="let r of fxRows">
+      <div class="bld3d-fx-sep" *ngIf="r.sep"></div>
+      <div class="bld3d-fx-section" *ngIf="r.section">{{ r.section | translate }}</div>
+      <div class="bld3d-fx-row" *ngIf="r.k">
+        <div class="bld3d-fx-label">
+          {{ r.label! | translate }} <b>{{ fx[r.k!] }}{{ r.unit }}</b>
+        </div>
+        <input
+          type="range"
+          class="bld3d-fx-slider"
+          #sl
+          [min]="r.min!"
+          [max]="r.max!"
+          [step]="r.step || 1"
+          [value]="fx[r.k!]"
+          (input)="onFx(r.k!, sl.value)"
+        />
+      </div>
+    </ng-container>
+    <button class="bld3d-fx-reset" (click)="fxReset()">{{ 'MAP.RESET_DEFAULTS' | translate }}</button>
+  </div>
+
+  <div class="pe-stage-host">
+    <canvas class="pe-3d-canvas"></canvas>
+
+    <!-- Building-Intel side panel = THE floor picker (the 3a stopgap pills
+         retired with it) + selected-floor widget + insights -->
+    <app-viewer-intel-panel
+      *ngIf="!loading && !noModel"
+      [gId]="gId"
+      [model]="modelRef"
+      [floor]="floor"
+      (floorChange)="selectFloor($event)"
+      (playCam)="onPlayCam($event)"
+    >
+    </app-viewer-intel-panel>
+  </div>
+
+  <!-- 3b: the 2.5D plan editor overlay («Edit plan») -->
+  <app-plan-editor-2d
+    *ngIf="editMode && !loading && !noModel"
+    [gId]="gId"
+    [model]="modelRef"
+    [floor]="floor"
+    (floorChange)="selectFloor($event)"
+    (exit)="onEditExit()"
+  >
+  </app-plan-editor-2d>
+
+  <!-- RTSP test modal (z 9000, above everything) -->
+  <app-stream-test-modal
+    *ngIf="streamCam"
+    [cam]="streamCam.el"
+    [gId]="gId"
+    [floor]="floor"
+    [elIdx]="streamCam.elIdx"
+    (closed)="streamCam = null"
+  >
+  </app-stream-test-modal>
+
+  <div class="pe-loading" *ngIf="loading">
+    <i class="ti ti-loader-2 pcl-spin"></i> {{ 'MAP.OPENING_EDITOR' | translate }}
+  </div>
+
+  <!-- G3 honest state: no cached model (deep link without visiting the map) -->
+  <div class="pe-nomodel" *ngIf="noModel">
+    <i class="ti ti-building-off"></i>
+    <div>{{ 'MAP.NO_MODEL_TITLE' | translate }}</div>
+    <div class="pe-nomodel-sub">
+      {{ 'MAP.NO_MODEL_SUB' | translate }}
+    </div>
+    <button class="pe-back" (click)="backToMap()">{{ 'MAP.GO_TO_MAP' | translate }}</button>
+  </div>
+</div>

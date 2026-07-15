@@ -1,0 +1,321 @@
+<div class="bld3d-prompt">
+  <div class="bld3d-prompt-head">
+    <h4 class="bld3d-prompt-title">{{ 'CAMERA_WIZARD.NAME_THIS_CAMERA' | translate }}</h4>
+    <button class="bld3d-prompt-x" type="button" [title]="'COMMON.CANCEL' | translate" (click)="cancel()">
+      <i class="ti ti-x"></i>
+    </button>
+  </div>
+
+  <div class="bld3d-ctx-chip">
+    <i class="ti ti-road"></i>
+    <div class="bld3d-ctx-meta">
+      <div class="bld3d-ctx-name">{{ seed.contextName }}</div>
+      <div class="bld3d-ctx-sub">{{ seed.contextSub }}</div>
+    </div>
+  </div>
+
+  <!-- 4 visible steps: synthetic completed Location (v765) + Direction/Setup/AI.
+       Connector done-states keep the legacy off-by-one (lines list includes the
+       injected Location line, so line i lights when step > i+1). -->
+  <div class="bld3d-stepper">
+    <div class="bld3d-step is-done" (click)="goStep(1)">
+      <div class="bld3d-step-dot"><span class="bld3d-step-num">1</span><i class="ti ti-check bld3d-step-check"></i></div>
+      <div class="bld3d-step-lbl">{{ 'CAMERA_WIZARD.LOCATION' | translate }}</div>
+    </div>
+    <div class="bld3d-step-line" [class.is-done]="step >= 2"></div>
+    <div class="bld3d-step" [class.is-active]="step === 1" [class.is-done]="step > 1" (click)="goStep(1)">
+      <div class="bld3d-step-dot"><span class="bld3d-step-num">2</span><i class="ti ti-check bld3d-step-check"></i></div>
+      <div class="bld3d-step-lbl">{{ 'CAMERA_WIZARD.DIRECTION' | translate }}</div>
+    </div>
+    <div class="bld3d-step-line" [class.is-done]="step >= 3"></div>
+    <div class="bld3d-step" [class.is-active]="step === 2" [class.is-done]="step > 2" (click)="goStep(2)">
+      <div class="bld3d-step-dot"><span class="bld3d-step-num">3</span><i class="ti ti-check bld3d-step-check"></i></div>
+      <div class="bld3d-step-lbl">{{ 'CAMERA_WIZARD.SETUP' | translate }}</div>
+    </div>
+    <div class="bld3d-step-line"></div>
+    <div class="bld3d-step" [class.is-active]="step === 3" (click)="goStep(3)">
+      <div class="bld3d-step-dot"><span class="bld3d-step-num">4</span><i class="ti ti-check bld3d-step-check"></i></div>
+      <div class="bld3d-step-lbl">{{ 'CAMERA_WIZARD.AI' | translate }}</div>
+    </div>
+  </div>
+
+  <div class="bld3d-prompt-body">
+    <!-- Camera name — above the step panels, always visible; Enter saves (D8) -->
+    <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.CAMERA_NAME' | translate }}</label>
+    <input type="text" class="bld3d-prompt-input" [placeholder]="'CAMERA_WIZARD.CAMERA_NAME_PH' | translate" autocomplete="off"
+           [(ngModel)]="name" (keydown.enter)="onNameEnter($event)">
+
+    <!-- STEP 1 — DIRECTION -->
+    <div class="bld3d-step-panel" [style.display]="step === 1 ? '' : 'none'">
+      <div class="bld3d-prompt-row bld3d-ptz">
+        <div class="bld3d-ptz-grid">
+          <div class="bld3d-ptz-card">
+            <div class="bld3d-ptz-title">{{ 'CAMERA_WIZARD.SIDE_VIEW_TILT' | translate }}</div>
+            <svg #ptzTilt width="100%" viewBox="0 0 252 188" style="display:block;overflow:hidden;"></svg>
+          </div>
+          <div class="bld3d-ptz-card">
+            <div class="bld3d-ptz-title">{{ 'CAMERA_WIZARD.TOP_VIEW_COMPASS' | translate }}</div>
+            <svg #ptzComp width="100%" viewBox="0 0 218 224" style="display:block;overflow:hidden;"></svg>
+          </div>
+        </div>
+        <div class="bld3d-ptz-controls">
+          <div class="bld3d-ptz-row">
+            <div class="bld3d-ptz-head"><span>{{ 'CAMERA_WIZARD.TILT' | translate }}</span><span class="bld3d-ptz-val">{{ tiltLabel }}</span></div>
+            <div class="bld3d-ptz-line">
+              <input type="range" min="-90" max="90" step="1" [value]="tilt" (input)="onPtz('tilt', $event)">
+              <div class="bld3d-ptz-num"><input type="number" min="-90" max="90" [value]="tilt" (input)="onPtz('tilt', $event)"><span>&deg;</span></div>
+            </div>
+            <div class="bld3d-ptz-hint">{{ 'CAMERA_WIZARD.TILT_HINT' | translate }}</div>
+          </div>
+          <div class="bld3d-ptz-row">
+            <div class="bld3d-ptz-head"><span>{{ 'CAMERA_WIZARD.HFOV' | translate }}</span><span class="bld3d-ptz-val">{{ fov }}&deg;</span></div>
+            <div class="bld3d-ptz-line">
+              <input type="range" min="10" max="170" step="1" [value]="fov" (input)="onPtz('fov', $event)">
+              <div class="bld3d-ptz-num"><input type="number" min="10" max="170" [value]="fov" (input)="onPtz('fov', $event)"><span>&deg;</span></div>
+            </div>
+            <div class="bld3d-ptz-hint">{{ 'CAMERA_WIZARD.HFOV_HINT' | translate }}</div>
+          </div>
+          <div class="bld3d-ptz-row">
+            <div class="bld3d-ptz-head"><span>{{ 'CAMERA_WIZARD.VFOV' | translate }}</span><span class="bld3d-ptz-val">{{ fovV }}&deg;</span></div>
+            <div class="bld3d-ptz-line">
+              <input type="range" min="10" max="140" step="1" [value]="fovV" (input)="onPtz('fovV', $event)">
+              <div class="bld3d-ptz-num"><input type="number" min="10" max="140" [value]="fovV" (input)="onPtz('fovV', $event)"><span>&deg;</span></div>
+            </div>
+            <div class="bld3d-ptz-hint">{{ 'CAMERA_WIZARD.VFOV_HINT' | translate }}</div>
+          </div>
+          <div class="bld3d-ptz-row">
+            <div class="bld3d-ptz-head"><span>{{ 'CAMERA_WIZARD.DIRECTION_COMPASS' | translate }}</span><span class="bld3d-ptz-val">{{ rotationLabel }}</span></div>
+            <div class="bld3d-ptz-line">
+              <input type="range" min="0" max="359" step="1" [value]="rotation" (input)="onPtz('rotation', $event)">
+              <div class="bld3d-ptz-num"><input type="number" min="0" max="359" [value]="rotation" (input)="onPtz('rotation', $event)"><span>&deg;</span></div>
+            </div>
+            <div class="bld3d-ptz-hint">{{ 'CAMERA_WIZARD.COMPASS_HINT' | translate }}</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /step 1 -->
+
+    <!-- STEP 2 — SETUP -->
+    <div class="bld3d-step-panel" [style.display]="step === 2 ? '' : 'none'">
+      <div class="bld3d-rtsp-paste">
+        <label class="bld3d-prompt-label bld3d-paste-label">
+          <i class="ti ti-link"></i>
+          <span>{{ 'CAMERA_WIZARD.HAVE_RTSP' | translate }}</span>
+          <span class="bld3d-paste-ok" [class.show]="pasteState === 'valid'"><i class="ti ti-check"></i> {{ 'CAMERA_WIZARD.PARSED' | translate }}</span>
+        </label>
+        <input type="text" class="bld3d-prompt-input" id="bld3d-rtsp-paste"
+               placeholder="rtsp://user:pass@192.168.1.100:554/stream1" autocomplete="off"
+               [class.is-valid]="pasteState === 'valid'" [class.is-invalid]="pasteState === 'invalid'"
+               [(ngModel)]="paste" (ngModelChange)="onPasteInput()">
+        <div class="bld3d-prompt-hint">{{ 'CAMERA_WIZARD.RTSP_PASTE_HINT' | translate }}</div>
+      </div>
+      <div class="bld3d-divider"><span>{{ 'CAMERA_WIZARD.OR_FILL_MANUALLY' | translate }}</span></div>
+
+      <div class="bld3d-sec-ttl"><i class="ti ti-server"></i>{{ 'CAMERA_WIZARD.CAMERA_CONNECTION' | translate }}</div>
+      <div class="bld3d-inp-row">
+        <div class="bld3d-field">
+          <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.IP_ADDRESS' | translate }}</label>
+          <input type="text" class="bld3d-prompt-input" placeholder="192.168.1.100" autocomplete="off"
+                 [(ngModel)]="ip" (ngModelChange)="updateRtspPreview()">
+        </div>
+        <div class="bld3d-field bld3d-field-port">
+          <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.PORT' | translate }}</label>
+          <input type="text" class="bld3d-prompt-input" placeholder="554" autocomplete="off"
+                 [(ngModel)]="port" (ngModelChange)="updateRtspPreview()">
+        </div>
+      </div>
+      <div class="bld3d-field">
+        <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.STREAM_PATH' | translate }}</label>
+        <input type="text" class="bld3d-prompt-input" placeholder="/stream1  or  /live/main" autocomplete="off"
+               [(ngModel)]="path" (ngModelChange)="updateRtspPreview()">
+      </div>
+      <div class="bld3d-inp-row">
+        <div class="bld3d-field">
+          <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.USERNAME' | translate }}</label>
+          <input type="text" class="bld3d-prompt-input" placeholder="admin" autocomplete="off"
+                 [(ngModel)]="user" (ngModelChange)="updateRtspPreview()">
+        </div>
+        <div class="bld3d-field">
+          <label class="bld3d-prompt-label">{{ 'CAMERA_WIZARD.PASSWORD' | translate }}</label>
+          <input type="password" class="bld3d-prompt-input" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="off"
+                 [(ngModel)]="pwd" (ngModelChange)="updateRtspPreview()">
+        </div>
+      </div>
+      <div class="bld3d-rtsp-prev" [class.empty]="!composed">
+        {{ composed || ('CAMERA_WIZARD.RTSP_PREVIEW_EMPTY' | translate) }}
+      </div>
+
+      <div class="bld3d-sec-ttl"><i class="ti ti-video"></i>{{ 'CAMERA_WIZARD.CODEC' | translate }}</div>
+      <div class="bld3d-chips">
+        <span class="bld3d-chip" [class.on]="codec === 'H.264'" (click)="setCodec('H.264')">H.264</span>
+        <span class="bld3d-chip" [class.on]="codec === 'H.265'" (click)="setCodec('H.265')">H.265</span>
+        <span class="bld3d-chip" [class.on]="codec === 'Auto'" (click)="setCodec('Auto')">Auto</span>
+      </div>
+
+      <div class="bld3d-connect-row">
+        <button class="bld3d-connect-btn" type="button" [disabled]="testing" [class.is-loading]="testing" (click)="testConnection()">
+          <i class="ti" [class.ti-loader]="testing" [class.rtsp-spin]="testing" [class.ti-plug-connected]="!testing"></i>
+          <span>{{ testLabel }}</span>
+        </button>
+        <div class="bld3d-status-badge"
+             [class.is-online]="status === 'online'"
+             [class.is-checking]="status === 'checking'"
+             [class.is-offline]="status === 'offline'">
+          <span class="bld3d-status-dot"></span>
+          <span class="bld3d-status-lbl">{{ (status === 'online' ? 'CAMERA_WIZARD.STATUS_ONLINE' : status === 'checking' ? 'CAMERA_WIZARD.STATUS_CHECKING' : 'CAMERA_WIZARD.STATUS_OFFLINE') | translate }}</span>
+        </div>
+      </div>
+
+      <div class="bld3d-preview" *ngIf="previewKind">
+        <img class="bld3d-preview-img" *ngIf="previewKind === 'mjpeg'" [src]="previewUrl" alt="stream">
+        <iframe class="bld3d-preview-yt" *ngIf="previewKind === 'youtube'" [src]="previewSafeUrl"
+                frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <div class="bld3d-preview-err" *ngIf="previewKind === 'error'">
+          <i class="ti ti-alert-triangle"></i>
+          <div class="bld3d-preview-err-ttl">{{ 'CAMERA_WIZARD.PROXY_UNREACHABLE' | translate }}</div>
+          <div class="bld3d-preview-err-sub">{{ 'CAMERA_WIZARD.PROXY_UNREACHABLE_SUB' | translate }}</div>
+        </div>
+        <div class="bld3d-preview-overlay">
+          <span class="bld3d-live-badge"><span class="bld3d-live-dot"></span>{{ 'CAMERA_WIZARD.LIVE' | translate }}</span>
+          <span class="bld3d-preview-clock">{{ previewClock }}</span>
+        </div>
+        <div class="bld3d-preview-foot">
+          <span class="bld3d-preview-name">{{ name.trim() || ('COMMON.CAMERA' | translate) }}</span>
+          <span class="bld3d-preview-res">720p &middot; 30fps</span>
+        </div>
+      </div>
+    </div><!-- /step 2 -->
+
+    <!-- STEP 3 — AI (per-camera Microspot settings, v1112 hierarchy) -->
+    <div class="bld3d-step-panel" [style.display]="step === 3 ? '' : 'none'">
+      <div class="bld3d-acc" [class.open]="accPeople">
+        <div class="bld3d-acc-head" (click)="accPeople = !accPeople">
+          <i class="ti ti-user-scan bld3d-acc-ico"></i>
+          <span class="bld3d-acc-ttl">{{ 'CAMERA_WIZARD.PEOPLE' | translate }}</span>
+          <i class="ti ti-chevron-down bld3d-acc-chev"></i>
+        </div>
+        <div class="bld3d-acc-body">
+          <div class="bld3d-tog-row" (click)="toggleFeat('people')">
+            <div class="bld3d-tog-row-l"><i class="ti ti-user-search"></i><span>{{ 'CAMERA_WIZARD.PEOPLE_DETECTION' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.PEOPLE_DETECTION_DESC' | translate }}</em></span></div>
+            <div class="bld3d-tog-sm" [class.off]="!ai.people"></div>
+          </div>
+          <div class="bld3d-ai-sub" [class.is-off]="!ai.people">
+            <div class="bld3d-ai-slider">
+              <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.PERSON_CONFIDENCE' | translate }}</span><b>{{ fmtAi('person_conf') }}</b></div>
+              <input type="range" min="0.10" max="0.90" step="0.05" [value]="aiNum('person_conf')" (input)="onAiSlider('person_conf', $event)">
+              <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.PERSON_CONFIDENCE_HINT' | translate }}</div>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('person_colors')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-palette"></i><span>{{ 'CAMERA_WIZARD.CLOTHING_COLOURS' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.CLOTHING_COLOURS_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.person_colors"></div>
+            </div>
+            <div class="bld3d-ai-sub" [class.is-off]="!(ai.people && ai.person_colors)">
+              <div class="bld3d-ai-slider">
+                <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.CLOTHING_CONFIDENCE' | translate }}</span><b>{{ fmtAi('conf') }}</b></div>
+                <input type="range" min="0.05" max="0.90" step="0.05" [value]="aiNum('conf')" (input)="onAiSlider('conf', $event)">
+                <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.CLOTHING_CONFIDENCE_HINT' | translate }}</div>
+              </div>
+              <div class="bld3d-tog-row" (click)="toggleFeat('col_pose')">
+                <div class="bld3d-tog-row-l"><i class="ti ti-yoga"></i><span>{{ 'CAMERA_WIZARD.COLOUR_POSE' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.COLOUR_POSE_DESC' | translate }}</em></span></div>
+                <div class="bld3d-tog-sm" [class.off]="!ai.col_pose"></div>
+              </div>
+              <div class="bld3d-tog-row" (click)="toggleFeat('col_sam')">
+                <div class="bld3d-tog-row-l"><i class="ti ti-wand"></i><span>{{ 'CAMERA_WIZARD.COLOUR_SAM' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.COLOUR_SAM_DESC' | translate }}</em></span></div>
+                <div class="bld3d-tog-sm" [class.off]="!ai.col_sam"></div>
+              </div>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('face')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-face-id"></i><span>{{ 'CAMERA_WIZARD.FACE_RECOGNITION' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.FACE_RECOGNITION_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.face"></div>
+            </div>
+            <div class="bld3d-ai-sub" [class.is-off]="!(ai.people && ai.face)">
+              <div class="bld3d-ai-slider">
+                <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.MATCH_STRICTNESS' | translate }}</span><b>{{ fmtAi('face_thresh') }}</b></div>
+                <input type="range" min="0.20" max="0.75" step="0.01" [value]="aiNum('face_thresh')" (input)="onAiSlider('face_thresh', $event)">
+                <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.MATCH_STRICTNESS_HINT' | translate }}</div>
+              </div>
+              <div class="bld3d-ai-slider">
+                <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.RECOGNITION_RATE' | translate }}</span><b>{{ fmtAi('face_hz') }}</b></div>
+                <input type="range" min="2" max="15" step="1" [value]="aiNum('face_hz')" (input)="onAiSlider('face_hz', $event)">
+                <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.RECOGNITION_RATE_HINT' | translate }}</div>
+              </div>
+              <div class="bld3d-ai-slider">
+                <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.DETECTOR_RESOLUTION' | translate }}</span><b>{{ fmtAi('face_det') }}</b></div>
+                <input type="range" min="640" max="1920" step="320" [value]="aiNum('face_det')" (input)="onAiSlider('face_det', $event)">
+                <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.DETECTOR_RESOLUTION_HINT' | translate }}</div>
+              </div>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('body_reid')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-body-scan"></i><span>{{ 'CAMERA_WIZARD.BODY_REID' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.BODY_REID_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.body_reid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bld3d-acc" [class.open]="accVehicles">
+        <div class="bld3d-acc-head" (click)="accVehicles = !accVehicles">
+          <i class="ti ti-car bld3d-acc-ico"></i>
+          <span class="bld3d-acc-ttl">{{ 'CAMERA_WIZARD.VEHICLES' | translate }}</span>
+          <i class="ti ti-chevron-down bld3d-acc-chev"></i>
+        </div>
+        <div class="bld3d-acc-body">
+          <div class="bld3d-tog-row" (click)="toggleFeat('vehicles')">
+            <div class="bld3d-tog-row-l"><i class="ti ti-car"></i><span>{{ 'CAMERA_WIZARD.VEHICLE_DETECTION' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.VEHICLE_DETECTION_DESC' | translate }}</em></span></div>
+            <div class="bld3d-tog-sm" [class.off]="!ai.vehicles"></div>
+          </div>
+          <div class="bld3d-ai-sub" [class.is-off]="!ai.vehicles">
+            <div class="bld3d-ai-slider">
+              <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.VEHICLE_CONFIDENCE' | translate }}</span><b>{{ fmtAi('vehicle_conf') }}</b></div>
+              <input type="range" min="0.25" max="0.90" step="0.05" [value]="aiNum('vehicle_conf')" (input)="onAiSlider('vehicle_conf', $event)">
+              <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.VEHICLE_CONFIDENCE_HINT' | translate }}</div>
+            </div>
+            <div class="bld3d-ai-slider">
+              <div class="bld3d-ai-slider-top"><span>{{ 'CAMERA_WIZARD.MIN_VEHICLE_SIZE' | translate }}</span><b>{{ fmtAi('vehicle_min_area') }}</b></div>
+              <input type="range" min="0" max="0.05" step="0.001" [value]="aiNum('vehicle_min_area')" (input)="onAiSlider('vehicle_min_area', $event)">
+              <div class="bld3d-ai-hint">{{ 'CAMERA_WIZARD.MIN_VEHICLE_SIZE_HINT' | translate }}</div>
+            </div>
+            <div class="bld3d-sub-ttl" style="margin-top:2px">{{ 'CAMERA_WIZARD.TYPES_TO_DETECT' | translate }}</div>
+            <div class="bld3d-chips">
+              <span class="bld3d-chip" *ngFor="let vc of vclasses" [class.on]="vcOn(vc)" (click)="toggleVc(vc)">{{ ('CAMERA_WIZARD.VCLASS.' + vc.toUpperCase()) | translate }}</span>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('vehicle_colors')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-palette"></i><span>{{ 'CAMERA_WIZARD.VEHICLE_COLOUR' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.VEHICLE_COLOUR_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.vehicle_colors"></div>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('vehicle_fine')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-car-suv"></i><span>{{ 'CAMERA_WIZARD.FINE_VEHICLE_TYPES' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.FINE_VEHICLE_TYPES_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.vehicle_fine"></div>
+            </div>
+            <div class="bld3d-tog-row" (click)="toggleFeat('lpr')">
+              <div class="bld3d-tog-row-l"><i class="ti ti-license"></i><span>{{ 'CAMERA_WIZARD.LPR' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.LPR_DESC' | translate }}</em></span></div>
+              <div class="bld3d-tog-sm" [class.off]="!ai.lpr"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bld3d-acc" [class.open]="accRecording">
+        <div class="bld3d-acc-head" (click)="accRecording = !accRecording">
+          <i class="ti ti-video bld3d-acc-ico"></i>
+          <span class="bld3d-acc-ttl">{{ 'CAMERA_WIZARD.RECORDING' | translate }}</span>
+          <i class="ti ti-chevron-down bld3d-acc-chev"></i>
+        </div>
+        <div class="bld3d-acc-body">
+          <div class="bld3d-tog-row" (click)="toggleFeat('recording')">
+            <div class="bld3d-tog-row-l"><i class="ti ti-video"></i><span>{{ 'CAMERA_WIZARD.SMART_RECORDING' | translate }}<em class="bld3d-tog-desc">{{ 'CAMERA_WIZARD.SMART_RECORDING_DESC' | translate }}</em></span></div>
+            <div class="bld3d-tog-sm" [class.off]="!ai.recording"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /step 3 -->
+  </div>
+
+  <div class="bld3d-prompt-foot">
+    <button class="bld3d-prompt-btn bld3d-prompt-btn-ghost" type="button" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
+    <button class="bld3d-prompt-btn bld3d-prompt-btn-ghost" type="button" *ngIf="step > 1" (click)="goStep(step - 1)"><i class="ti ti-arrow-left"></i> {{ 'COMMON.BACK' | translate }}</button>
+    <div class="bld3d-foot-spacer"></div>
+    <button class="bld3d-prompt-btn bld3d-prompt-btn-go" type="button" *ngIf="step < 3" (click)="goStep(step + 1)">{{ 'CAMERA_WIZARD.NEXT' | translate }} <i class="ti ti-arrow-right"></i></button>
+    <button class="bld3d-prompt-btn bld3d-prompt-btn-go" type="button" *ngIf="step === 3" [disabled]="saveBusy" (click)="save()">{{ (saveBusy ? 'CAMERA_WIZARD.CHECKING_CAMERA' : 'COMMON.SAVE') | translate }}</button>
+  </div>
+</div>

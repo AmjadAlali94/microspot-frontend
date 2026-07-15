@@ -1,0 +1,66 @@
+<div class="dash-result-bar">
+  <span class="cam-result-count" *ngIf="svc.err">{{ 'COMMON.ENGINE_OFFLINE' | translate }}</span>
+  <span class="cam-result-count" *ngIf="!svc.err && !svc.loaded">…</span>
+  <span class="cam-result-count" *ngIf="!svc.err && svc.loaded">
+    <strong>{{ svc.items.length.toLocaleString() }}</strong>&nbsp;{{ 'PEOPLE.KNOWN.IN_DATASET' | translate }}
+    <ng-container *ngIf="!svc.legacy && svc.meta.has_model">
+      <span style="opacity:0.5">·</span> <strong>{{ (svc.meta.model_people || 0).toLocaleString() }}</strong>&nbsp;{{ 'PEOPLE.KNOWN.IN_MODEL_COUNT' | translate }}
+      <span style="opacity:0.5">·</span> <strong>{{ (svc.meta.model_prints || 0).toLocaleString() }}</strong>&nbsp;{{ 'PEOPLE.KNOWN.FACEPRINTS' | translate }}
+      <ng-container *ngIf="svc.meta.pending_photos || svc.meta.pending_removed">
+        <span style="opacity:0.5">·</span>
+        <span class="ppl-newph big">
+          <ng-container *ngIf="svc.meta.pending_photos">{{ svc.meta.pending_photos }} {{ 'PEOPLE.KNOWN.NEW_PHOTOS' | translate }}</ng-container>
+          <ng-container *ngIf="svc.meta.pending_photos && svc.meta.pending_removed"> · </ng-container>
+          <ng-container *ngIf="svc.meta.pending_removed">{{ svc.meta.pending_removed }} {{ 'PEOPLE.KNOWN.REMOVED' | translate }}</ng-container>
+          — {{ 'PEOPLE.KNOWN.FROM' | translate }} {{ svc.meta.pending_people }} {{ 'PEOPLE.KNOWN.PEOPLE_WAITING' | translate }}</span>
+      </ng-container>
+    </ng-container>
+    <span *ngIf="svc.legacy" style="opacity:0.55">{{ 'PEOPLE.KNOWN.LEGACY_NOTE' | translate }}</span>
+  </span>
+  <span class="ppl-train-strip">
+    <ng-container *ngIf="train as st">
+      <ng-container *ngIf="st.running">
+        <i class="ti ti-loader-2 cam-live-spin"></i> {{ 'PEOPLE.KNOWN.TRAINING' | translate }}
+        <ng-container *ngIf="st.total_photos">{{ st.photos }}/{{ st.total_photos }} {{ 'PEOPLE.KNOWN.PHOTOS' | translate }}</ng-container>
+        <ng-container *ngIf="!st.total_photos">{{ 'PEOPLE.KNOWN.STARTING' | translate }}</ng-container>
+        <ng-container *ngIf="st.people"> · {{ st.people }} {{ 'PEOPLE.KNOWN.PEOPLE_UNIT' | translate }}</ng-container>
+        · {{ (st.elapsed || 0) | number:'1.0-0' }}s
+      </ng-container>
+      <span class="ppl-train-ok" *ngIf="!st.running && st.done && st.ok">
+        <i class="ti ti-circle-check"></i> {{ 'PEOPLE.KNOWN.MODEL_UPDATED' | translate }} {{ st.people || 0 }} {{ 'PEOPLE.KNOWN.PEOPLE_UNIT' | translate }} · {{ st.faceprints || 0 }} {{ 'PEOPLE.KNOWN.FACEPRINTS' | translate }}
+      </span>
+      <span class="ppl-train-err" *ngIf="!st.running && st.done && !st.ok">
+        <i class="ti ti-alert-triangle"></i> {{ 'PEOPLE.KNOWN.TRAINING_FAILED' | translate }}<ng-container *ngIf="st.error"> — {{ st.error }}</ng-container>
+      </span>
+    </ng-container>
+  </span>
+</div>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>{{ 'PEOPLE.KNOWN.COL_PERSON' | translate }}</th><th>{{ 'PEOPLE.KNOWN.COL_PHOTOS' | translate }}</th><th>{{ 'PEOPLE.KNOWN.COL_FACEPRINTS' | translate }}</th><th>{{ 'PEOPLE.KNOWN.COL_MODEL' | translate }}</th></tr></thead>
+    <tbody>
+      <tr *ngIf="svc.err"><td colspan="4" class="ppl-empty"><i class="ti ti-plug-x"></i> {{ 'PEOPLE.KNOWN.EMPTY_OFFLINE' | translate }}</td></tr>
+      <tr *ngIf="!svc.err && !svc.loaded"><td colspan="4" class="ppl-empty">{{ 'COMMON.LOADING' | translate }}</td></tr>
+      <tr *ngIf="!svc.err && svc.loaded && !rows.length"><td colspan="4" class="ppl-empty">{{ 'PEOPLE.KNOWN.NO_MATCH' | translate }}</td></tr>
+      <tr class="ppl-row" *ngFor="let c of (svc.err ? [] : rows); trackBy: trackByName"
+          [class.row-highlight]="svc.sel === c.name" style="cursor:pointer" (click)="open(c)">
+        <td><div class="ppl-cell-id">
+          <span class="ppl-thumb-wrap">
+            <span class="ppl-thumb ppl-thumb-empty"><i class="ti ti-user"></i></span>
+            <img class="ppl-thumb" *ngIf="thumbUrl(c)" [src]="thumbUrl(c)" loading="lazy" (error)="thumbFailed.add(c.name)" alt="">
+          </span>
+          <span class="ppl-name">{{ c.display || c.name }}</span>
+        </div></td>
+        <td class="ppl-num">{{ c.photos != null ? c.photos : '—' }}
+          <span class="ppl-newph" *ngIf="c.new_photos">+{{ c.new_photos }} {{ 'PEOPLE.KNOWN.NEW' | translate }}</span></td>
+        <td class="ppl-num">{{ c.faceprints != null ? c.faceprints : '—' }}</td>
+        <td>
+          <span class="ppl-dim" *ngIf="svc.legacy">—</span>
+          <span class="ppl-badge ok" *ngIf="!svc.legacy && c.enrolled">{{ 'PEOPLE.KNOWN.IN_MODEL' | translate }}</span>
+          <span class="ppl-badge warn" *ngIf="!svc.legacy && !c.enrolled">{{ 'PEOPLE.KNOWN.NEEDS_TRAINING' | translate }}</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

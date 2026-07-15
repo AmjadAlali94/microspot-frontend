@@ -1,0 +1,28 @@
+<div class="idn-review" *ngIf="!svc.err && svc.review.length">
+  <div class="idn-rev-head"><i class="ti ti-arrows-join"></i>
+    {{ 'PEOPLE.DETECTED.DUP_TITLE' | translate }} <b>{{ svc.review.length }}</b> {{ 'PEOPLE.DETECTED.DUP_PENDING' | translate }}
+    <span class="ppl-dim" *ngIf="svc.review.length > SHOW">({{ 'PEOPLE.DETECTED.SHOWING_FIRST' | translate }} {{ SHOW }})</span>
+  </div>
+  <div class="idn-rev-card" *ngFor="let m of items">
+    <ng-container *ngFor="let s of ['a', 'b']; let first = first">
+      <div class="idn-rev-side" (click)="svc.openDetail(side(m, $any(s)).global_id)" *ngIf="first || true">
+        <span class="idn-th-wrap idn-th-sm"><i class="ti ti-user"></i>
+          <img *ngIf="side(m, $any(s)).global_id && !thumbFailed.has(side(m, $any(s)).global_id)"
+            [src]="svc.thumbUrl(side(m, $any(s)).global_id)" loading="lazy"
+            (error)="thumbFailed.add(side(m, $any(s)).global_id)" alt=""></span>
+        <div class="idn-name-wrap">
+          <span class="idn-name">{{ side(m, $any(s)).identity_name || ('PEOPLE.DETECTED.UNKNOWN_NAME' | translate) }}</span>
+          <span class="idn-sub">{{ side(m, $any(s)).last_camera || '—' }} · {{ when(side(m, $any(s)).last_seen) }}</span>
+        </div>
+      </div>
+      <div class="idn-rev-mid" *ngIf="first">
+        <span class="idn-rev-pct" [class.hi]="pct(m) >= 80">{{ pct(m) }}%</span>
+        <span class="idn-rev-why">{{ m.reason ? m.reason : ('PEOPLE.DETECTED.SIMILAR' | translate) }}</span>
+      </div>
+    </ng-container>
+    <div class="idn-rev-actions">
+      <button class="dash-btn secondary idn-rev-merge" (click)="resolve(m, 'merge')"><i class="ti ti-arrows-join"></i> {{ 'PEOPLE.DETECTED.SAME_PERSON' | translate }}</button>
+      <button class="dash-btn secondary" (click)="resolve(m, 'reject')"><i class="ti ti-x"></i> {{ 'PEOPLE.DETECTED.NOT_SAME' | translate }}</button>
+    </div>
+  </div>
+</div>

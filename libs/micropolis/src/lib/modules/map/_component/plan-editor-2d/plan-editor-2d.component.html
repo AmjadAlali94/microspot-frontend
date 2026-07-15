@@ -1,0 +1,896 @@
+<!-- legacy #bld3d-plan-overlay markup (map.html 746–866 + 943–1005), ids →
+     bindings -->
+<section class="bld3d-plan-overlay" style="display: flex">
+  <div class="bld3d-plan-head">
+    <button class="bld3d-back" [title]="'MAP.BACK_TO_3D' | translate" (click)="exit.emit()">
+      <i class="ti ti-arrow-left"></i>
+    </button>
+    <div class="bld3d-plan-title">
+      {{ 'MAP.FLOOR' | translate }} <span>{{ floorLabel(floor) }}</span> {{ 'MAP.PLAN' | translate }}
+    </div>
+    <!-- v1112: floor slider inside the editor -->
+    <div class="bld3d-plan-floornav" [title]="'MAP.SWITCH_FLOOR' | translate">
+      <i class="ti ti-stack-2"></i>
+      <input
+        type="range"
+        min="1"
+        [max]="floorCount"
+        step="1"
+        [value]="floor"
+        #flnav
+        (input)="onFloorNav(flnav.value)"
+      />
+      <span class="bld3d-plan-floornav-val">{{ floorLabel(floor) }}</span>
+    </div>
+    <!-- legacy #bld3d-floor-color-wrap (map.html 751–754) -->
+    <label
+      [title]="'MAP.FLOOR_COLOUR' | translate"
+      style="
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 0 8px;
+        cursor: pointer;
+        flex: 0 0 auto;
+      "
+    >
+      <i class="ti ti-paint" style="font-size: 15px; opacity: 0.8"></i>
+      <input
+        type="color"
+        #fcol
+        [value]="st.floorColorHex"
+        (input)="onFloorColor(fcol.value)"
+        style="
+          width: 24px;
+          height: 22px;
+          padding: 0;
+          border: none;
+          background: transparent;
+          border-radius: 6px;
+          cursor: pointer;
+        "
+      />
+    </label>
+    <!-- legacy #bld3d-scene-settings (map.html 755–757) -->
+    <button
+      class="bld3d-back"
+      [title]="'MAP.SCENE_SETTINGS_TIP' | translate"
+      style="flex: 0 0 auto"
+      (click)="toggleScene()"
+    >
+      <i class="ti ti-adjustments"></i>
+    </button>
+    <div class="bld3d-tool-bar">
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'select'"
+        (click)="setTool('select')"
+        [title]="'MAP.TOOL_SELECT_TIP' | translate"
+      >
+        <i class="ti ti-pointer"></i> {{ 'MAP.TOOL_SELECT' | translate }}
+      </button>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'direct'"
+        (click)="setTool('direct')"
+        [title]="'MAP.TOOL_DIRECT_TIP' | translate"
+      >
+        <i class="ti ti-pin"></i> {{ 'MAP.TOOL_DIRECT' | translate }}
+      </button>
+      <span class="bld3d-tool-sep"></span>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'wall'"
+        (click)="setTool('wall')"
+        [title]="'MAP.TOOL_WALL_TIP' | translate"
+      >
+        <i class="ti ti-pencil"></i> {{ 'MAP.TOOL_WALL' | translate }}
+      </button>
+      <select
+        class="bld3d-rail-select"
+        [(ngModel)]="wallKind"
+        (ngModelChange)="onWallKind($event)"
+        [title]="'MAP.WALL_TYPE_TIP' | translate"
+      >
+        <option value="solid">{{ 'MAP.WALL_SOLID' | translate }}</option>
+        <option value="glass">{{ 'MAP.WALL_GLASS' | translate }}</option>
+        <option value="rail">{{ 'MAP.WALL_RAILING' | translate }}</option>
+        <option value="hidden">{{ 'MAP.WALL_HIDDEN' | translate }}</option>
+      </select>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'door'"
+        (click)="setTool('door')"
+        [title]="'MAP.TOOL_DOOR_TIP' | translate"
+      >
+        <i class="ti ti-door"></i> {{ 'MAP.TOOL_DOOR' | translate }}
+      </button>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'stairs'"
+        (click)="setTool('stairs')"
+        [title]="'MAP.TOOL_STAIRS_TIP' | translate"
+      >
+        <i class="ti ti-stairs"></i> {{ 'MAP.TOOL_STAIRS' | translate }}
+      </button>
+      <select
+        class="bld3d-rail-select"
+        [(ngModel)]="stairKind"
+        (ngModelChange)="onStairKind($event)"
+        [title]="'MAP.STAIR_TYPE_TIP' | translate"
+      >
+        <option value="straight">{{ 'MAP.STAIR_STRAIGHT' | translate }}</option>
+        <option value="l">{{ 'MAP.STAIR_L' | translate }}</option>
+        <option value="u">{{ 'MAP.STAIR_U' | translate }}</option>
+        <option value="spiral">{{ 'MAP.STAIR_SPIRAL' | translate }}</option>
+      </select>
+      <!-- legacy stair controls (map.html 811–823): visible when the Stairs
+           tool is active OR a stairs element is selected; every change
+           funnels through applyStairToSelected (legacy _applyStairToSelected) -->
+      <ng-container *ngIf="showStair">
+        <input
+          type="number"
+          min="2"
+          max="40"
+          step="1"
+          [title]="'MAP.STAIR_STEPS_TIP' | translate"
+          class="pe2d-stair-num"
+          style="width: 54px"
+          [value]="st.stairSteps"
+          #sSteps
+          (input)="onStairSteps(sSteps.value)"
+        />
+        <input
+          type="number"
+          min="0.5"
+          max="20"
+          step="0.1"
+          [title]="'MAP.STAIR_RISE_TIP' | translate"
+          class="pe2d-stair-num"
+          style="width: 60px"
+          [value]="st.stairRise"
+          #sRise
+          (input)="onStairRise(sRise.value)"
+        />
+        <input
+          type="number"
+          min="0.5"
+          max="6"
+          step="0.1"
+          [title]="'MAP.STAIR_WIDTH_TIP' | translate"
+          class="pe2d-stair-num"
+          style="width: 56px"
+          [value]="st.stairWidth"
+          #sWidth
+          (input)="onStairWidth(sWidth.value)"
+        />
+        <!-- unified rail select — swapped for per-side mini-selects when split -->
+        <select
+          *ngIf="!st.stairRailSplit"
+          class="bld3d-rail-select"
+          [title]="'MAP.RAIL_TYPE_TIP' | translate"
+          [ngModel]="st.stairRail"
+          (ngModelChange)="onStairRail($event)"
+        >
+          <option value="rail">{{ 'MAP.RAIL_RAILING' | translate }}</option>
+          <option value="solid">{{ 'MAP.RAIL_SOLID' | translate }}</option>
+          <option value="glass">{{ 'MAP.RAIL_GLASS' | translate }}</option>
+          <option value="none">{{ 'MAP.RAIL_NONE' | translate }}</option>
+        </select>
+        <button
+          class="pe2d-stair-btn"
+          [title]="'MAP.RAIL_SPLIT_TIP' | translate"
+          [style.color]="st.stairRailSplit ? '#3D75F4' : '#cdd4e0'"
+          (click)="toggleRailSplit()"
+        >
+          <i class="ti ti-border-corners"></i>
+        </button>
+        <button
+          *ngIf="stairFlippable"
+          class="pe2d-stair-btn"
+          [title]="'MAP.STAIR_FLIP_TIP' | translate"
+          [style.color]="st.stairFlip ? '#3D75F4' : '#cdd4e0'"
+          (click)="toggleStairFlip()"
+        >
+          <i class="ti ti-flip-horizontal"></i>
+        </button>
+        <!-- per-side mini-selects (legacy _renderRailSides): f1L/f1R for
+             straight & spiral, + f2L/f2R for L/U -->
+        <span
+          *ngIf="st.stairRailSplit"
+          style="display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto"
+        >
+          <label
+            *ngFor="let k of stairSideKeysList"
+            style="
+              display: inline-flex;
+              align-items: center;
+              gap: 2px;
+              color: #9aa3b2;
+              font-size: 11px;
+            "
+          >
+            {{ railSideLabels[k] }}
+            <select
+              #sSide
+              [value]="railSideVal(k)"
+              (change)="onRailSide(k, sSide.value)"
+              style="
+                background: rgba(255, 255, 255, 0.06);
+                color: #cdd4e0;
+                border: none;
+                border-radius: 6px;
+                font-size: 11px;
+                padding: 3px 4px;
+                cursor: pointer;
+                font-family: inherit;
+                outline: none;
+              "
+            >
+              <option
+                *ngFor="let o of railSideOpts"
+                [value]="o"
+                [selected]="o === railSideVal(k)"
+              >
+                {{ o }}
+              </option>
+            </select>
+          </label>
+        </span>
+        <input
+          type="color"
+          [title]="'MAP.STAIR_COLOUR_TIP' | translate"
+          [value]="st.stairColor || st.floorColorHex || '#8D8D8D'"
+          #sColor
+          (input)="onStairColor(sColor.value)"
+          style="
+            width: 30px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            border-radius: 8px;
+            padding: 2px;
+            cursor: pointer;
+            flex: 0 0 auto;
+          "
+        />
+        <input
+          type="range"
+          min="0.2"
+          max="1"
+          step="0.05"
+          [title]="'MAP.STAIR_OPACITY_TIP' | translate"
+          [value]="st.stairOpacity"
+          #sOpac
+          (input)="onStairOpacity(sOpac.value)"
+          style="width: 70px; flex: 0 0 auto; cursor: pointer"
+        />
+      </ng-container>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'cut'"
+        (click)="setTool('cut')"
+        [title]="'MAP.TOOL_CUT_TIP' | translate"
+      >
+        <i class="ti ti-scissors"></i> {{ 'MAP.TOOL_CUT' | translate }}
+      </button>
+      <span class="bld3d-tool-sep"></span>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'room'"
+        (click)="setTool('room')"
+        [title]="'MAP.TOOL_ROOM_TIP' | translate"
+      >
+        <i class="ti ti-vector"></i> {{ 'MAP.TOOL_ROOM' | translate }}
+      </button>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'camera'"
+        (click)="setTool('camera')"
+        [title]="'MAP.TOOL_CAMERA_TIP' | translate"
+      >
+        <i class="ti ti-camera"></i> {{ 'COMMON.CAMERA' | translate }}
+      </button>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'furniture'"
+        (click)="setTool('furniture')"
+        [title]="'MAP.TOOL_FURNITURE_TIP' | translate"
+      >
+        <i class="ti ti-armchair"></i> {{ 'MAP.TOOL_FURNITURE' | translate }}
+      </button>
+      <select
+        class="bld3d-rail-select"
+        [(ngModel)]="furnKind"
+        (ngModelChange)="onFurnKind($event)"
+        [title]="'MAP.FURN_TYPE_TIP' | translate"
+      >
+        <option value="desk">{{ 'MAP.FURN_DESK' | translate }}</option>
+        <option value="sofa1">{{ 'MAP.FURN_SOFA1' | translate }}</option>
+        <option value="sofa2">{{ 'MAP.FURN_SOFA2' | translate }}</option>
+        <option value="sofa3">{{ 'MAP.FURN_SOFA3' | translate }}</option>
+      </select>
+      <span class="bld3d-tool-sep"></span>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'erase'"
+        (click)="setTool('erase')"
+        [title]="'MAP.TOOL_DELETE_TIP' | translate"
+      >
+        <i class="ti ti-trash"></i> {{ 'COMMON.DELETE' | translate }}
+      </button>
+      <span class="bld3d-tool-sep"></span>
+      <button
+        class="bld3d-tool"
+        [class.active]="tool === 'measure'"
+        (click)="setTool('measure')"
+        [title]="'MAP.TOOL_MEASURE_TIP' | translate"
+      >
+        <i class="ti ti-ruler-measure"></i> {{ 'MAP.TOOL_MEASURE' | translate }}
+      </button>
+      <button
+        class="bld3d-tool"
+        (click)="clearFloor()"
+        [title]="'MAP.CLEAR_FLOOR_TIP' | translate"
+      >
+        <i class="ti ti-eraser"></i> Clear
+      </button>
+    </div>
+  </div>
+  <div class="bld3d-editor-canvas-wrap">
+    <canvas class="bld3d-plan-canvas" #cv></canvas>
+
+    <!-- v690: live stream popover (legacy #plan-cam-live, map.html 867–897) —
+         pinned above the selected camera's badge; position/name/status are
+         driven imperatively from planLiveSync on every repaint (rAF) -->
+    <div class="plan-cam-live" #pclBox hidden>
+      <div class="pcl-screen">
+        <img #pclImg alt="" />
+        <div class="pcl-screen-empty" #pclEmpty>
+          <span class="pcl-empty-orb"
+            ><i class="ti ti-loader-2 pcl-spin"></i
+          ></span>
+          <span class="pcl-empty-txt">{{ 'MAP.CONNECTING_STREAM' | translate }}</span>
+        </div>
+        <div class="pcl-head">
+          <span class="pcl-ic">
+            <svg viewBox="0 0 20 20" class="pcl-ic-svg" aria-hidden="true">
+              <path
+                d="M4.30907 9.30843L5.26711 5.40065C5.27666 5.36152 5.29391 5.32464 5.31786 5.29213C5.34182 5.25961 5.37202 5.2321 5.40672 5.21116C5.44143 5.19022 5.47997 5.17628 5.52012 5.17011C5.56028 5.16395 5.60127 5.16569 5.64074 5.17525L13.226 7.0022C13.2655 7.01166 13.3027 7.02875 13.3356 7.05248C13.3684 7.07621 13.3962 7.10613 13.4173 7.14051C13.4384 7.17489 13.4525 7.21306 13.4587 7.25285C13.4649 7.29263 13.4632 7.33323 13.4535 7.37234L13.2787 8.08414L14.3637 8.34513L15.1181 7.9489C15.2005 7.903 15.2947 7.88226 15.3889 7.88927C15.4831 7.89628 15.5731 7.93074 15.6476 7.98831C15.7221 8.04588 15.7778 8.12399 15.8076 8.21281C15.8374 8.30163 15.84 8.3972 15.8151 8.48749L15.1086 11.3584C15.0886 11.4499 15.0417 11.5336 14.9739 11.5988C14.906 11.6639 14.8202 11.7078 14.7273 11.7248C14.6343 11.7418 14.5384 11.7312 14.4515 11.6943C14.3647 11.6574 14.2908 11.5958 14.2391 11.5174L13.7601 10.8222L12.6751 10.5612L12.5003 11.273C12.4907 11.3121 12.4735 11.349 12.4495 11.3815C12.4256 11.414 12.3954 11.4416 12.3607 11.4625C12.326 11.4834 12.2874 11.4974 12.2473 11.5035C12.2071 11.5097 12.1661 11.508 12.1267 11.4984L8.98669 10.7415L7.91848 10.4829L4.5366 9.6762C4.45735 9.65707 4.38896 9.60766 4.34633 9.53877C4.30371 9.46987 4.29031 9.38708 4.30907 9.30843ZM6.11258 6.447C6.1769 6.4639 6.24485 6.46145 6.30777 6.43997C6.3707 6.4185 6.42574 6.37895 6.4659 6.32639C6.50607 6.27382 6.52953 6.2106 6.53331 6.14477C6.53708 6.07895 6.521 6.01351 6.48711 5.95677C6.45322 5.90003 6.40305 5.85456 6.34299 5.82616C6.28294 5.79775 6.2157 5.7877 6.14986 5.79727C6.08401 5.80684 6.02253 5.8356 5.97324 5.8799C5.92395 5.9242 5.88908 5.98202 5.87307 6.04602C5.8519 6.13062 5.86515 6.22007 5.90996 6.29508C5.95476 6.37009 6.02753 6.42465 6.11258 6.447ZM4.16537 12.3146V14.3005C4.16537 14.3534 4.18656 14.4041 4.22429 14.4415C4.26202 14.4788 4.3132 14.4998 4.36655 14.4998C4.55755 14.5004 4.74591 14.4556 4.9159 14.3694C5.08589 14.2831 5.23259 14.1578 5.34375 14.0039H8.45738C8.53932 14.0039 8.61791 13.9717 8.67585 13.9143C8.73379 13.8569 8.76634 13.779 8.76634 13.6979V11.0191L7.69813 10.7605V12.6183H5.33178C5.2947 12.5643 5.25303 12.5135 5.20723 12.4665C5.09573 12.3556 4.9632 12.2678 4.81727 12.2079C4.67135 12.1481 4.51491 12.1174 4.35697 12.1177C4.3057 12.1201 4.25731 12.1418 4.22169 12.1784C4.18607 12.2151 4.16592 12.2638 4.16537 12.3146Z"
+              />
+            </svg>
+          </span>
+          <div class="pcl-id-txt">
+            <span class="pcl-name" #pclName>{{ 'COMMON.CAMERA' | translate }}</span>
+          </div>
+          <span class="pcl-status" #pclStatus>
+            <span class="pcl-status-dot"></span>
+            <span class="pcl-status-txt" #pclStatusTxt>{{ 'MAP.CONNECTING' | translate }}</span>
+          </span>
+          <button class="pcl-gear" [title]="'MAP.CAMERA_SETTINGS' | translate" (click)="pclGear()">
+            <i class="ti ti-settings"></i>
+          </button>
+          <button class="pcl-close" [title]="'COMMON.CLOSE' | translate" (click)="pclDismiss()">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+      </div>
+      <div class="pcl-arrow"></div>
+    </div>
+
+    <!-- v495: floating view controls -->
+    <div class="bld3d-view-rotate-pill">
+      <button
+        (click)="rotCycle()"
+        [title]="'MAP.ROTATE_VIEW_TIP' | translate"
+      >
+        <i class="ti ti-rotate-clockwise"></i>
+        <span>{{ rotReadout }}</span>
+      </button>
+      <button (click)="fitView()" [title]="'MAP.FIT_VIEW_TIP' | translate">
+        <i class="ti ti-viewfinder"></i>
+      </button>
+      <button (click)="resetView()" [title]="'MAP.RESET_VIEW_TIP' | translate">
+        <i class="ti ti-refresh"></i>
+      </button>
+    </div>
+
+    <!-- v495: zoom pill -->
+    <div class="bld3d-zoom-pill">
+      <button (click)="zoomOut()" [title]="'MAP.ZOOM_OUT_TIP' | translate">
+        <i class="ti ti-minus"></i>
+      </button>
+      <button
+        class="bld3d-zoom-readout-btn"
+        (click)="zoomMenuOpen = !zoomMenuOpen"
+        [title]="'MAP.ZOOM_PRESETS_TIP' | translate"
+      >
+        <span>{{ zoomReadout }}</span>
+      </button>
+      <button (click)="zoomIn()" [title]="'MAP.ZOOM_IN_TIP' | translate">
+        <i class="ti ti-plus"></i>
+      </button>
+      <div class="bld3d-zoom-menu" [hidden]="!zoomMenuOpen">
+        <button *ngFor="let p of zoomPresets" (click)="zoomPreset(p)">
+          {{ p }}%{{ p === 100 ? ('  (' + ('MAP.FIT' | translate) + ')') : '' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- v617/v628: floors stack, right edge — legacy _renderFloorsPill:
+         selected floor = gold + star, adjacent (ghost) floors get the eye
+         toggle, hidden ghosts dimmed (shared window._hiddenGhostFloors) -->
+    <div class="bld3d-floors-stack">
+      <div
+        class="bld3d-floor-block"
+        *ngFor="let f of floorsDesc"
+        [class.selected]="f === floor"
+        [class.is-hidden]="isGhostHidden(f)"
+        (click)="selectFloorNum(f)"
+      >
+        <i
+          *ngIf="f === floor"
+          class="ti ti-star-filled bld3d-floor-block-star"
+        ></i>
+        <span class="bld3d-floor-block-num">{{ floorLabel(f) }}</span>
+        <span class="bld3d-floor-block-name">{{ floorName(f) }}</span>
+        <button
+          *ngIf="f !== floor && isAdjacent(f)"
+          class="bld3d-floor-block-eye"
+          [title]="
+            (isGhostHidden(f) ? 'MAP.SHOW_GHOST' : 'MAP.HIDE_GHOST') | translate
+          "
+          (click)="toggleGhost(f, $event)"
+        >
+          <i
+            class="ti"
+            [class.ti-eye]="!isGhostHidden(f)"
+            [class.ti-eye-off]="isGhostHidden(f)"
+          ></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- v495: scene control panel (lighting / shadow / colours) — legacy
+         #bld3d-scene-panel (map.html 900–942), inline styles VERBATIM.
+         Persists via saveSceneSettings; no live 3D in the 2D editor — the
+         plan-editor screen's viewer re-applies on edit-mode exit. -->
+    <div
+      *ngIf="sceneOpen"
+      style="
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 222px;
+        background: rgba(18, 22, 30, 0.82);
+        backdrop-filter: blur(40px) saturate(160%);
+        -webkit-backdrop-filter: blur(40px) saturate(160%);
+        border-radius: 16px;
+        padding: 14px 15px 15px;
+        z-index: 30;
+        box-shadow: 0 10px 44px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+        font-family: Poppins, sans-serif;
+        color: #cdd4e0;
+      "
+    >
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 12px;
+        "
+      >
+        <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.2px"
+          >{{ 'MAP.SCENE' | translate }}</span
+        >
+        <button
+          [title]="'COMMON.CLOSE' | translate"
+          (click)="sceneOpen = false"
+          style="
+            border: none;
+            background: transparent;
+            color: #8b93a3;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            padding: 2px;
+          "
+        >
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <div
+        style="
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: #7f879a;
+          margin: 2px 0 8px;
+        "
+      >
+        {{ 'MAP.LIGHTING' | translate }}
+      </div>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.LIGHT_INTENSITY' | translate }}
+        <input
+          type="range"
+          #bspKey
+          min="0"
+          max="2"
+          step="0.05"
+          [value]="sceneS.key"
+          (input)="onSceneNum('key', bspKey.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.AMBIENT' | translate }}
+        <input
+          type="range"
+          #bspAmb
+          min="0"
+          max="1"
+          step="0.05"
+          [value]="sceneS.amb"
+          (input)="onSceneNum('amb', bspAmb.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.WALL_LIGHT' | translate }}
+        <input
+          type="range"
+          #bspWallLight
+          min="0"
+          max="2.5"
+          step="0.05"
+          [value]="sceneS.wall"
+          (input)="onSceneNum('wall', bspWallLight.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.TEXTURE' | translate }}
+        <input
+          type="range"
+          #bspTexture
+          min="0"
+          max="1"
+          step="0.05"
+          [value]="sceneS.tex"
+          (input)="onSceneNum('tex', bspTexture.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.LIGHT_ANGLE' | translate }}
+        <input
+          type="range"
+          #bspDir
+          min="0"
+          max="360"
+          step="5"
+          [value]="sceneS.az"
+          (input)="onSceneNum('az', bspDir.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <div
+        style="
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: #7f879a;
+          margin: 14px 0 8px;
+        "
+      >
+        {{ 'MAP.SHADOW' | translate }}
+      </div>
+      <label
+        style="
+          display: block;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.SOFTNESS' | translate }}
+        <input
+          type="range"
+          #bspShadow
+          min="0"
+          max="15"
+          step="0.5"
+          [value]="sceneS.shadow"
+          (input)="onSceneNum('shadow', bspShadow.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+      <div
+        style="
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.6px;
+          text-transform: uppercase;
+          color: #7f879a;
+          margin: 14px 0 8px;
+        "
+      >
+        {{ 'MAP.COLOURS' | translate }}
+      </div>
+      <label
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.WALLS' | translate }}
+        <input
+          type="color"
+          #bspWall
+          [value]="sceneS.wallColor"
+          (input)="onSceneColor('wallColor', bspWall.value)"
+          style="
+            width: 36px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+          "
+        />
+      </label>
+      <label
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.FRAME' | translate }}
+        <input
+          type="color"
+          #bspFrame
+          [value]="sceneS.frameColor"
+          (input)="onSceneColor('frameColor', bspFrame.value)"
+          style="
+            width: 36px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+          "
+        />
+      </label>
+      <label
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 11px;
+          color: #aab1c0;
+          margin-bottom: 9px;
+        "
+        >{{ 'MAP.RAIL' | translate }}
+        <input
+          type="color"
+          #bspRail
+          [value]="sceneS.railColor"
+          (input)="onSceneColor('railColor', bspRail.value)"
+          style="
+            width: 36px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+          "
+        />
+      </label>
+      <label
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 11px;
+          color: #aab1c0;
+        "
+        >{{ 'MAP.FLOOR' | translate }}
+        <input
+          type="color"
+          #bspFloor
+          [value]="st.floorColorHex"
+          (input)="onFloorColor(bspFloor.value)"
+          style="
+            width: 36px;
+            height: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+          "
+        />
+      </label>
+      <label
+        style="display: block; font-size: 11px; color: #aab1c0; margin-top: 4px"
+        >{{ 'MAP.ROOM_HATCH_WIDTH' | translate }}
+        <input
+          type="range"
+          #bspHatch
+          min="1"
+          max="14"
+          step="0.5"
+          [value]="sceneS.hatchW * 100"
+          (input)="onSceneHatch(bspHatch.value)"
+          style="width: 100%; accent-color: #3d75f4; margin-top: 5px"
+        />
+      </label>
+    </div>
+
+    <!-- room prompt (legacy bld3d-prompt Room mode) -->
+    <div class="pe2d-prompt-wrap" *ngIf="promptRoom" (click)="cancelRoom()">
+      <div class="pe2d-prompt-card" (click)="$event.stopPropagation()">
+        <div class="bld3d-prompt-head">
+          <h3 class="bld3d-prompt-title">{{ 'MAP.NEW_ROOM' | translate }}</h3>
+          <button class="bld3d-prompt-x" (click)="cancelRoom()" [title]="'COMMON.CANCEL' | translate">
+            <i class="ti ti-x"></i>
+          </button>
+        </div>
+        <div class="bld3d-prompt-body">
+          <div class="bld3d-prompt-row">
+            <label class="bld3d-prompt-label">{{ 'MAP.ROOM_NAME' | translate }}</label>
+            <input
+              type="text"
+              class="bld3d-prompt-input"
+              [(ngModel)]="promptRoom.name"
+              (keydown.enter)="saveRoom()"
+              [placeholder]="'MAP.ROOM_NAME_PH' | translate"
+              autocomplete="off"
+            />
+          </div>
+          <div class="bld3d-prompt-row">
+            <label class="bld3d-prompt-label">{{ 'MAP.TYPE' | translate }}</label>
+            <select class="bld3d-prompt-input" [(ngModel)]="promptRoom.kind">
+              <option value="room">{{ 'MAP.ROOM_OPT' | translate }}</option>
+              <option value="void">{{ 'MAP.VOID_OPT' | translate }}</option>
+            </select>
+          </div>
+          <div
+            class="bld3d-prompt-row"
+            style="display: flex; gap: 14px; align-items: center"
+          >
+            <label class="bld3d-prompt-label" style="margin: 0">{{ 'MAP.HATCH' | translate }}</label>
+            <input
+              type="color"
+              [(ngModel)]="promptRoom.color"
+              style="
+                width: 34px;
+                height: 26px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+              "
+            />
+            <label class="bld3d-prompt-label" style="margin: 0"
+              >{{ 'MAP.NAME_COLOUR' | translate }}</label
+            >
+            <input
+              type="color"
+              [(ngModel)]="promptRoom.labelColor"
+              style="
+                width: 34px;
+                height: 26px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+              "
+            />
+          </div>
+          <div class="bld3d-prompt-row">
+            <label class="bld3d-prompt-label">{{ 'MAP.FACILITY' | translate }}</label>
+            <input
+              type="text"
+              class="bld3d-prompt-input"
+              [(ngModel)]="promptRoom.facility"
+              list="pe2d-fac-list"
+              [placeholder]="'MAP.FACILITY_PH' | translate"
+              autocomplete="off"
+            />
+            <datalist id="pe2d-fac-list">
+              <option *ngFor="let f of facilityNames" [value]="f"></option>
+            </datalist>
+            <div class="bld3d-prompt-hint">
+              {{ 'MAP.FACILITY_HINT' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="bld3d-prompt-foot">
+          <button
+            class="bld3d-prompt-btn bld3d-prompt-btn-ghost"
+            (click)="cancelRoom()"
+          >
+            {{ 'COMMON.CANCEL' | translate }}
+          </button>
+          <button
+            class="bld3d-prompt-btn bld3d-prompt-btn-go"
+            (click)="saveRoom()"
+          >
+            {{ 'COMMON.SAVE' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- G4: the ported camera-wizard drawer IS the camera prompt -->
+    <lib-acam-camera-drawer
+      *ngIf="camDrawer"
+      [mode]="camDrawer.editIdx != null ? 'road-edit' : 'road-new'"
+      [seed]="camDrawer.seed"
+      (saved)="onCamSaved($event)"
+      (cancelled)="onCamCancelled()"
+    >
+    </lib-acam-camera-drawer>
+
+    <div class="pe2d-toast" *ngIf="toastMsg">{{ toastMsg }}</div>
+
+    <!-- v495: shortcuts pill -->
+    <div class="bld3d-editor-hints">
+      <span
+        ><kbd>V</kbd
+        >/<kbd>A</kbd>/<kbd>P</kbd>/<kbd>D</kbd>/<kbd>S</kbd>/<kbd>M</kbd>/<kbd
+          >C</kbd
+        >
+        {{ 'MAP.HINT_TOOLS' | translate }}</span
+      >
+      <span><kbd>⌘</kbd> {{ 'MAP.HINT_DIRECT' | translate }}</span>
+      <span><kbd>⌥</kbd>{{ 'MAP.HINT_ORBIT' | translate }}</span>
+      <span><kbd>⌘Z</kbd> {{ 'MAP.HINT_UNDO' | translate }} · <kbd>⌘⇧Z</kbd> {{ 'MAP.HINT_REDO' | translate }}</span>
+      <span><kbd>←↑↓→</kbd> {{ 'MAP.HINT_NUDGE' | translate }}</span>
+      <span><kbd>Space</kbd>{{ 'MAP.HINT_PAN' | translate }}</span>
+      <span><kbd>Scroll</kbd> {{ 'MAP.HINT_ZOOM' | translate }} · <kbd>0</kbd> {{ 'MAP.HINT_FIT' | translate }}</span>
+    </div>
+  </div>
+</section>

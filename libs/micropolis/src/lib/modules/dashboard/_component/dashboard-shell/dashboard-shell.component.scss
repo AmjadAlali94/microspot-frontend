@@ -1,0 +1,232 @@
+/* Dashboard shell — VERBATIM port of legacy styles/dashboard.css (line
+   ranges noted; v1112). The legacy dashboard is a TRANSPARENT overlay above
+   the live map: only real surfaces capture pointer events, the map stays
+   interactive in every gap, and the frosted glass blurs real map pixels.
+   Scoped under .dash-screen (ViewEncapsulation.None). Shared table/filter/
+   modal styles for every category screen live here too (legacy had them in
+   the one dashboard.css). */
+
+.dash-screen{position:fixed;inset:0;z-index:1200;background:#0A0E18;color:#fff;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;}
+
+/* live Mapbox backdrop (legacy: the home map at body root) */
+.dash-screen .dash-backdrop{position:absolute;inset:0;}
+.dash-screen .dash-backdrop .mapboxgl-canvas{outline:none;}
+
+/* the overlay — pointer-events allowlist (legacy dashboard.css 1-17).
+   DOCUMENTED TRAP: every new floating surface MUST be re-enabled here or
+   its clicks fall through to the map (the legacy .ppl-detail lesson). */
+.dash-screen .dash-view{position:absolute;inset:0;display:flex;flex-direction:column;background:transparent;pointer-events:none;}
+.dash-screen .dash-topbar,
+.dash-screen .dash-sidebar,
+.dash-screen .dash-filters,
+.dash-screen .dash-split-left,
+.dash-screen .dash-split-divider,
+.dash-screen .dash-modal-bg{pointer-events:auto;}
+
+/* ── topbar (legacy 47-53, 136-141) ── */
+.dash-screen .dash-topbar{height:44px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:14px;background:rgba(120,120,128,0.36);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex-shrink:0;position:relative;z-index:10;}
+.dash-screen .dash-back{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:rgba(255,255,255,0.55);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-back:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.dash-screen .dash-title{font-size:15px;font-weight:600;letter-spacing:0.2px;}
+.dash-screen .dash-title-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-left:8px;}
+.dash-screen .dash-topbar-spacer{flex:1;}
+.dash-screen .dash-stat-chip{font-size:11px;padding:6px 10px;border-radius:7px;background:rgba(61,117,244,0.12);border:1px solid rgba(61,117,244,0.3);color:var(--ms-blue-ink);}
+.dash-screen .dash-btn{height:32px;padding:0 14px;border-radius:7px;background:rgba(61,117,244,0.18);border:1px solid rgba(61,117,244,0.4);color:var(--ms-blue-ink);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.12s;font-family:inherit;}
+.dash-screen .dash-btn:hover{background:rgba(61,117,244,0.28);}
+.dash-screen .dash-btn.secondary{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:#fff;}
+.dash-screen .dash-btn.secondary:hover{background:rgba(255,255,255,0.08);}
+.dash-screen .dash-btn.danger{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#FCA5A5;}
+.dash-screen .dash-btn.danger:hover{background:rgba(239,68,68,0.25);}
+
+/* ── main + floating sidebar + pane (legacy 55-82) ── */
+.dash-screen .dash-main{flex:1;display:flex;min-height:0;--dash-sidebar-w:248px;/* 240 width + 8 right gap */}
+.dash-screen .dash-main.sb-hidden{--dash-sidebar-w:0px;}
+.dash-screen .dash-sidebar{
+  position:absolute;
+  top:52px;left:8px;bottom:8px;
+  width:240px;
+  background:var(--ms-glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:15px;
+  box-shadow:0 20px 30px rgba(0,0,0,0.4);
+  padding:6px 8px 14px;
+  overflow-y:auto;
+  z-index:7;
+  display:flex;flex-direction:column;
+  transition:width 0.22s ease,padding 0.22s ease,left 0.22s ease,opacity 0.22s ease;
+}
+.dash-screen .dash-sidebar.hidden{width:0;padding:6px 0 14px;border-width:0;overflow:hidden;opacity:0;pointer-events:none;}
+.dash-screen .dash-sb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 8px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:6px;flex-shrink:0;}
+.dash-screen .dash-sb-head-ttl{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.55);font-weight:600;}
+.dash-screen .dash-sb-collapse{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:rgba(255,255,255,0.55);font-size:15px;cursor:pointer;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-sb-collapse:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.dash-screen .dash-sb-section{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.5);padding:4px 12px 4px;flex-shrink:0;}
+.dash-screen .dash-sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;font-size:13px;color:rgba(255,255,255,0.7);cursor:pointer;transition:background 0.12s ease,color 0.12s ease;margin-bottom:1px;flex-shrink:0;white-space:nowrap;}
+.dash-screen .dash-sb-item:hover{background:rgba(255,255,255,0.04);color:#fff;}
+.dash-screen .dash-sb-item.active{background:rgba(61,117,244,0.14);color:var(--ms-blue-ink);border:1px solid rgba(61,117,244,0.3);padding:8px 11px;}
+.dash-screen .dash-sb-item .dash-sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dash-screen .dash-sb-item .dash-sb-count{margin-left:auto;font-size:11px;color:rgba(255,255,255,0.4);font-variant-numeric:tabular-nums;}
+.dash-screen .dash-sb-item .ti{width:16px;height:16px;font-size:15px;}
+/* sign out — bottom of the card, clear of the floating language toggle */
+.dash-screen .dash-sb-signout{margin-top:auto;margin-bottom:48px;width:100%;background:transparent;border:0;font-family:inherit;text-align:start;}
+
+/* pane: transparent; CONTAINMENT for the migrated fullscreen screens —
+   a transformed ancestor is the containing block for their
+   position:fixed;inset:0 roots (and it opens a stacking context, so their
+   z-index cannot climb over the sidebar). */
+.dash-screen .dash-pane{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0;background:transparent;position:relative;transform:translateZ(0);contain:layout;pointer-events:none;}
+.dash-screen .dash-pane > *{pointer-events:auto;}
+/* our overlay category screens pass clicks through to the map except on
+   their own floating panels */
+.dash-screen .dash-pane > .dash-cat-host{pointer-events:none;display:block;position:absolute;inset:0;}
+.dash-screen .dash-cat-host .dash-filters,
+.dash-screen .dash-cat-host .dash-split-left,
+.dash-screen .dash-cat-host .dash-split-divider{pointer-events:auto;}
+
+/* ── floating filter bar (legacy 87, 127-147) ── */
+.dash-screen .dash-filters{position:absolute;top:8px;left:calc(8px + var(--dash-sidebar-w,248px));right:8px;margin:0;padding:6px 16px;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ms-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 24px rgba(0,0,0,0.35);z-index:6;transition:left 0.22s ease;}
+.dash-screen .dash-input,.dash-screen .dash-select{height:32px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:7px;padding:0 12px;font-size:12px;outline:none;transition:border 0.12s;font-family:inherit;}
+.dash-screen .dash-input:focus,.dash-screen .dash-select:focus{border-color:rgba(61,117,244,0.5);}
+.dash-screen .dash-input::placeholder{color:rgba(255,255,255,0.35);}
+.dash-screen .dash-input.search{width:260px;padding-left:34px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');background-repeat:no-repeat;background-position:11px center;}
+.dash-screen .dash-select option{background:var(--ms-solid);color:#fff;}
+.dash-screen .dash-range{display:flex;align-items:center;gap:4px;}
+.dash-screen .dash-range .dash-input{width:70px;padding:0 8px;}
+.dash-screen .dash-range-sep{color:rgba(255,255,255,0.3);font-size:11px;}
+.dash-screen .dash-check{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,0.7);cursor:pointer;user-select:none;padding:0 4px;}
+.dash-screen .dash-check input{accent-color:var(--ms-blue);}
+
+/* collapsed-sidebar cat strip (legacy 4564-4592) */
+.dash-screen .dash-filter-cat-strip{display:none;align-items:center;gap:6px;padding-right:4px;border-right:1px solid rgba(255,255,255,0.10);margin-right:2px;}
+.dash-screen .dash-main.sb-hidden .dash-filter-cat-strip{display:inline-flex;}
+.dash-screen .dash-cat-expand{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:rgba(255,255,255,0.55);font-size:16px;cursor:pointer;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-cat-expand:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.dash-screen .dash-cat-name{font-size:12px;font-weight:600;color:#fff;letter-spacing:-0.1px;padding-right:4px;}
+
+/* ── result bar (legacy 142-147) ── */
+.dash-screen .dash-result-bar{padding:10px 18px;font-size:12px;color:rgba(255,255,255,0.55);display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.dash-screen .dash-result-bar strong{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;}
+.dash-screen .cam-result-count{display:inline-flex;align-items:center;}
+.dash-screen .cam-group-bar{margin-left:auto;display:inline-flex;align-items:center;}
+
+/* ── table (legacy 171-198, 300-301) ── */
+.dash-screen .dash-table-wrap{flex:1;overflow:auto;position:relative;transform:translateZ(0);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.dash-screen table.dash-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
+.dash-screen table.dash-table thead th{position:sticky;top:0;z-index:2;background:var(--ms-solid);text-align:left;font-weight:500;color:rgba(255,255,255,0.55);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;transform:translateZ(0);will-change:transform;}
+.dash-screen table.dash-table tbody td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.85);vertical-align:middle;white-space:nowrap;}
+.dash-screen table.dash-table tbody tr{cursor:pointer;}
+.dash-screen table.dash-table tbody tr:hover{background:rgba(255,255,255,0.03);}
+.dash-screen table.dash-table tbody tr.is-modified td{background:rgba(245,158,11,0.06);}
+.dash-screen table.dash-table tbody tr.is-added td{background:rgba(16,185,129,0.06);}
+.dash-screen table.dash-table tbody tr.row-highlight td{background:rgba(61,117,244,0.18) !important;}
+.dash-screen .cell-mono{font-family:'SF Mono',Menlo,monospace;font-size:11.5px;color:rgba(255,255,255,0.55);}
+.dash-screen .cell-name{color:#fff;font-weight:500;}
+.dash-screen .cell-name.empty{color:rgba(255,255,255,0.3);font-style:italic;font-weight:400;}
+.dash-screen .cell-height{font-variant-numeric:tabular-nums;color:#6EE7B7;}
+.dash-screen .cell-dim{font-size:11.5px;color:rgba(255,255,255,0.6);}
+.dash-screen .cell-soft{color:rgba(255,255,255,0.75);}
+.dash-screen .cell-none{color:rgba(255,255,255,0.3);}
+.dash-screen .cell-tag{display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:10.5px;border:1px solid rgba(255,255,255,0.08);}
+.dash-screen .cell-tag.landmark{background:rgba(245,158,11,0.15);color:#FCD34D;border-color:rgba(245,158,11,0.3);}
+.dash-screen .cell-tag.added{background:rgba(16,185,129,0.15);color:#6EE7B7;border-color:rgba(16,185,129,0.35);}
+.dash-screen .cell-tag.modified{background:rgba(245,158,11,0.15);color:#FCD34D;border-color:rgba(245,158,11,0.3);}
+.dash-screen .row-actions{display:flex;gap:4px;}
+.dash-screen .row-actions button{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.65);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.dash-screen .row-actions button:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.dash-screen .row-actions button.delete:hover{background:rgba(239,68,68,0.2);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
+.dash-screen .dash-empty-cell{text-align:center;padding:30px;color:rgba(255,255,255,0.4);}
+
+/* ── pagination (legacy) ── */
+.dash-screen .dash-pagination{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px;font-size:12.5px;background:rgba(11,17,35,0.4);}
+.dash-screen .dash-pagination button{height:30px;min-width:30px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);cursor:pointer;font-size:12.5px;font-family:inherit;}
+.dash-screen .dash-pagination button:hover:not(:disabled){background:rgba(255,255,255,0.1);}
+.dash-screen .dash-pagination button:disabled{opacity:0.35;cursor:default;}
+.dash-screen .dash-pagination button.current{background:rgba(61,117,244,0.18);color:var(--ms-blue-ink);border-color:rgba(61,117,244,0.4);}
+.dash-screen .dash-pagination .dash-page-ellipsis{color:rgba(255,255,255,0.3);padding:0 4px;}
+.dash-screen .dash-pagination .dash-page-info{margin-left:auto;color:rgba(255,255,255,0.45);}
+
+/* ── floating table drawer + divider + gradients (legacy 200-278) ── */
+.dash-screen .dash-split{position:absolute;inset:0;display:flex;min-height:0;min-width:0;pointer-events:none;}
+.dash-screen .dash-split-left{
+  position:absolute;top:60px;left:calc(8px + var(--dash-sidebar-w,248px));bottom:8px;
+  width:var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6));max-width:1100px;
+  display:flex;flex-direction:column;
+  min-width:0;min-height:0;
+  background:var(--ms-glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:15px;
+  box-shadow:0 20px 30px rgba(0,0,0,0.4);
+  z-index:5;overflow:hidden;
+  transition:left 0.22s ease,width 0.22s ease;
+}
+.dash-screen .dash-split-right{position:absolute;inset:0;width:100%;min-width:0;background:transparent;pointer-events:none;}
+.dash-screen .dash-split-right::before,.dash-screen .dash-split-right::after{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:1;}
+.dash-screen .dash-split-right::before{top:0;height:244px;background:linear-gradient(to bottom,#000E23 0%,rgba(29,32,44,0) 100%);}
+.dash-screen .dash-split-right::after{bottom:0;height:150px;background:linear-gradient(to top,#000E23 0%,rgba(29,32,44,0) 100%);}
+.dash-screen .dash-split-divider{
+  position:absolute;top:50%;transform:translateY(-50%);
+  left:calc(8px + var(--dash-sidebar-w,248px) + var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6)) - 3px);
+  width:10px;height:64px;border-radius:6px;
+  background:rgba(255,255,255,0.10);
+  border:1px solid rgba(255,255,255,0.10);
+  cursor:col-resize;z-index:8;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.12s;
+}
+.dash-screen .dash-split-divider::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2px;height:28px;background:rgba(255,255,255,0.25);border-radius:1px;transition:background 0.12s,height 0.12s;}
+.dash-screen .dash-split-divider:hover{background:rgba(61,117,244,0.25);}
+.dash-screen .dash-split-divider:hover::before{background:rgba(167,197,251,0.85);height:40px;}
+.dash-screen .dash-split-divider.dragging{background:rgba(61,117,244,0.45);}
+.dash-screen .dash-split-divider.dragging::before{background:var(--ms-blue-ink);height:40px;}
+.dash-screen.dash-resizing,.dash-screen.dash-resizing *{cursor:col-resize !important;user-select:none !important;}
+.dash-screen.dash-resizing .mapboxgl-canvas{pointer-events:none;}
+
+/* ── cameras group-by dropdown (legacy 148-169) ── */
+.dash-screen .cam-group-dd{position:relative;display:inline-flex;}
+.dash-screen .cam-group-trigger{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:8px;color:rgba(255,255,255,0.85);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.dash-screen .cam-group-trigger:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);}
+.dash-screen .cam-group-trigger.open{background:rgba(61,117,244,0.14);border-color:rgba(61,117,244,0.55);}
+.dash-screen .cam-group-trigger > i:first-child{font-size:16px;color:var(--ms-blue);}
+.dash-screen .cam-group-summary{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dash-screen .cam-group-caret{font-size:14px;opacity:.6;transition:transform .18s ease;}
+.dash-screen .cam-group-trigger.open .cam-group-caret{transform:rotate(180deg);}
+.dash-screen .cam-group-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:var(--ms-menu);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,0.55);z-index:200;display:none;text-align:left;}
+.dash-screen .cam-group-menu.open{display:block;animation:camGroupIn .14s ease;}
+@keyframes camGroupIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.dash-screen .cam-group-menu-title{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-weight:700;padding:6px 10px 8px;}
+.dash-screen .cam-group-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:transparent;border:none;border-radius:7px;color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;font-family:inherit;text-align:left;cursor:pointer;transition:background .12s ease;}
+.dash-screen .cam-group-item:hover{background:rgba(255,255,255,0.06);}
+.dash-screen .cam-group-item-icon{font-size:16px;opacity:.65;}
+.dash-screen .cam-group-check{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:5px;flex:0 0 18px;transition:background .12s ease,border-color .12s ease;}
+.dash-screen .cam-group-check i{font-size:12px;color:#fff;opacity:0;transition:opacity .12s ease;}
+.dash-screen .cam-group-item.checked .cam-group-check{background:var(--ms-blue);border-color:var(--ms-blue);}
+.dash-screen .cam-group-item.checked .cam-group-check i{opacity:1;}
+.dash-screen .cam-group-item.checked{color:#fff;}
+.dash-screen .cam-group-sep{height:1px;background:rgba(255,255,255,0.08);margin:5px 4px;}
+
+/* cameras row action buttons (legacy 5623-5636) */
+.dash-screen .cam-act-btn{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.65);border-radius:7px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.dash-screen .cam-act-btn:hover{background:rgba(61,117,244,0.18);color:#fff;border-color:rgba(61,117,244,0.5);}
+.dash-screen .cam-act-btn.cam-act-del:hover{background:rgba(242,15,102,0.18);color:#fff;border-color:rgba(242,15,102,0.55);}
+.dash-screen .cam-act-btn .ti{font-size:14px;}
+.dash-screen .cam-row:hover .cam-row-actions{opacity:1;}
+.dash-screen .cam-row-actions{opacity:0.85;display:inline-flex;gap:4px;}
+
+/* ── record modal (legacy 318-332) ── */
+.dash-screen .dash-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);z-index:10000;display:none;align-items:center;justify-content:center;}
+.dash-screen .dash-modal-bg.active{display:flex;}
+.dash-screen .dash-modal{width:min(520px,92vw);background:var(--ms-solid);border:1px solid rgba(255,255,255,0.1);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,0.5);max-height:90vh;overflow-y:auto;}
+.dash-screen .dash-modal-head{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;}
+.dash-screen .dash-modal-title{font-size:15px;font-weight:600;}
+.dash-screen .dash-modal-close{width:30px;height:30px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.55);cursor:pointer;font-size:14px;}
+.dash-screen .dash-modal-close:hover{background:rgba(255,255,255,0.05);color:#fff;}
+.dash-screen .dash-modal-body{padding:20px;}
+.dash-screen .dash-modal-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:10px;justify-content:flex-end;}
+.dash-screen .dash-field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
+.dash-screen .dash-field label{font-size:11.5px;color:rgba(255,255,255,0.55);}
+.dash-screen .dash-field .dash-input,.dash-screen .dash-field .dash-select{width:100%;}
+.dash-screen .dash-field.row{flex-direction:row;gap:10px;}
+.dash-screen .dash-field.row > div{flex:1;display:flex;flex-direction:column;gap:6px;}

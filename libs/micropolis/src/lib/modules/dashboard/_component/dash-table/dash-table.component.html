@@ -1,0 +1,236 @@
+<!-- legacy renderBuildingsAdmin/renderRoadsAdmin/renderOutdoorAdmin pane -->
+<div class="dash-filters">
+  <div class="dash-filter-cat-strip">
+    <button class="dash-cat-expand" (click)="shell.toggle()" [title]="'DASHBOARD.SHOW_CATS' | translate"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <span class="dash-cat-name" *ngIf="cat">{{ cat.labelKey | translate }}</span>
+  </div>
+
+  <input
+    class="dash-input search"
+    [placeholder]="(isBld ? 'DASHBOARD.SEARCH_BUILDINGS' : 'DASHBOARD.SEARCH_ROADS_OUTDOOR') | translate"
+    [value]="search"
+    (input)="onSearch($any($event.target).value)">
+
+  <select class="dash-select" (change)="area = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_AREAS' | translate }}</option>
+    <option *ngFor="let a of areas" [value]="a.c" [selected]="area === a.c">{{ a.n }}</option>
+  </select>
+
+  <select class="dash-select" *ngIf="kind === 'roads'" (change)="hwType = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_TYPES' | translate }}</option>
+    <option *ngFor="let h of HW; let i = index" [value]="'' + i" [selected]="hwType === '' + i">{{ h }}</option>
+  </select>
+
+  <div class="dash-range" *ngIf="isBld">
+    <span class="dash-range-sep">{{ 'DASHBOARD.HEIGHT' | translate }}</span>
+    <input class="dash-input" type="number" [placeholder]="'DASHBOARD.FROM' | translate" [value]="minH" (input)="minH = $any($event.target).value; onFilterChange()">
+    <span class="dash-range-sep">—</span>
+    <input class="dash-input" type="number" [placeholder]="'DASHBOARD.TO_M' | translate" [value]="maxH" (input)="maxH = $any($event.target).value; onFilterChange()">
+  </div>
+
+  <label class="dash-check"><input type="checkbox" [checked]="hasName" (change)="hasName = $any($event.target).checked; onFilterChange()"> {{ 'DASHBOARD.HAS_NAME' | translate }}</label>
+  <label class="dash-check" *ngIf="isBld"><input type="checkbox" [checked]="isLandmark" (change)="isLandmark = $any($event.target).checked; onFilterChange()"> {{ 'DASHBOARD.LANDMARK' | translate }}</label>
+  <label class="dash-check"><input type="checkbox" [checked]="modifiedOnly" (change)="modifiedOnly = $any($event.target).checked; onFilterChange()"> {{ 'DASHBOARD.MODIFIED_ONLY' | translate }}</label>
+
+  <lib-ui-button variant="primary" icon="ti-plus" (click)="addNew()">{{ addLabelKey | translate }}</lib-ui-button>
+  <lib-ui-button variant="secondary" icon="ti-download" (click)="exportEdits()" [title]="'DASHBOARD.EXPORT_TIP' | translate">{{ 'DASHBOARD.EXPORT' | translate }}</lib-ui-button>
+</div>
+
+<div class="dash-split">
+  <div class="dash-split-left">
+    <div class="dash-result-bar">
+      <span *ngIf="loaded && total === 0">{{ 'DASHBOARD.NO_RESULTS' | translate }}</span>
+      <span *ngIf="total > 0">
+        <strong>{{ total | number }}</strong> {{ nounKey | translate }} —
+        {{ 'DASHBOARD.SHOWING' | translate }}
+        <strong>{{ startIdx + 1 | number }}–{{ endIdx | number }}</strong>
+      </span>
+    </div>
+
+    <div class="dash-table-wrap" #wrap>
+      <table class="dash-table">
+        <thead>
+          <tr *ngIf="kind === 'buildings'">
+            <th>{{ 'DASHBOARD.TH_STATUS' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_ID' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_HEIGHT' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_FLOORS' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_PARTS' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_CATEGORY' | translate }}</th>
+            <th></th>
+          </tr>
+          <tr *ngIf="kind === 'roads'">
+            <th>{{ 'DASHBOARD.TH_STATUS' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_ID' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_TYPE' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_REF' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_ONEWAY' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_MAXSPEED' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_LENGTH' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_WIDTH' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_BRIDGE' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_TUNNEL' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_SECTOR' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th></th>
+          </tr>
+          <tr *ngIf="kind === 'outdoor'">
+            <th>{{ 'DASHBOARD.TH_STATUS' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_ID' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="!loaded">
+            <td [attr.colspan]="colspan" class="dash-empty-cell">{{ 'DASHBOARD.LOADING' | translate }}</td>
+          </tr>
+          <tr
+            *ngFor="let r of pageRows(); trackBy: trackRow"
+            [class.is-modified]="r._src === 'modified'"
+            [class.is-added]="r._src === 'added'"
+            [class.row-highlight]="highlightId === '' + r.id"
+            (click)="rowClick(r)">
+            <td>
+              <lib-ui-chip [tone]="r._src === 'modified' ? 'modified' : r._src === 'added' ? 'added' : 'neutral'">{{ statusKey(r) | translate }}</lib-ui-chip>
+            </td>
+            <td><span class="cell-mono">{{ r.id }}</span></td>
+            <td>
+              <span class="cell-name" *ngIf="r.name">{{ r.name }}</span>
+              <span class="cell-name empty" *ngIf="!r.name">{{ 'DASHBOARD.UNNAMED' | translate }}</span>
+              <lib-ui-chip tone="landmark" class="dash-lm-gap" *ngIf="isBld && r.landmark">{{ 'DASHBOARD.LANDMARK' | translate }}</lib-ui-chip>
+            </td>
+
+            <ng-container *ngIf="kind === 'buildings'">
+              <td><span class="cell-dim">{{ dash.areaLabel(r.areaCode) }}</span></td>
+              <td><span class="cell-height">{{ (r.maxH || 0).toFixed(1) }} m</span></td>
+              <td><span class="cell-soft">{{ floors(r) }}</span></td>
+              <td>{{ r.parts || 1 }}</td>
+              <td>
+                <lib-ui-chip *ngIf="r.category">{{ r.category }}</lib-ui-chip>
+                <span class="cell-none" *ngIf="!r.category">—</span>
+              </td>
+            </ng-container>
+
+            <ng-container *ngIf="kind === 'roads'">
+              <td><span class="cell-dim">{{ hwLabel(r.hwIdx) }}</span></td>
+              <td><span class="cell-dim">{{ r.meta?.ref || '—' }}</span></td>
+              <td><span class="cell-dim">{{ yesNo(r.meta?.oneway) }}</span></td>
+              <td><span class="cell-dim">{{ r.meta?.maxspeed || '—' }}</span></td>
+              <td><span class="cell-dim">{{ r.meta?.length_m ?? '—' }}</span></td>
+              <td><span class="cell-dim">{{ r.meta?.width_m ?? '—' }}</span></td>
+              <td><span class="cell-dim">{{ yesNo(r.meta?.bridge) }}</span></td>
+              <td><span class="cell-dim">{{ yesNo(r.meta?.tunnel) }}</span></td>
+              <td><span class="cell-dim">{{ r.meta?.sector ?? '—' }}</span></td>
+              <td><span class="cell-dim">{{ dash.areaLabel(r.areaCode) }}</span></td>
+            </ng-container>
+
+            <ng-container *ngIf="kind === 'outdoor'">
+              <td><span class="cell-dim">{{ dash.areaLabel(r.areaCode) }}</span></td>
+            </ng-container>
+
+            <td>
+              <div class="row-actions">
+                <button *ngIf="isBld" [title]="'DASHBOARD.ACT_3D' | translate" (click)="pending($event)"><i class="ti ti-3d-cube-sphere"></i></button>
+                <button [title]="'DASHBOARD.ACT_MAP' | translate" (click)="openOnMap(r, $event)"><i class="ti ti-external-link"></i></button>
+                <button [title]="'DASHBOARD.ACT_EDIT' | translate" (click)="edit(r, $event)"><i class="ti ti-pencil"></i></button>
+                <button class="delete" [title]="'DASHBOARD.ACT_DELETE' | translate" (click)="del(r, $event)"><i class="ti ti-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dash-pagination" *ngIf="totalPages > 1">
+      <button [disabled]="page === 1" (click)="setPage(1)">«</button>
+      <button [disabled]="page === 1" (click)="setPage(page - 1)">‹</button>
+      <ng-container *ngFor="let p of pagesToShow()">
+        <span class="dash-page-ellipsis" *ngIf="p === -1">…</span>
+        <button *ngIf="p !== -1" [class.current]="p === page" (click)="setPage(p)">{{ p }}</button>
+      </ng-container>
+      <button [disabled]="page === totalPages" (click)="setPage(page + 1)">›</button>
+      <button [disabled]="page === totalPages" (click)="setPage(totalPages)">»</button>
+      <span class="dash-page-info">{{ 'DASHBOARD.PAGE' | translate }} {{ page | number }} {{ 'DASHBOARD.OF' | translate }} {{ totalPages | number }}</span>
+    </div>
+  </div>
+
+  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+  <div class="dash-split-right"></div>
+</div>
+
+<div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>
+
+<!-- record modal — buildings (legacy openRecordModal fields verbatim) -->
+<div class="dash-modal-bg" [class.active]="modalOpen" (click)="onModalBg($event)">
+  <div class="dash-modal">
+    <div class="dash-modal-head">
+      <div class="dash-modal-title">{{ modalTitle }}</div>
+      <button class="dash-modal-close" (click)="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="dash-modal-body">
+      <div class="dash-field row">
+        <div>
+          <label>{{ 'DASHBOARD.F_ID' | translate }}</label>
+          <input class="dash-input" type="number" [placeholder]="'DASHBOARD.F_ID_PH' | translate" [value]="m.id" (input)="m.id = $any($event.target).value" [disabled]="!!modalRec">
+        </div>
+        <div>
+          <label>{{ 'DASHBOARD.F_AREA' | translate }}</label>
+          <select class="dash-select" [disabled]="!!modalRec" (change)="m.area = $any($event.target).value">
+            <option value=""></option>
+            <option *ngFor="let a of areas" [value]="a.c" [selected]="m.area === a.c">{{ a.n }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="dash-field">
+        <label>{{ 'DASHBOARD.F_NAME' | translate }}</label>
+        <input class="dash-input" [placeholder]="'DASHBOARD.F_NAME_PH' | translate" [value]="m.name" (input)="m.name = $any($event.target).value">
+      </div>
+      <div class="dash-field row">
+        <div>
+          <label>{{ 'DASHBOARD.F_HEIGHT' | translate }}</label>
+          <input class="dash-input" type="number" step="0.1" placeholder="80" [value]="m.maxH" (input)="m.maxH = $any($event.target).value">
+        </div>
+        <div>
+          <label>{{ 'DASHBOARD.F_FLOORS' | translate }}</label>
+          <input class="dash-input" type="number" min="1" [placeholder]="'DASHBOARD.F_FLOORS_PH' | translate" [value]="m.floors" (input)="m.floors = $any($event.target).value">
+        </div>
+        <div>
+          <label>{{ 'DASHBOARD.F_PARTS' | translate }}</label>
+          <input class="dash-input" type="number" min="1" [value]="m.parts" (input)="m.parts = $any($event.target).value">
+        </div>
+      </div>
+      <div class="dash-field row">
+        <div>
+          <label>{{ 'DASHBOARD.F_LNG' | translate }}</label>
+          <input class="dash-input" type="number" step="0.00001" [value]="m.lng" (input)="m.lng = $any($event.target).value" [disabled]="!!modalRec">
+        </div>
+        <div>
+          <label>{{ 'DASHBOARD.F_LAT' | translate }}</label>
+          <input class="dash-input" type="number" step="0.00001" [value]="m.lat" (input)="m.lat = $any($event.target).value" [disabled]="!!modalRec">
+        </div>
+      </div>
+      <div class="dash-field row">
+        <div>
+          <label>{{ 'DASHBOARD.F_CATEGORY' | translate }}</label>
+          <input class="dash-input" [placeholder]="'DASHBOARD.F_CATEGORY_PH' | translate" [value]="m.category" (input)="m.category = $any($event.target).value">
+        </div>
+        <div>
+          <label>{{ 'DASHBOARD.F_LANDMARK' | translate }}</label>
+          <select class="dash-select" (change)="m.landmark = $any($event.target).value">
+            <option value="0" [selected]="m.landmark === '0'">{{ 'DASHBOARD.NO' | translate }}</option>
+            <option value="1" [selected]="m.landmark === '1'">{{ 'DASHBOARD.YES' | translate }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="dash-modal-foot">
+      <lib-ui-button variant="secondary" (click)="closeModal()">{{ 'DASHBOARD.CANCEL' | translate }}</lib-ui-button>
+      <lib-ui-button variant="primary" (click)="saveModal()">{{ 'DASHBOARD.SAVE' | translate }}</lib-ui-button>
+    </div>
+  </div>
+</div>

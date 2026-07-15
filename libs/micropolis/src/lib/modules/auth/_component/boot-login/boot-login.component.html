@@ -1,0 +1,107 @@
+<!-- Legacy shell-loader / "System Ignition" (index.html v1024/v1086) ported
+     1:1 — aurora field, hero column, six ignition tiles, progress line, and
+     the sign-in card that rises in place once .ready lands. -->
+<div class="auth-screen" [class.ready]="ready">
+  <div class="auth-aurora" aria-hidden="true">
+    <span class="auth-blob auth-blob-1"></span>
+    <span class="auth-blob auth-blob-2"></span>
+    <span class="auth-blob auth-blob-3"></span>
+    <span class="auth-grid"></span>
+  </div>
+
+  <div class="auth-hero">
+    <div class="auth-hero-logo">
+      <!-- brand rule: the Microspot name is only ever the official SVG -->
+      <img src="/img/microspot-logo-full.svg" alt="Microspot" draggable="false" />
+    </div>
+
+    <!-- BOOT phase — the ignition -->
+    <div class="auth-boot">
+      <div class="auth-boot-head">
+        <span
+          class="auth-dot"
+          [class.ready]="settled && statusKind === 'ok'"
+          [class.off]="settled && statusKind === 'off'"></span>
+        <span class="auth-boot-title">{{ 'AUTH.SYSTEM_SERVICES' | translate }}</span>
+        <span class="auth-boot-sub">{{ headline }}</span>
+      </div>
+
+      <div class="auth-tiles">
+        <div
+          class="auth-tile"
+          *ngFor="let tile of tiles; let i = index"
+          [ngClass]="'is-' + tile.state"
+          [style.transition-delay.ms]="i * 30">
+          <div class="auth-tile-ico"><i class="ti" [ngClass]="tile.icon"></i></div>
+          <div class="auth-tile-txt">
+            <div class="auth-tile-name">{{ tile.nameKey | translate }}</div>
+            <div class="auth-tile-detail">{{ tile.detail }}</div>
+          </div>
+          <div class="auth-tile-end">
+            <span *ngIf="tile.state === 'loading'" class="auth-spin"></span>
+            <i *ngIf="tile.state === 'ok'" class="ti ti-check"></i>
+            <span *ngIf="tile.state === 'failed'" class="auth-tile-fail">
+              {{ 'AUTH.FAILED' | translate }}
+            </span>
+            <span *ngIf="tile.state === 'off'" class="auth-tile-off">
+              {{ 'AUTH.NOT_RUNNING' | translate }}
+            </span>
+            <span *ngIf="tile.state === 'pending'" class="auth-tile-wait"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-progress">
+        <div class="auth-progress-bar">
+          <div class="auth-progress-fill" [style.width.%]="progressPct"></div>
+        </div>
+        <div class="auth-progress-status">
+          <span class="auth-progress-text">{{ statusLine }}</span>
+          <span class="auth-progress-pct">
+            {{ progressPct }}<span class="auth-progress-pct-sign">%</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN-IN phase — rises in place once everything settled -->
+    <div class="auth-signin">
+      <div class="auth-badge" [class.off]="statusKind === 'off'" [class.warn]="statusKind === 'warn'">
+        <i
+          class="ti"
+          [ngClass]="statusKind === 'ok' ? 'ti-circle-check-filled'
+                   : statusKind === 'off' ? 'ti-plug-x' : 'ti-alert-triangle-filled'"></i>
+        {{ (statusKind === 'ok' ? 'AUTH.ALL_ONLINE'
+          : statusKind === 'off' ? 'AUTH.ENGINE_OFFLINE_LOCAL'
+          : 'AUTH.ATTENTION') | translate }}
+      </div>
+      <div class="auth-signin-title">{{ 'AUTH.WELCOME_BACK' | translate }}</div>
+      <div class="auth-signin-sub">{{ 'AUTH.SIGN_IN_SUB' | translate }}</div>
+
+      <form
+        class="auth-login"
+        *ngIf="formGroup"
+        [formGroup]="formGroup"
+        [class.shake]="shake"
+        (ngSubmit)="signIn()"
+        autocomplete="off">
+        <input
+          #userInput
+          class="auth-login-field"
+          type="text"
+          formControlName="username"
+          [placeholder]="'AUTH.USERNAME' | translate"
+          autocomplete="off"
+          spellcheck="false" />
+        <input
+          class="auth-login-field"
+          type="password"
+          formControlName="password"
+          [placeholder]="'AUTH.PASSWORD' | translate"
+          autocomplete="new-password" />
+        <button class="auth-open" type="submit">{{ 'AUTH.SIGN_IN' | translate }}</button>
+        <div class="auth-login-msg">{{ errorKey ? (errorKey | translate) : '' }}</div>
+      </form>
+    </div>
+  </div>
+</div>

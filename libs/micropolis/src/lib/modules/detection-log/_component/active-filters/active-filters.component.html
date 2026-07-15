@@ -1,0 +1,9 @@
+<div class="dl-active" *ngIf="pills.length">
+  <span class="dl-active-lbl">{{ 'DETECTION_LOG.ACTIVE' | translate }}</span>
+  <span class="dl-pill on" *ngFor="let p of pills" (click)="remove(p)">
+    <span class="dl-cdot" *ngIf="p.dot" [style.background]="p.dot"></span>
+    <i class="ti" *ngIf="p.icon" [ngClass]="p.icon"></i>{{ p.label }}
+    <i class="ti ti-x dl-pill-x"></i>
+  </span>
+  <button class="dl-btn ghost dl-clear-all" (click)="clearAll()">{{ 'DETECTION_LOG.CLEAR_ALL' | translate }}</button>
+</div>

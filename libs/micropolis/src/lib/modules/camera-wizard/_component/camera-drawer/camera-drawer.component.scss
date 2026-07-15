@@ -1,0 +1,712 @@
+/* Camera drawer — verbatim port of styles/dashboard.css blocks (prompt shell
+   2972-3130, PTZ 3509-3527, setup fields 3684-3722, chips 3725-3756, switches
+   3824-3894, ai sliders 3897-3920, body/foot/stepper/accordions 4117-4285,
+   paste/divider 4294-4348, connect/status/preview 4356-4528 + 5313-5364,
+   yt 5941-5946, tog-desc/ai-sub/is-off 6144-6152), scoped under .acam-screen.
+   The shell carries the ROAD-mode inline overrides baked in (fixed, 324 px,
+   radius 15, z 100000 — legacy _openRoadCamWizard). */
+
+.acam-screen .bld3d-prompt {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  bottom: 16px;
+  left: auto;
+  width: 324px;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  z-index: 100000;
+  background: rgba(10, 16, 34, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  box-shadow:
+    0 20px 30px rgba(0, 0, 0, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  animation: bld3d-prompt-in 0.18s cubic-bezier(0.2, 0.8, 0.4, 1.1);
+  display: flex;
+  flex-direction: column;
+}
+@keyframes bld3d-prompt-in {
+  from { opacity: 0; transform: translateX(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.acam-screen .bld3d-prompt-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.acam-screen .bld3d-prompt-title {
+  margin: 0;
+  font-size: 15px; font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #FFFFFF;
+}
+.acam-screen .bld3d-prompt-x {
+  width: 26px; height: 26px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.65);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.acam-screen .bld3d-prompt-x:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.acam-screen .bld3d-prompt-x .ti { font-size: 14px; }
+
+.acam-screen .bld3d-prompt-body {
+  padding: 4px 16px 14px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.acam-screen .bld3d-prompt-row { margin-top: 12px; }
+.acam-screen .bld3d-prompt-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 6px;
+}
+.acam-screen .bld3d-prompt-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  letter-spacing: -0.1px;
+}
+.acam-screen .bld3d-prompt-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 214, 10, 0.45);
+}
+.acam-screen .bld3d-prompt-hint {
+  margin-top: 6px;
+  font-size: 10.5px;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.40);
+  line-height: 1.45;
+}
+.acam-screen .bld3d-prompt-foot {
+  display: flex; gap: 8px; padding: 0 16px 14px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.acam-screen .bld3d-prompt-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.acam-screen .bld3d-prompt-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+}
+.acam-screen .bld3d-prompt-btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.acam-screen .bld3d-prompt-btn-go {
+  background: #FFD60A;
+  color: #1a1300;
+}
+.acam-screen .bld3d-prompt-btn-go:hover { background: #FFDF40; }
+.acam-screen .bld3d-foot-spacer { flex: 1; }
+
+/* Context chip */
+.acam-screen .bld3d-ctx-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 10px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+}
+.acam-screen .bld3d-ctx-chip .ti {
+  width: 28px;
+  height: 28px;
+  background: rgba(61, 117, 244, 0.15);
+  color: #A7C5FB;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.acam-screen .bld3d-ctx-meta { flex: 1; min-width: 0; }
+.acam-screen .bld3d-ctx-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acam-screen .bld3d-ctx-sub {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 1px;
+}
+
+/* Stepper */
+.acam-screen .bld3d-stepper {
+  display: flex;
+  align-items: flex-start;
+  padding: 6px 24px 12px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.acam-screen .bld3d-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.acam-screen .bld3d-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+  position: relative;
+}
+.acam-screen .bld3d-step-num { transition: opacity 0.15s; }
+.acam-screen .bld3d-step-check {
+  position: absolute;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.acam-screen .bld3d-step.is-active .bld3d-step-dot {
+  background: #3D75F4;
+  border-color: #3D75F4;
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(61, 117, 244, 0.18);
+}
+.acam-screen .bld3d-step.is-done .bld3d-step-dot {
+  background: rgba(61, 117, 244, 0.20);
+  border-color: rgba(61, 117, 244, 0.55);
+  color: #A7C5FB;
+}
+.acam-screen .bld3d-step.is-done .bld3d-step-num { opacity: 0; }
+.acam-screen .bld3d-step.is-done .bld3d-step-check { opacity: 1; }
+.acam-screen .bld3d-step-lbl {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 5px;
+  letter-spacing: -0.1px;
+  transition: color 0.15s;
+}
+.acam-screen .bld3d-step.is-active .bld3d-step-lbl,
+.acam-screen .bld3d-step.is-done .bld3d-step-lbl { color: #fff; }
+.acam-screen .bld3d-step-line {
+  flex: 1;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 13px 4px 0;
+  border-radius: 1px;
+  transition: background 0.18s;
+}
+.acam-screen .bld3d-step-line.is-done { background: rgba(61, 117, 244, 0.55); }
+.acam-screen .bld3d-step-panel { display: block; }
+
+/* PTZ (Direction step) */
+.acam-screen .bld3d-ptz { display: flex; flex-direction: column; gap: 10px; }
+.acam-screen .bld3d-ptz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acam-screen .bld3d-ptz-card { background: rgba(0, 8, 28, 0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 10px 10px 6px; }
+.acam-screen .bld3d-ptz-title { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.40); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.acam-screen .bld3d-ptz-controls { background: rgba(0, 8, 28, 0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.acam-screen .bld3d-ptz-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.40); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+.acam-screen .bld3d-ptz-val { color: #85B7EB; font-weight: 500; font-variant-numeric: tabular-nums; }
+.acam-screen .bld3d-ptz-line { display: flex; align-items: center; gap: 8px; }
+.acam-screen .bld3d-ptz-line input[type=range] { -webkit-appearance: none; flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.10); outline: none; cursor: pointer; }
+.acam-screen .bld3d-ptz-line input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #60A5FA; cursor: pointer; border: 2px solid #0a1022; }
+.acam-screen .bld3d-ptz-line input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #60A5FA; cursor: pointer; border: 2px solid #0a1022; }
+.acam-screen .bld3d-ptz-num { display: flex; align-items: center; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; background: rgba(255,255,255,0.04); overflow: hidden; width: 72px; flex-shrink: 0; }
+.acam-screen .bld3d-ptz-num input { flex: 1; padding: 5px 4px 5px 6px; border: none; background: transparent; font-size: 12px; color: #fff; outline: none; width: 42px; text-align: right; font-family: inherit; font-variant-numeric: tabular-nums; }
+.acam-screen .bld3d-ptz-num input::-webkit-outer-spin-button,
+.acam-screen .bld3d-ptz-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.acam-screen .bld3d-ptz-num input[type=number] { -moz-appearance: textfield; }
+.acam-screen .bld3d-ptz-num span { font-size: 10px; color: rgba(255,255,255,0.40); padding: 0 6px; border-left: 0.5px solid rgba(255,255,255,0.14); line-height: 1; }
+.acam-screen .bld3d-ptz-hint { font-size: 10px; color: rgba(255,255,255,0.40); margin-top: 5px; line-height: 1.4; }
+
+/* Setup step — section titles + field rows + RTSP preview pill */
+.acam-screen .bld3d-sec-ttl {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: -0.1px;
+  margin: 14px 0 8px;
+}
+.acam-screen .bld3d-sec-ttl .ti { font-size: 14px; color: #A7C5FB; }
+.acam-screen .bld3d-sec-ttl:first-child { margin-top: 4px; }
+.acam-screen .bld3d-field { display: flex; flex-direction: column; margin-bottom: 9px; }
+.acam-screen .bld3d-inp-row { display: flex; gap: 8px; }
+.acam-screen .bld3d-inp-row .bld3d-field { flex: 1; }
+.acam-screen .bld3d-inp-row .bld3d-field-port { flex: 0 0 80px; }
+.acam-screen .bld3d-rtsp-prev {
+  font-size: 11px;
+  font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+  background: rgba(61, 117, 244, 0.08);
+  border: 1px solid rgba(61, 117, 244, 0.20);
+  border-radius: 7px;
+  padding: 8px 10px;
+  color: #A7C5FB;
+  word-break: break-all;
+  margin-top: 6px;
+}
+.acam-screen .bld3d-rtsp-prev.empty {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.35);
+  font-style: italic;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+/* Chips (codec + vehicle classes) */
+.acam-screen .bld3d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.acam-screen .bld3d-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11.5px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.acam-screen .bld3d-chip:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.acam-screen .bld3d-chip.on {
+  background: rgba(61, 117, 244, 0.20);
+  border-color: rgba(61, 117, 244, 0.50);
+  color: #C7D9FE;
+}
+
+/* Small toggle pill + toggle rows (AI step) */
+.acam-screen .bld3d-tog-sm {
+  width: 26px; height: 14px;
+  border-radius: 999px;
+  background: #3D75F4;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.acam-screen .bld3d-tog-sm::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  width: 10px; height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  transition: left 0.15s;
+}
+.acam-screen .bld3d-tog-sm.off { background: rgba(255, 255, 255, 0.15); }
+.acam-screen .bld3d-tog-sm.off::after { left: 2px; }
+.acam-screen .bld3d-sub-ttl {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.acam-screen .bld3d-tog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.acam-screen .bld3d-tog-row-l {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.acam-screen .bld3d-tog-row-l .ti { color: rgba(255, 255, 255, 0.5); font-size: 14px; }
+.acam-screen .bld3d-tog-row + .bld3d-tog-row { margin-top: 6px; }
+
+/* Per-camera AI sliders (v1017) */
+.acam-screen .bld3d-ai-slider {
+  margin-top: 10px;
+  padding: 9px 10px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+}
+.acam-screen .bld3d-ai-slider-top {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 7px;
+}
+.acam-screen .bld3d-ai-slider-top b {
+  font-size: 12px; font-weight: 600; color: #7FA8FF;
+  font-variant-numeric: tabular-nums;
+}
+.acam-screen .bld3d-ai-slider input[type="range"] {
+  width: 100%; margin: 0; display: block;
+  accent-color: #3D75F4;
+}
+.acam-screen .bld3d-ai-hint {
+  margin-top: 6px;
+  font-size: 10.5px; color: rgba(255, 255, 255, 0.35);
+  line-height: 1.4;
+}
+
+/* Accordions (AI step) */
+.acam-screen .bld3d-acc {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 11px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.acam-screen .bld3d-acc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s;
+}
+.acam-screen .bld3d-acc-head:hover { background: rgba(255, 255, 255, 0.03); }
+.acam-screen .bld3d-acc-ico {
+  color: #A7C5FB;
+  font-size: 15px;
+}
+.acam-screen .bld3d-acc-ttl {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.1px;
+}
+.acam-screen .bld3d-acc-chev {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  transition: transform 0.2s;
+}
+.acam-screen .bld3d-acc.open .bld3d-acc-chev { transform: rotate(180deg); }
+.acam-screen .bld3d-acc-body {
+  display: none;
+  padding: 0 14px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 10px;
+}
+.acam-screen .bld3d-acc.open .bld3d-acc-body { display: block; }
+
+/* Quick-paste + divider (v633) */
+.acam-screen .bld3d-rtsp-paste { margin-bottom: 4px; }
+.acam-screen .bld3d-paste-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.acam-screen .bld3d-paste-label .ti { color: #A7C5FB; font-size: 13px; }
+.acam-screen .bld3d-paste-label span { font-weight: 500; }
+.acam-screen .bld3d-paste-ok {
+  margin-left: auto;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #6FE69E;
+  background: rgba(46, 213, 115, 0.12);
+  border: 1px solid rgba(46, 213, 115, 0.30);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.acam-screen .bld3d-paste-ok.show { display: inline-flex; }
+.acam-screen .bld3d-paste-ok .ti { font-size: 11px; color: #6FE69E; }
+.acam-screen #bld3d-rtsp-paste {
+  font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+  font-size: 11.5px;
+}
+.acam-screen #bld3d-rtsp-paste.is-valid {
+  border-color: rgba(46, 213, 115, 0.45);
+  background: rgba(46, 213, 115, 0.05);
+}
+.acam-screen #bld3d-rtsp-paste.is-invalid {
+  border-color: rgba(242, 15, 102, 0.45);
+  background: rgba(242, 15, 102, 0.05);
+}
+.acam-screen .bld3d-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.acam-screen .bld3d-divider::before,
+.acam-screen .bld3d-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Test connection + status badge (v644) */
+.acam-screen .bld3d-connect-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.acam-screen .bld3d-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(61, 117, 244, 0.18);
+  color: #C7D9FE;
+  border: 1px solid rgba(61, 117, 244, 0.40);
+  border-radius: 8px;
+  padding: 8px 13px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.acam-screen .bld3d-connect-btn:hover {
+  background: rgba(61, 117, 244, 0.30);
+  color: #fff;
+}
+.acam-screen .bld3d-connect-btn:disabled,
+.acam-screen .bld3d-connect-btn.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.acam-screen .bld3d-connect-btn .ti { font-size: 13px; }
+.acam-screen .bld3d-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.55);
+}
+.acam-screen .bld3d-status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+.acam-screen .bld3d-status-badge.is-checking {
+  background: rgba(255, 214, 10, 0.10);
+  border-color: rgba(255, 214, 10, 0.32);
+  color: #FFD60A;
+}
+.acam-screen .bld3d-status-badge.is-checking .bld3d-status-dot {
+  background: #FFD60A;
+  animation: bld3d-pulse 1s ease-in-out infinite;
+}
+.acam-screen .bld3d-status-badge.is-online {
+  background: rgba(46, 213, 115, 0.10);
+  border-color: rgba(46, 213, 115, 0.32);
+  color: #6FE69E;
+}
+.acam-screen .bld3d-status-badge.is-online .bld3d-status-dot {
+  background: #2ED573;
+  box-shadow: 0 0 6px rgba(46, 213, 115, 0.8);
+}
+.acam-screen .bld3d-status-badge.is-offline {
+  background: rgba(242, 15, 102, 0.08);
+  border-color: rgba(242, 15, 102, 0.28);
+  color: #F77AA0;
+}
+.acam-screen .bld3d-status-badge.is-offline .bld3d-status-dot { background: #F20F66; }
+@keyframes bld3d-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+@keyframes rtsp-spin { to { transform: rotate(360deg); } }
+.acam-screen .rtsp-spin { display: inline-block; animation: rtsp-spin 0.9s linear infinite; }
+
+/* Live preview frame */
+.acam-screen .bld3d-preview {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 11px;
+  overflow: hidden;
+  background: #0a0e18;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  aspect-ratio: 16 / 9;
+  animation: bld3d-preview-fade 0.3s ease-out;
+}
+@keyframes bld3d-preview-fade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.acam-screen .bld3d-preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  z-index: 1;
+}
+.acam-screen .bld3d-preview-yt {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: 0; background: #000;
+  display: block;
+}
+.acam-screen .bld3d-preview-err {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(10,16,34,0.92);
+  backdrop-filter: blur(2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+}
+.acam-screen .bld3d-preview-err > i {
+  font-size: 22px;
+  color: #F59E0B;
+  margin-bottom: 4px;
+}
+.acam-screen .bld3d-preview-err-ttl {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+.acam-screen .bld3d-preview-err-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+.acam-screen .bld3d-preview-overlay {
+  position: relative;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  z-index: 3;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+  pointer-events: none;
+}
+.acam-screen .bld3d-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(242, 15, 102, 0.20);
+  border: 1px solid rgba(242, 15, 102, 0.55);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  backdrop-filter: blur(6px);
+}
+.acam-screen .bld3d-live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #F20F66;
+  box-shadow: 0 0 6px rgba(242, 15, 102, 0.9);
+  animation: bld3d-live-blink 1.2s ease-in-out infinite;
+}
+@keyframes bld3d-live-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+.acam-screen .bld3d-preview-clock {
+  font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.40);
+  padding: 3px 7px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(6px);
+}
+.acam-screen .bld3d-preview-foot {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  z-index: 3;
+  background: linear-gradient(to top, rgba(0,0,0,0.55), transparent);
+  pointer-events: none;
+}
+.acam-screen .bld3d-preview-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}
+.acam-screen .bld3d-preview-res {
+  font-family: 'SF Mono', 'Menlo', Consolas, monospace;
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.4px;
+}
+
+/* AI step hierarchy (v1044) — children indent + dim/lock while parent is off */
+.acam-screen .bld3d-tog-desc { display: block; font-size: 10px; font-weight: 400; font-style: normal;
+                               color: rgba(255,255,255,0.42); margin-top: 2px; line-height: 1.4; }
+.acam-screen .bld3d-tog-row-l > span { min-width: 0; }
+.acam-screen .bld3d-ai-sub { margin: 4px 0 12px 9px; padding-left: 13px;
+                             border-left: 1px solid rgba(255,255,255,0.10);
+                             display: flex; flex-direction: column; gap: 8px;
+                             transition: opacity 0.16s ease; }
+.acam-screen .bld3d-ai-sub .bld3d-ai-sub { margin-bottom: 6px; }
+.acam-screen .bld3d-ai-sub.is-off { opacity: 0.35; pointer-events: none; }

@@ -1,0 +1,12 @@
+<router-outlet></router-outlet>
+
+<!-- global language toggle — visible on every screen (no persistent nav shell).
+     No floating nav menu here: the dashboard is its own standalone system —
+     its screens all live inside the /dashboard sidebar shell. -->
+<button
+  type="button"
+  class="app-lang-toggle"
+  [title]="language.current === 'ar' ? 'English' : 'العربية'"
+  (click)="language.toggle()">
+  {{ language.current === 'ar' ? 'EN' : 'ع' }}
+</button>

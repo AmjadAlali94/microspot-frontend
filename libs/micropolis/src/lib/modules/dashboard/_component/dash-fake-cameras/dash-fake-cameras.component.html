@@ -1,0 +1,87 @@
+<!-- «فيك كاميرا» — database-backed dummy fleet -->
+<div class="dash-filters">
+  <div class="dash-filter-cat-strip">
+    <button class="dash-cat-expand" (click)="shell.toggle()" [title]="'DASHBOARD.SHOW_CATS' | translate"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <span class="dash-cat-name" *ngIf="cat">{{ cat.labelKey | translate }}</span>
+  </div>
+
+  <input
+    class="dash-input search"
+    [placeholder]="'DASHBOARD.SEARCH_FAKE' | translate"
+    [value]="search"
+    (input)="onSearch($any($event.target).value)">
+
+  <select class="dash-select" (change)="area = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_AREAS' | translate }}</option>
+    <option *ngFor="let a of areas" [value]="a.c" [selected]="area === a.c">{{ a.n }}</option>
+  </select>
+</div>
+
+<div class="dash-split">
+  <div class="dash-split-left">
+    <div class="dash-result-bar">
+      <span *ngIf="offline">{{ 'DASHBOARD.DB_OFFLINE' | translate }}</span>
+      <span *ngIf="!offline && loaded && totalElements === 0">{{ 'DASHBOARD.NO_CAMERAS' | translate }}</span>
+      <span *ngIf="!offline && totalElements > 0">
+        <strong>{{ totalElements | number }}</strong> {{ 'DASHBOARD.NOUN_CAMERAS' | translate }} —
+        {{ 'DASHBOARD.SHOWING' | translate }}
+        <strong>{{ startIdx + 1 | number }}–{{ endIdx | number }}</strong>
+      </span>
+    </div>
+
+    <div class="dash-table-wrap" #wrap>
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_TYPE' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_PLACE' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_FLOOR' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_STREAM' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="!loaded">
+            <td colspan="7" class="dash-empty-cell">{{ 'DASHBOARD.LOADING' | translate }}</td>
+          </tr>
+          <tr
+            class="cam-row"
+            *ngFor="let r of rows; trackBy: trackRow"
+            (click)="rowClick(r)">
+            <td><span class="cam-name-cell">{{ r.name }}</span> <span class="cell-mono">{{ r.id }}</span></td>
+            <td class="cam-cell">{{ typeKey(r) | translate }}</td>
+            <td class="cam-cell">{{ place(r) }}</td>
+            <td class="cam-cell">{{ dash.areaLabel(r.areaCode) }}</td>
+            <td class="cam-cell">{{ floorLabel(r) }}</td>
+            <td><span class="cell-tag tag-youtube" *ngIf="r.stream">YouTube</span><span class="cell-none" *ngIf="!r.stream">—</span></td>
+            <td class="cam-actions-td">
+              <div class="cam-row-actions">
+                <button class="cam-act-btn" [title]="'DASHBOARD.ACT_MAP' | translate" (click)="openOnMap(r, $event)"><i class="ti ti-external-link"></i></button>
+                <button class="cam-act-btn cam-act-del" [title]="'DASHBOARD.ACT_DELETE' | translate" (click)="del(r, $event)"><i class="ti ti-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dash-pagination" *ngIf="totalPages > 1">
+      <button [disabled]="page === 1" (click)="setPage(1)">«</button>
+      <button [disabled]="page === 1" (click)="setPage(page - 1)">‹</button>
+      <ng-container *ngFor="let p of pagesToShow()">
+        <span class="dash-page-ellipsis" *ngIf="p === -1">…</span>
+        <button *ngIf="p !== -1" [class.current]="p === page" (click)="setPage(p)">{{ p }}</button>
+      </ng-container>
+      <button [disabled]="page === totalPages" (click)="setPage(page + 1)">›</button>
+      <button [disabled]="page === totalPages" (click)="setPage(totalPages)">»</button>
+      <span class="dash-page-info">{{ 'DASHBOARD.PAGE' | translate }} {{ page | number }} {{ 'DASHBOARD.OF' | translate }} {{ totalPages | number }}</span>
+    </div>
+  </div>
+
+  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+  <div class="dash-split-right"></div>
+</div>
+
+<div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>

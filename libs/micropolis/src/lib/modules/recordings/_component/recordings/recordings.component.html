@@ -1,0 +1,6 @@
+<div class="rec-screen">
+  <lib-rec-toolbar></lib-rec-toolbar>
+  <lib-rec-storage-stats></lib-rec-storage-stats>
+  <lib-rec-table (play)="openPlayer($event)"></lib-rec-table>
+  <lib-playback-player *ngIf="playerSpec" [spec]="playerSpec" (closed)="playerSpec = null"></lib-playback-player>
+</div>

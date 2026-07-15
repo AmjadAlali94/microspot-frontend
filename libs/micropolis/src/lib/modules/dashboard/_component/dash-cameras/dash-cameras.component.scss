@@ -1,0 +1,12 @@
+/* Cameras admin — legacy grpRow/camRows inline styles as classes (the
+   legacy baked these into JS string templates; values verbatim). Shared
+   drawer/table/menu styles live in the shell stylesheet. Scoped under
+   .dash-screen (ViewEncapsulation.None). */
+.dash-screen .cam-grp-row{cursor:pointer;background:rgba(255,255,255,0.03);}
+.dash-screen .cam-grp-td{font-weight:500;font-size:11px;color:rgba(255,255,255,0.55);}
+.dash-screen .cam-grp-chev{font-size:15px;margin-right:6px;opacity:0.65;vertical-align:-2px;}
+.dash-screen .cam-grp-folder{font-size:15px;margin-right:6px;opacity:0.8;vertical-align:-2px;color:#7EA4F8;}
+.dash-screen .cam-grp-count{margin-left:8px;font-weight:400;font-size:11px;color:rgba(255,255,255,0.45);}
+.dash-screen .cam-name-cell{font-weight:500;font-size:12.5px;color:#fff;}
+.dash-screen .cam-cell{font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);}
+.dash-screen .cam-actions-td{text-align:right;white-space:nowrap;}

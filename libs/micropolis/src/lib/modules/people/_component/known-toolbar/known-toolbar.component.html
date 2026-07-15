@@ -1,0 +1,10 @@
+<input class="dash-input search" [placeholder]="'PEOPLE.KNOWN.SEARCH_PH' | translate" [ngModel]="svc.search" (ngModelChange)="onSearch($event)">
+<button class="dash-btn secondary" [title]="'PEOPLE.RELOAD_TIP' | translate" (click)="svc.fetch()"><i class="ti ti-refresh"></i> {{ 'COMMON.REFRESH' | translate }}</button>
+<button class="dash-btn secondary" (click)="addPerson.emit()"><i class="ti ti-user-plus"></i> {{ 'PEOPLE.KNOWN.ADD_PERSON' | translate }}</button>
+<select class="dash-select" *ngIf="models.length > 1" #modelSel
+  [ngModel]="svc.meta.active_model || ''" (ngModelChange)="onModelChange($event, modelSel)">
+  <option *ngFor="let m of models" [value]="m">{{ modelLabel(m) }}</option>
+</select>
+<button class="dash-btn" [class.idn-save-hot]="trainHot" [disabled]="trainRunning" (click)="trainClick()">
+  <i class="ti ti-refresh-dot"></i> {{ trainLabel }}
+</button>

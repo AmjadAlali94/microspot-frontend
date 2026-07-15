@@ -1,0 +1,33 @@
+<!-- legacy #dr-bld-body (map-main.js _drBldEnter/_drBldSync, v1091/v1094):
+     one bare list widget — floor rows (bldp-frow) with each floor's camera
+     rows (bldp-cam) beneath it. Styles live in the stage CSS partial. -->
+<div class="dr-bld-body">
+  <div class="drbld-wg drbld-d1 drbld-list">
+    <ng-container *ngFor="let f of floors">
+      <div class="bldp-frow"
+           [class.is-active]="f.fl === stageStore.floor()"
+           (click)="onFloorClick(f.fl)">
+        <span class="n">{{ f.label }}</span>
+        <span class="mini" [innerHTML]="f.mini"></span>
+        <span class="nm">{{ f.name }}</span>
+        <span class="cams" [class.has-some]="f.cams.length" [class.is-empty]="!f.cams.length">
+          <i class="ti ti-camera"></i>{{ f.cams.length }}
+        </span>
+        <i class="ti ti-chevron-right arrow"></i>
+      </div>
+      <div class="bldp-cam"
+           *ngFor="let c of f.cams"
+           [class.sel]="f.fl === stageStore.floor() && c.idx === stageStore.selIdx()"
+           (click)="onCamClick(f.fl, c.idx)">
+        <span class="no">{{ c.no }}</span>
+        <div class="bldp-cam-txt"><span>{{ c.name }}</span><em>{{ c.place }}</em></div>
+        <span class="bldp-cam-play" (click)="onPlayClick($event, f.fl, c.idx)">
+          <i class="ti ti-player-play"></i>
+        </span>
+      </div>
+    </ng-container>
+    <div class="drbld-empty" *ngIf="!floors.length">
+      {{ 'MAP.NO_FLOOR_PLAN' | translate }}
+    </div>
+  </div>
+</div>

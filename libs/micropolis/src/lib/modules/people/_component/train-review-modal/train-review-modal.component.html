@@ -1,0 +1,26 @@
+<div class="ppl-modal-backdrop" (click)="onBackdrop($event)">
+  <div class="ppl-modal ppl-rev-card">
+    <div class="ppl-modal-head">
+      <span>{{ 'PEOPLE.KNOWN.REVIEW_TITLE' | translate }} <b>{{ pend.total }}</b> {{ 'PEOPLE.KNOWN.NEW_PHOTOS' | translate }}</span>
+      <button class="ppl-detail-close" style="position:static" (click)="closed.emit()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="ppl-modal-note"><i class="ti ti-eye-check"></i><span>{{ 'PEOPLE.KNOWN.REVIEW_NOTE' | translate }}</span></div>
+    <div class="ppl-rev-body">
+      <div class="ppl-rev-person" *ngFor="let p of pend.people">
+        <div class="ppl-rev-name">{{ p.display }} <span class="ppl-dim">+{{ p.items.length }}</span></div>
+        <div class="ppl-rev-row">
+          <span class="ppl-gph" *ngFor="let i of p.items">
+            <ng-container *ngIf="!failed.has(key(p.name, i))">
+              <img class="ppl-grid-img" [src]="photoUrl(p.name, i)" loading="lazy" (error)="failed.add(key(p.name, i))" alt="">
+              <button class="ppl-gph-x" [title]="'PEOPLE.KNOWN.REMOVE_TIP' | translate" (click)="removePhoto(p.name, i)"><i class="ti ti-x"></i></button>
+            </ng-container>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="ppl-modal-actions">
+      <button class="dash-btn secondary" (click)="closed.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button class="dash-btn" (click)="confirmed.emit()"><i class="ti ti-refresh-dot"></i> {{ 'PEOPLE.KNOWN.CONFIRM_RETRAIN' | translate }}</button>
+    </div>
+  </div>
+</div>

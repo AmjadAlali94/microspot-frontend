@@ -1,0 +1,57 @@
+<div class="dash-screen">
+  <!-- live Mapbox backdrop — the legacy dashboard floats over the home map;
+       the frosted panels need real map pixels behind backdrop-filter -->
+  <div class="dash-backdrop" #backdropHost></div>
+
+  <div class="dash-view">
+    <!-- legacy .dash-topbar (map.html 412-421) -->
+    <div class="dash-topbar">
+      <button class="dash-back" (click)="goHome()" [title]="'DASHBOARD.BACK' | translate"><i class="ti ti-arrow-left"></i></button>
+      <span class="dash-title">{{ 'DASHBOARD.TITLE' | translate }}</span>
+      <span class="dash-title-sub" *ngIf="currentCat">— {{ currentCat.labelKey | translate }}</span>
+      <div class="dash-topbar-spacer"></div>
+      <span class="dash-stat-chip" *ngIf="dash.editsCount() > 0">{{ dash.editsCount() | number }} {{ 'DASHBOARD.EDITS' | translate }}</span>
+      <button class="dash-btn" (click)="saveToFile()" [title]="'DASHBOARD.SAVE_TIP' | translate">
+        <i class="ti" [ngClass]="saveState === 'saving' ? 'ti-loader-2' : saveState === 'saved' ? 'ti-check' : 'ti-device-floppy'"></i>
+        {{ (saveState === 'saving' ? 'DASHBOARD.SAVING' : saveState === 'saved' ? 'DASHBOARD.SAVED' : 'DASHBOARD.SAVE_TO_FILE') | translate }}
+      </button>
+      <button class="dash-btn" (click)="downloadZip()" [title]="'DASHBOARD.DOWNLOAD_TIP' | translate">
+        <i class="ti" [ngClass]="zipState === 'zipping' ? 'ti-loader-2' : zipState === 'done' ? 'ti-check' : 'ti-package'"></i>
+        {{ (zipState === 'zipping' ? 'DASHBOARD.ZIPPING' : zipState === 'done' ? 'DASHBOARD.DOWNLOADED' : 'DASHBOARD.DOWNLOAD_DATA') | translate }}
+      </button>
+      <button class="dash-btn secondary" (click)="resetAll()" [title]="'DASHBOARD.RESET_TIP' | translate"><i class="ti ti-restore"></i> {{ 'DASHBOARD.RESET' | translate }}</button>
+    </div>
+
+    <div class="dash-main" [class.sb-hidden]="shell.sbHidden()">
+      <!-- legacy floating CATEGORIES card (renderDashSidebar) -->
+      <aside class="dash-sidebar" [class.hidden]="shell.sbHidden()">
+        <div class="dash-sb-head">
+          <span class="dash-sb-head-ttl">{{ 'DASHBOARD.CATEGORIES' | translate }}</span>
+          <button class="dash-sb-collapse" (click)="toggleSb()" [title]="'DASHBOARD.HIDE_CATS' | translate"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
+        </div>
+        <ng-container *ngFor="let row of sbRows">
+          <div class="dash-sb-section" *ngIf="row.sectionKey">{{ row.sectionKey | translate }}</div>
+          <div
+            class="dash-sb-item"
+            *ngIf="row.cat"
+            [class.active]="currentCat?.key === row.cat.key"
+            (click)="go(row.cat)">
+            <span class="dash-sb-dot" [style.background]="row.cat.color"></span>
+            <span>{{ row.cat.labelKey | translate }}</span>
+            <span class="dash-sb-count">{{ countLabel(row.cat) }}</span>
+          </div>
+        </ng-container>
+
+        <button type="button" class="dash-sb-item dash-sb-signout" (click)="signOut()">
+          <i class="ti ti-logout"></i>
+          <span>{{ 'DASHBOARD.SIGN_OUT' | translate }}</span>
+        </button>
+      </aside>
+
+      <!-- transparent pane — category screens float as glass drawers -->
+      <main class="dash-pane">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</div>

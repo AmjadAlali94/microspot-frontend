@@ -1,0 +1,14 @@
+# dependencies & build output
+node_modules/
+dist/
+.angular/
+.nx/
+*.log
+
+# Environment secrets — the real Mapbox token stays LOCAL only.
+# On a fresh checkout, copy environment.example.ts to environment.ts and
+# environment.prod.ts (set production: true in the prod one) and add your token.
+apps/*/src/environments/environment.ts
+apps/*/src/environments/environment.prod.ts
+
+.DS_Store

@@ -1,0 +1,198 @@
+<!-- legacy bld3d-info-panel markup (map.html 615–715), ids → bindings -->
+<aside class="bld3d-info-panel">
+  <!-- v668: compact stats pills -->
+  <div class="bldi-pills">
+    <div class="bldi-pill">
+      <div class="bldi-pill-val gold">{{ heightTxt }}</div>
+      <div class="bldi-pill-lbl">{{ 'MAP.HEIGHT' | translate }}</div>
+    </div>
+    <div class="bldi-pill">
+      <div class="bldi-pill-val">{{ floorCount }}</div>
+      <div class="bldi-pill-lbl">{{ 'MAP.FLOORS' | translate }}</div>
+    </div>
+    <div class="bldi-pill">
+      <div class="bldi-pill-val">{{ areaTxt }}</div>
+      <div class="bldi-pill-lbl">{{ 'MAP.FOOTPRINT' | translate }}</div>
+    </div>
+    <div class="bldi-pill bldi-pill-clickable" (click)="openFacilities()">
+      <div class="bldi-pill-val">{{ facCount }}</div>
+      <div class="bldi-pill-lbl">{{ 'MAP.FACILITIES' | translate }} <i class="ti ti-chevron-right"></i></div>
+    </div>
+  </div>
+
+  <!-- Floors -->
+  <div class="bldi-section">
+    <div class="bldi-section-head">
+      <h3 class="bldi-section-ttl">{{ 'MAP.FLOORS' | translate }}</h3>
+      <span class="bldi-section-sub">{{ floorsSub }}</span>
+      <!-- v1064: list ⇄ slider picker -->
+      <div class="bldi-floor-viewtoggle">
+        <button class="bldi-fvt-btn" [class.is-active]="viewMode === 'list'"
+                (click)="setViewMode('list')" [title]="'MAP.LIST_VIEW' | translate"><i class="ti ti-list"></i></button>
+        <button class="bldi-fvt-btn" [class.is-active]="viewMode === 'slider'"
+                (click)="setViewMode('slider')" [title]="'MAP.SLIDER_VIEW' | translate"><i class="ti ti-adjustments-horizontal"></i></button>
+      </div>
+    </div>
+    <div class="bldi-floor-stack" *ngIf="viewMode === 'list'">
+      <div class="bldi-floor-row" *ngFor="let r of rows"
+           [class.is-active]="r.fl === floor" (click)="onFloorRow(r.fl)">
+        <div class="bldi-floor-row-n">{{ r.label }}</div>
+        <div class="bldi-floor-row-mini-wrap" [innerHTML]="r.mini"></div>
+        <div class="bldi-floor-row-body">
+          <div class="bldi-floor-row-name">{{ r.name }}</div>
+          <span class="bldi-floor-row-cams" [class.is-empty]="r.cams === 0"
+                [class.has-some]="r.cams > 0"><i class="ti ti-camera"></i>{{ r.cams }}</span>
+        </div>
+        <i class="ti ti-chevron-right bldi-floor-row-arrow"></i>
+      </div>
+    </div>
+    <div class="bldi-floor-sliderview" *ngIf="viewMode === 'slider'">
+      <div class="bldi-fsv-preview" [innerHTML]="sliderPreview"></div>
+      <div class="bldi-fsv-head">
+        <span>{{ sliderName }}</span>
+        <span class="bldi-fsv-cams" [class.is-empty]="sliderCams === 0"
+              [class.has-some]="sliderCams > 0"><i class="ti ti-camera"></i>{{ sliderCams }}</span>
+      </div>
+      <input type="range" min="1" [max]="floorCount" step="1"
+             [value]="sliderFloor" #fsv (input)="onSliderInput(fsv.value)">
+      <div class="bldi-fsv-ends"><span>{{ 'MAP.GROUND_SHORT' | translate }}</span><span>{{ topLabel }}</span></div>
+    </div>
+  </div>
+
+  <!-- Selected floor (v673) -->
+  <div class="bldi-section">
+    <div class="bldi-section-head">
+      <h3 class="bldi-section-ttl">{{ 'MAP.SELECTED_FLOOR' | translate }}</h3>
+      <span class="bldi-section-sub">{{ selfName }}</span>
+    </div>
+    <div class="bldi-self-card">
+      <div class="bldi-self-preview" [innerHTML]="selfPreview"></div>
+      <div class="bldi-self-noplan" *ngIf="selfNoPlan">{{ 'MAP.NO_FOOTPRINT' | translate }}</div>
+      <div class="bldi-self-stats">
+        <div class="bldi-self-stat">
+          <span class="bldi-self-stat-val">{{ camRows.length }}</span>
+          <span class="bldi-self-stat-lbl">{{ 'MAP.CAMS' | translate }}</span>
+        </div>
+        <div class="bldi-self-stat">
+          <span class="bldi-self-stat-val">{{ nWalls }}</span>
+          <span class="bldi-self-stat-lbl">{{ 'MAP.WALLS' | translate }}</span>
+        </div>
+        <div class="bldi-self-stat">
+          <span class="bldi-self-stat-val">{{ nRooms }}</span>
+          <span class="bldi-self-stat-lbl">{{ 'MAP.ROOMS' | translate }}</span>
+        </div>
+        <div class="bldi-self-stat">
+          <span class="bldi-self-stat-val">{{ nStairs }}</span>
+          <span class="bldi-self-stat-lbl">{{ 'MAP.STAIRS' | translate }}</span>
+        </div>
+      </div>
+      <div class="bldi-self-list-block">
+        <div class="bldi-self-list-head">
+          {{ 'COMMON.CAMERAS' | translate }}
+          <span class="bldi-self-list-count">{{ camRows.length }}</span>
+        </div>
+        <div class="bldi-self-list">
+          <div class="bldi-self-empty" *ngIf="camRows.length === 0">
+            {{ 'MAP.NO_CAMS_FLOOR' | translate }}
+          </div>
+          <div class="bldi-self-cam-item" *ngFor="let c of camRows">
+            <div class="bldi-self-cam-icon">
+              <svg viewBox="0 0 20 20" class="bldi-cam-glyph" aria-hidden="true"><path d="M4.30907 9.30843L5.26711 5.40065C5.27666 5.36152 5.29391 5.32464 5.31786 5.29213C5.34182 5.25961 5.37202 5.2321 5.40672 5.21116C5.44143 5.19022 5.47997 5.17628 5.52012 5.17011C5.56028 5.16395 5.60127 5.16569 5.64074 5.17525L13.226 7.0022C13.2655 7.01166 13.3027 7.02875 13.3356 7.05248C13.3684 7.07621 13.3962 7.10613 13.4173 7.14051C13.4384 7.17489 13.4525 7.21306 13.4587 7.25285C13.4649 7.29263 13.4632 7.33323 13.4535 7.37234L13.2787 8.08414L14.3637 8.34513L15.1181 7.9489C15.2005 7.903 15.2947 7.88226 15.3889 7.88927C15.4831 7.89628 15.5731 7.93074 15.6476 7.98831C15.7221 8.04588 15.7778 8.12399 15.8076 8.21281C15.8374 8.30163 15.84 8.3972 15.8151 8.48749L15.1086 11.3584C15.0886 11.4499 15.0417 11.5336 14.9739 11.5988C14.906 11.6639 14.8202 11.7078 14.7273 11.7248C14.6343 11.7418 14.5384 11.7312 14.4515 11.6943C14.3647 11.6574 14.2908 11.5958 14.2391 11.5174L13.7601 10.8222L12.6751 10.5612L12.5003 11.273C12.4907 11.3121 12.4735 11.349 12.4495 11.3815C12.4256 11.414 12.3954 11.4416 12.3607 11.4625C12.326 11.4834 12.2874 11.4974 12.2473 11.5035C12.2071 11.5097 12.1661 11.508 12.1267 11.4984L8.98669 10.7415L7.91848 10.4829L4.5366 9.6762C4.45735 9.65707 4.38896 9.60766 4.34633 9.53877C4.30371 9.46987 4.29031 9.38708 4.30907 9.30843ZM6.11258 6.447C6.1769 6.4639 6.24485 6.46145 6.30777 6.43997C6.3707 6.4185 6.42574 6.37895 6.4659 6.32639C6.50607 6.27382 6.52953 6.2106 6.53331 6.14477C6.53708 6.07895 6.521 6.01351 6.48711 5.95677C6.45322 5.90003 6.40305 5.85456 6.34299 5.82616C6.28294 5.79775 6.2157 5.7877 6.14986 5.79727C6.08401 5.80684 6.02253 5.8356 5.97324 5.8799C5.92395 5.9242 5.88908 5.98202 5.87307 6.04602C5.8519 6.13062 5.86515 6.22007 5.90996 6.29508C5.95476 6.37009 6.02753 6.42465 6.11258 6.447ZM4.16537 12.3146V14.3005C4.16537 14.3534 4.18656 14.4041 4.22429 14.4415C4.26202 14.4788 4.3132 14.4998 4.36655 14.4998C4.55755 14.5004 4.74591 14.4556 4.9159 14.3694C5.08589 14.2831 5.23259 14.1578 5.34375 14.0039H8.45738C8.53932 14.0039 8.61791 13.9717 8.67585 13.9143C8.73379 13.8569 8.76634 13.779 8.76634 13.6979V11.0191L7.69813 10.7605V12.6183H5.33178C5.2947 12.5643 5.25303 12.5135 5.20723 12.4665C5.09573 12.3556 4.9632 12.2678 4.81727 12.2079C4.67135 12.1481 4.51491 12.1174 4.35697 12.1177C4.3057 12.1201 4.25731 12.1418 4.22169 12.1784C4.18607 12.2151 4.16592 12.2638 4.16537 12.3146Z"/></svg>
+            </div>
+            <div class="bldi-self-cam-body">
+              <div class="bldi-self-cam-name">
+                {{ c.name }}
+                <span class="bldi-self-cam-ai" *ngIf="c.aiOn" [title]="'MAP.AI_ENABLED' | translate"><i class="ti ti-sparkles"></i></span>
+              </div>
+              <div class="bldi-self-cam-meta">
+                <span class="bldi-self-cam-chip"><i class="ti ti-angle"></i>{{ c.fov }}°</span>
+                <span class="bldi-self-cam-chip"><i class="ti ti-ruler-2"></i>{{ c.range }}m</span>
+                <span class="bldi-self-cam-chip"><i class="ti ti-rotate"></i>{{ c.rotation }}°</span>
+              </div>
+            </div>
+            <button class="bldi-self-cam-play" [class.has-url]="c.hasUrl"
+                    [title]="(c.hasUrl ? 'MAP.OPEN_RTSP' : 'MAP.TEST_RTSP') | translate"
+                    (click)="onPlay(c)">
+              <i class="ti ti-player-play"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights -->
+  <div class="bldi-section">
+    <div class="bldi-section-head">
+      <h3 class="bldi-section-ttl">{{ 'MAP.INSIGHTS' | translate }}</h3>
+    </div>
+    <div class="bldi-insights">
+      <div class="bldi-insight" *ngFor="let it of insights"
+           [class.bldi-insight-warn]="it.tone === 'warn'"
+           [class.bldi-insight-info]="it.tone === 'info'">
+        <i class="ti" [class]="'ti ' + it.icon"></i><span>{{ it.text }}</span>
+      </div>
+      <div class="bldi-insight bldi-insight-empty" *ngIf="insights.length === 0">
+        {{ 'MAP.ALL_CHECKS_PASSING' | translate }}
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- facilities modal (legacy bld3d-fac-modal, map.html 1373) -->
+<div class="bld3d-modal-overlay" *ngIf="facOpen" (click)="facOpen = false">
+  <div class="bld3d-modal-card" (click)="$event.stopPropagation()">
+    <div class="bld3d-modal-head">
+      <div>
+        <h3 class="bld3d-modal-title">{{ 'MAP.FACILITIES' | translate }}</h3>
+        <div class="bld3d-modal-sub">{{ facSub }}</div>
+      </div>
+      <button class="bld3d-modal-close" (click)="facOpen = false" [attr.aria-label]="'COMMON.CLOSE' | translate">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="bld3d-modal-body">
+      <table class="bld3d-fac-table">
+        <thead>
+          <tr>
+            <th class="col-name">{{ 'MAP.FACILITY' | translate }}</th>
+            <th class="col-floor">{{ 'MAP.FLOORS' | translate }}</th>
+            <th class="col-area">{{ 'MAP.TOTAL_AREA' | translate }}</th>
+            <th class="col-cams">{{ 'COMMON.CAMERAS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="facRows.length === 0">
+            <td colspan="4" style="padding:32px 18px; text-align:center; color:rgba(255,255,255,0.45)">
+              {{ 'MAP.FAC_MODAL_EMPTY' | translate }}
+            </td>
+          </tr>
+          <tr *ngFor="let f of facRows" (click)="onFacRow(f)">
+            <td>
+              <div class="cell-fac-name">
+                <span class="cell-name-icon" [style.background]="f.tintBg" [style.color]="f.tint">
+                  <i class="ti ti-building"></i>
+                </span>
+                <div>
+                  <div class="cell-name-text">{{ f.name }}</div>
+                  <div class="cell-fac-rooms">{{ f.rooms }} {{ (f.rooms === 1 ? 'MAP.ROOM_ONE' : 'MAP.ROOMS_LC') | translate }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="cell-floor">{{ floorList(f.floors) }}</td>
+            <td class="cell-area">{{ f.area > 0 ? (f.area | number: '1.0-0') + ' m²' : '—' }}</td>
+            <td class="cell-cams">{{ f.cams }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="bld3d-modal-foot">
+      <button class="bld3d-modal-btn" disabled [title]="'MAP.ADD_FACILITY_TIP' | translate">
+        <i class="ti ti-plus"></i> {{ 'MAP.ADD_FACILITY' | translate }}
+      </button>
+      <span class="bld3d-modal-hint">
+        {{ 'MAP.FAC_MODAL_HINT' | translate }}
+      </span>
+    </div>
+  </div>
+</div>

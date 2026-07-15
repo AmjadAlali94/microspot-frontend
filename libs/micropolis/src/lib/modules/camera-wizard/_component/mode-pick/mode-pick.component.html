@@ -1,0 +1,23 @@
+<div class="addcam-center">
+  <div class="addcam-type-wrap">
+    <div class="addcam-type-title">{{ 'CAMERA_WIZARD.WHERE_TITLE' | translate }}</div>
+    <div class="addcam-type-hint">{{ 'CAMERA_WIZARD.WHERE_HINT' | translate }}</div>
+    <div class="addcam-type-grid">
+      <div class="addcam-type-card" (click)="picked.emit('indoor')">
+        <div class="addcam-type-ico"><i class="ti ti-building"></i></div>
+        <div class="addcam-type-name">{{ 'CAMERA_WIZARD.INDOOR' | translate }}</div>
+        <div class="addcam-type-desc">{{ 'CAMERA_WIZARD.INDOOR_DESC' | translate }}</div>
+      </div>
+      <div class="addcam-type-card disabled" (click)="soon('Outdoor')">
+        <div class="addcam-type-ico"><i class="ti ti-trees"></i></div>
+        <div class="addcam-type-name">{{ 'CAMERA_WIZARD.OUTDOOR' | translate }} <span class="addcam-soon">{{ 'CAMERA_WIZARD.SOON' | translate }}</span></div>
+        <div class="addcam-type-desc">{{ 'CAMERA_WIZARD.OUTDOOR_DESC' | translate }}</div>
+      </div>
+      <div class="addcam-type-card" (click)="picked.emit('roads')">
+        <div class="addcam-type-ico"><i class="ti ti-road"></i></div>
+        <div class="addcam-type-name">{{ 'CAMERA_WIZARD.ROAD' | translate }}</div>
+        <div class="addcam-type-desc">{{ 'CAMERA_WIZARD.ROAD_DESC' | translate }}</div>
+      </div>
+    </div>
+  </div>
+</div>

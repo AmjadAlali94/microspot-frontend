@@ -1,0 +1,22 @@
+<div class="ppl-modal-backdrop" (click)="onBackdrop($event)">
+  <div class="ppl-modal">
+    <div class="ppl-modal-head">
+      <span>{{ fixedName ? (('PEOPLE.KNOWN.ADD_PHOTOS_TO' | translate) + fixedName) : ('PEOPLE.KNOWN.ADD_PERSON' | translate) }}</span>
+      <button class="ppl-detail-close" style="position:static" (click)="closed.emit()"><i class="ti ti-x"></i></button>
+    </div>
+    <label class="ppl-modal-lbl">{{ 'PEOPLE.KNOWN.PERSON_NAME' | translate }}</label>
+    <input class="dash-input" #nameField [placeholder]="'PEOPLE.KNOWN.FULL_NAME' | translate" [(ngModel)]="name" [disabled]="!!fixedName">
+    <label class="ppl-modal-lbl">{{ 'PEOPLE.KNOWN.PHOTOS_LABEL' | translate }} <span style="opacity:0.55">{{ 'PEOPLE.KNOWN.PHOTOS_HINT' | translate }}</span></label>
+    <label class="ppl-file-btn"><i class="ti ti-upload"></i> {{ 'PEOPLE.KNOWN.CHOOSE_PHOTOS' | translate }}
+      <input type="file" accept="image/*" multiple style="display:none" #fileInput (change)="onPick(fileInput)">
+    </label>
+    <div class="ppl-up-count">{{ countLabel }}</div>
+    <div class="ppl-modal-note"><i class="ti ti-info-circle"></i> {{ 'PEOPLE.KNOWN.UPLOAD_NOTE_A' | translate }} <b>{{ 'PEOPLE.DETECTED.RETRAIN' | translate }}</b>.</div>
+    <div class="ppl-modal-actions">
+      <button class="dash-btn secondary" (click)="closed.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button class="dash-btn" [disabled]="busy" (click)="save()">
+        <i class="ti" [ngClass]="busy ? 'ti-loader-2 cam-live-spin' : 'ti-check'"></i> {{ (busy ? 'PEOPLE.KNOWN.UPLOADING' : 'COMMON.SAVE') | translate }}
+      </button>
+    </div>
+  </div>
+</div>

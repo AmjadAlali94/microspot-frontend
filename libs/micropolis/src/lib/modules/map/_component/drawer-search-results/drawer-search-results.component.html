@@ -1,0 +1,24 @@
+<ng-container *ngIf="sections.length; else empty">
+  <ng-container *ngFor="let s of sections">
+    <div class="ct-src-head">{{ s.title }} <em *ngIf="s.count !== null">{{ s.count }}</em></div>
+    <div class="ct-src-loading" *ngIf="s.loading && !s.rows.length">
+      <i class="ti ti-loader-2 pcl-spin"></i> {{ 'MAP.SEARCHING_MAP' | translate }}
+    </div>
+    <div
+      *ngFor="let r of s.rows"
+      class="dr-row folder-row"
+      style="padding-left:12px"
+      (click)="rowPick.emit(r)">
+      <svg *ngIf="r.icon === 'folder'" class="dr-row-icon folder" width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.3473 7.04654H15.31C15.5865 7.04654 15.8307 7.29074 15.8307 7.56723V14.4503C15.8307 14.7268 15.5865 14.9548 15.31 14.9548H4.68476C4.40827 14.9548 4.16406 14.7268 4.16406 14.4503V7.56723C4.16406 7.29074 4.40827 7.04654 4.68476 7.04654H5.23825L5.4986 6.18427C5.4986 5.90778 5.74281 5.66357 6.01929 5.66357H9.56678C9.84327 5.66357 10.0875 5.90778 10.0875 6.18427L10.3473 7.04654Z" fill="white" fill-opacity="0.99"/></svg>
+      <i *ngIf="r.icon === 'cam'" class="ti ti-video ct-cami"></i>
+      <i *ngIf="r.icon !== 'folder' && r.icon !== 'cam'" class="ti {{ r.icon }} ct-ico"></i>
+      <span class="dr-row-name">{{ r.label }}<em class="ct-sub" *ngIf="r.sub">{{ r.sub }}</em></span>
+      <i class="ti ct-play" [class.ti-player-play]="r.icon === 'cam'" [class.ti-map-pin]="r.icon !== 'cam'"></i>
+    </div>
+  </ng-container>
+</ng-container>
+<ng-template #empty>
+  <div class="dr-empty-state" style="padding:30px 16px;text-align:center;color:rgba(255,255,255,0.5);font-size:12px">
+    {{ 'MAP.NO_MATCHES' | translate }} «{{ query }}».
+  </div>
+</ng-template>

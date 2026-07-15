@@ -1,0 +1,13 @@
+<router-outlet></router-outlet>
+
+<!-- global navigation — floating glass menu, hidden on the boot/sign-in screen -->
+<lib-nav-menu></lib-nav-menu>
+
+<!-- global language toggle — visible on every screen (no persistent nav shell) -->
+<button
+  type="button"
+  class="app-lang-toggle"
+  [title]="language.current === 'ar' ? 'English' : 'العربية'"
+  (click)="language.toggle()">
+  {{ language.current === 'ar' ? 'EN' : 'ع' }}
+</button>

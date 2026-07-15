@@ -1,0 +1,11 @@
+<div class="dl-pop-lbl">{{ 'DETECTION_LOG.CAMS_WITH_DETECTIONS' | translate }}</div>
+<div class="dl-pop-row">
+  <span class="dl-pop-chip" *ngFor="let c of cams" [class.on]="selected.includes(c.camera_id)" (click)="toggle(c.camera_id)">
+    {{ c.label }}<span class="dl-live-mini" *ngIf="c.live_wid"></span>
+  </span>
+  <span class="dl-pop-empty" *ngIf="!cams.length">{{ 'DETECTION_LOG.NO_CAMS' | translate }}</span>
+</div>
+<div class="dl-pop-foot">
+  <button class="dl-btn ghost" (click)="clear()">{{ 'COMMON.ALL_CAMERAS' | translate }}</button>
+  <button class="dl-btn" (click)="closed.emit()">{{ 'DETECTION_LOG.DONE' | translate }}</button>
+</div>

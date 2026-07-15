@@ -1,0 +1,3 @@
+/* HUD styles live in the screen-global stylesheet (map-shell.component.scss,
+   ViewEncapsulation.None) so the ported legacy classes apply verbatim. */
+:host { display: contents; }

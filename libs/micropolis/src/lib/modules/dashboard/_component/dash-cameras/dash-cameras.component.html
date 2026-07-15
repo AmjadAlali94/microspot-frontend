@@ -1,0 +1,117 @@
+<!-- legacy renderCamerasAdmin pane -->
+<div class="dash-filters">
+  <div class="dash-filter-cat-strip">
+    <button class="dash-cat-expand" (click)="shell.toggle()" [title]="'DASHBOARD.SHOW_CATS' | translate"><i class="ti ti-layout-sidebar-left-expand"></i></button>
+    <span class="dash-cat-name" *ngIf="cat">{{ cat.labelKey | translate }}</span>
+  </div>
+
+  <input
+    class="dash-input search"
+    [placeholder]="'DASHBOARD.SEARCH_CAMERAS' | translate"
+    [value]="search"
+    (input)="search = $any($event.target).value; onFilterChange()">
+
+  <select class="dash-select" (change)="area = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_AREAS' | translate }}</option>
+    <option *ngFor="let a of areas" [value]="a.c" [selected]="area === a.c">{{ a.n }}</option>
+  </select>
+
+  <select class="dash-select" (change)="building = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_BUILDINGS' | translate }}</option>
+    <option *ngFor="let b of buildings" [value]="b.gId" [selected]="building === b.gId">{{ b.name }}</option>
+  </select>
+
+  <select class="dash-select" (change)="floor = $any($event.target).value; onFilterChange()">
+    <option value="">{{ 'DASHBOARD.ALL_FLOORS' | translate }}</option>
+    <option *ngFor="let f of floors" [value]="'' + f" [selected]="floor === '' + f">{{ floorOption(f) }}</option>
+  </select>
+
+  <button class="dash-btn" (click)="addCamera()"><i class="ti ti-plus"></i> {{ 'DASHBOARD.ADD_CAMERA' | translate }}</button>
+</div>
+
+<div class="dash-split">
+  <div class="dash-split-left">
+    <div class="dash-result-bar">
+      <span class="cam-result-count">
+        <b>{{ total }}</b>&nbsp;{{ (total === 1 ? 'DASHBOARD.NOUN_CAMERA' : 'DASHBOARD.NOUN_CAMERAS') | translate }}<ng-container *ngIf="total === 0">&nbsp;{{ 'DASHBOARD.NONE_MATCH' | translate }}</ng-container>
+      </span>
+      <span class="cam-group-bar">
+        <span class="cam-group-dd">
+          <button class="cam-group-trigger" [class.open]="menuOpen" (click)="toggleMenu($event)">
+            <i class="ti ti-stack-2"></i>
+            <span class="cam-group-summary">{{ groupSummary }}</span>
+            <i class="ti ti-chevron-down cam-group-caret"></i>
+          </button>
+          <div class="cam-group-menu" [class.open]="menuOpen" (click)="$event.stopPropagation()">
+            <div class="cam-group-menu-title">{{ 'DASHBOARD.GROUP_BY' | translate }}</div>
+            <button
+              class="cam-group-item"
+              *ngFor="let lvl of GROUP_ORDER"
+              [class.checked]="isLevelOn(lvl)"
+              (click)="toggleLevel(lvl, $event)">
+              <span class="cam-group-check"><i class="ti ti-check"></i></span>
+              <i class="ti {{ LEVEL_META[lvl].icon }} cam-group-item-icon"></i>
+              <span>{{ LEVEL_META[lvl].labelKey | translate }}</span>
+            </button>
+            <div class="cam-group-sep"></div>
+            <button class="cam-group-item" [class.checked]="groupSel.length === 0" (click)="clearLevels($event)">
+              <span class="cam-group-check"><i class="ti ti-check"></i></span>
+              <i class="ti ti-list cam-group-item-icon"></i>
+              <span>{{ 'DASHBOARD.GROUP_NONE' | translate }}</span>
+            </button>
+          </div>
+        </span>
+      </span>
+    </div>
+
+    <div class="dash-table-wrap">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_BUILDING' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_FLOOR' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="rows.length === 0">
+            <td colspan="5" class="dash-empty-cell">{{ 'DASHBOARD.NO_CAMERAS' | translate }}</td>
+          </tr>
+          <ng-container *ngFor="let row of rows; trackBy: trackRow">
+            <!-- group header row (legacy grpRow — inline styles → classes) -->
+            <tr class="cam-grp-row" *ngIf="row.grp" (click)="toggleGroup(row)">
+              <td colspan="5" class="cam-grp-td" [style.padding-left.px]="10 + row.depth * 20">
+                <i class="ti cam-grp-chev" [ngClass]="row.open ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+                <i class="ti ti-folder cam-grp-folder"></i>
+                {{ row.label }}<span class="cam-grp-count">{{ row.count }}</span>
+              </td>
+            </tr>
+            <!-- camera row (legacy camRows) -->
+            <tr class="cam-row" *ngIf="!row.grp" (click)="rowClick(row.cam)">
+              <td [style.padding-left.px]="10 + row.depth * 20">
+                <span class="cam-name-cell">{{ row.cam.name }}</span>
+              </td>
+              <td class="cam-cell">{{ row.cam.buildingName || (row.cam.gId ? '#' + row.cam.gId : '—') }}</td>
+              <td class="cam-cell">{{ row.cam.areaCode ? dash.areaLabel(row.cam.areaCode) : '—' }}</td>
+              <td class="cam-cell">{{ row.cam.road ? '—' : floorLabel(row.cam.floor) }}</td>
+              <td class="cam-actions-td">
+                <div class="cam-row-actions">
+                  <button class="cam-act-btn" [title]="'DASHBOARD.ACT_SETTINGS' | translate" (click)="pending($event)"><i class="ti ti-settings"></i></button>
+                  <button class="cam-act-btn" [title]="'DASHBOARD.ACT_EDIT' | translate" (click)="pending($event)"><i class="ti ti-pencil"></i></button>
+                  <button class="cam-act-btn cam-act-del" [title]="'DASHBOARD.ACT_DELETE' | translate" (click)="del(row.cam, $event)"><i class="ti ti-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+  <div class="dash-split-right"></div>
+</div>
+
+<div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>

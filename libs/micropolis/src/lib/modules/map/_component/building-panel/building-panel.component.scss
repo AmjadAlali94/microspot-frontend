@@ -1,0 +1,8 @@
+/* Building panel — all styling is global (legacy .bldp-* classes) and ships
+   in the stage partial imported by map-shell.component.scss
+   (_building-stage.scss), including the v1110 `.open:not(.stage-on)` timing
+   rule the host classes drive. Checked before adding: every class the
+   template uses (bldp-head, close, body, cols, wg d1-d3, sec-head, fac,
+   frows, frow, empty, selfcard, plan, plan-fls, plan-enter, compass, pin,
+   counts, count, where, noplan) already exists there — nothing
+   component-scoped to add. */

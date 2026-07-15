@@ -1,0 +1,31 @@
+<div class="dl-results">
+  <div class="dl-results-head">
+    <span *ngIf="!svc.errKind">
+      <b>{{ svc.paginator.total.toLocaleString() }}</b> {{ 'DETECTION_LOG.DETECTIONS' | translate }}
+      <span class="dl-live-tag" *ngIf="showLiveTag"><span class="dl-live-dot"></span>{{ 'DETECTION_LOG.UPDATING' | translate }}</span>
+    </span>
+    <span *ngIf="svc.errKind === 'legacy'">{{ 'COMMON.ENGINE_RESTART' | translate }}</span>
+    <span *ngIf="svc.errKind === 'offline'">{{ 'COMMON.ENGINE_OFFLINE' | translate }}</span>
+  </div>
+
+  <div class="dl-grid" *ngIf="svc.errKind">
+    <div class="dl-empty">
+      <i class="ti" [ngClass]="svc.errKind === 'legacy' ? 'ti-refresh-alert' : 'ti-plug-x'"></i>
+      <div>{{ (svc.errKind === 'legacy' ? 'DETECTION_LOG.ERR_LEGACY' : 'DETECTION_LOG.ERR_OFFLINE') | translate }}</div>
+    </div>
+  </div>
+
+  <div class="dl-grid" *ngIf="!svc.errKind">
+    <div class="dl-empty" *ngIf="!svc.items.length">
+      <i class="ti ti-zoom-cancel"></i>
+      <div>{{ 'DETECTION_LOG.EMPTY' | translate }}</div>
+    </div>
+    <lib-dl-detection-card *ngFor="let it of svc.items; trackBy: trackById"
+      [item]="it" [cameraLabel]="camLabel(it.camera_id)" (open)="open.emit(it)">
+    </lib-dl-detection-card>
+  </div>
+
+  <div class="dl-more-wrap" *ngIf="!svc.errKind && svc.hasMore">
+    <button class="dl-btn ghost" (click)="svc.loadMore()">{{ 'DETECTION_LOG.LOAD_MORE' | translate }}</button>
+  </div>
+</div>

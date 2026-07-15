@@ -1,0 +1,12 @@
+<div class="dl-pop-lbl">{{ 'DETECTION_LOG.TUNE_TITLE' | translate }}</div>
+<div class="dl-tune-note">{{ 'DETECTION_LOG.TUNE_NOTE' | translate }}</div>
+<div class="dl-tune-sl" *ngFor="let s of sliders">
+  <div class="dl-tune-top"><span>{{ labels[s.key] | translate }}</span><b>{{ s.format(values[s.key]) }}</b></div>
+  <input type="range" [min]="s.min" [max]="s.max" [step]="s.step"
+    [ngModel]="values[s.key]" (ngModelChange)="values[s.key] = +$event">
+</div>
+<div class="dl-pop-foot">
+  <button class="dl-btn ghost" (click)="closed.emit()">{{ 'COMMON.CLOSE' | translate }}</button>
+  <button class="dl-btn" (click)="apply()">{{ 'DETECTION_LOG.APPLY_ALL' | translate }}</button>
+</div>
+<div class="dl-tune-msg">{{ msg }}</div>

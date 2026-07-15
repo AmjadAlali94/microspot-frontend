@@ -1,0 +1,350 @@
+/* ═══ Building stage CSS — VERBATIM port of legacy styles/map.css 1430-1808 ═══
+   Conversions (DECOMPOSITION-2 §6):
+   · ids → classes: #bld-home-panel → .bld-home-panel, #bld-3d-stage →
+     .bld-3d-stage, #dr-bld-body → .dr-bld-body
+   · body:has(#bld-3d-stage.open) / body:has(#bld-home-panel.open.stage-on)
+     → .map-screen.stage-on (the shell stamps .stage-on on the screen root)
+   · everything scoped under .map-screen (ViewEncapsulation.None)
+   · SKIPPED: .bldfv-* + #bld-floor-view («Look inside» floor view — F2,
+     deferred to sub-run 3)
+   Notes: the panel markup (.bld-home-panel / .bldp-*) arrives in checkpoint
+   2b — its CSS ships now, including the v1110 `.open:not(.stage-on)` timing
+   rule. The v1081 hero-card one-shot shine does not exist in the final
+   legacy CSS (v1082 made the identity boxless and retired the card + shine);
+   the verbatim range is what ships. */
+
+/* ── v1072: home building panel — 3D model + map-oriented plan + facilities ── */
+.map-screen .bld-home-panel { position: fixed; top: 90px; right: 12px; bottom: 12px; width: 344px; max-width: calc(100vw - 24px);
+  background: linear-gradient(160deg, rgba(16,24,46,0.93), rgba(8,12,24,0.95));
+  backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.10); border-radius: 20px;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+  z-index: 120; display: flex; flex-direction: column; overflow: hidden; font-family: Poppins, sans-serif;
+  transform: translateX(28px) scale(0.98); opacity: 0; pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
+.map-screen .bld-home-panel.open { transform: none; opacity: 1; pointer-events: auto; }
+/* v1110: the panel appears only INSIDE the 3D stage — over the plain map
+   (pre-animation glide, or a building with no model) it stays hidden */
+.map-screen .bld-home-panel.open:not(.stage-on) { opacity: 0; pointer-events: none; }
+.map-screen .bldp-head { display: flex; align-items: center; gap: 11px; padding: 14px 14px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08); flex: 0 0 auto; }
+.map-screen .bldp-head-ic { width: 38px; height: 38px; border-radius: 12px; flex: 0 0 auto;
+  background: linear-gradient(150deg, rgba(61,117,244,0.35), rgba(61,117,244,0.10));
+  border: 1px solid rgba(61,117,244,0.45); display: flex; align-items: center; justify-content: center;
+  color: #9DBCFF; font-size: 20px; }
+.map-screen .bldp-head-txt { flex: 1; min-width: 0; }
+.map-screen .bldp-head-txt b { display: block; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-screen .bldp-head-txt span { display: block; font-size: 10.5px; color: rgba(255,255,255,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-screen .bldp-close { width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.7); cursor: pointer; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center; }
+.map-screen .bldp-close:hover { background: rgba(242,15,102,0.18); border-color: rgba(242,15,102,0.5); color: #fff; }
+.map-screen .bldp-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 12px 12px;
+  display: flex; flex-direction: column; gap: 10px; }
+/* 3D stage (panel mini model — retired visually per F4, CSS kept verbatim) */
+.map-screen .bldp-3d { position: relative; height: 196px; border-radius: 14px; overflow: hidden; flex: 0 0 auto;
+  background: radial-gradient(120% 95% at 50% 74%, rgba(61,117,244,0.22), rgba(61,117,244,0.05) 55%, transparent 78%),
+              rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.07); }
+.map-screen .bldp-3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.map-screen .bldp-3d canvas:active { cursor: grabbing; }
+.map-screen .bldp-3d.off { display: none; }
+.map-screen .bldp-3d.loading::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%);
+  background-size: 250% 100%; animation: bldpShimmer 1.4s linear infinite; }
+@keyframes bldpShimmer { from { background-position: 200% 0; } to { background-position: -50% 0; } }
+.map-screen .bldp-3d-hint { position: absolute; right: 9px; bottom: 7px; display: flex; align-items: center; gap: 4px;
+  font-size: 9.5px; color: rgba(255,255,255,0.4); pointer-events: none; }
+.map-screen .bldp-3d-hint i { font-size: 12px; }
+/* ── v1080: viewer-language widgets + staggered slide-in ── */
+.map-screen .bldp-wg { animation: bldpWgIn 0.5s cubic-bezier(0.22,1,0.36,1) backwards; }
+.map-screen .bldp-d1 { animation-delay: 0.05s; }
+.map-screen .bldp-d2 { animation-delay: 0.14s; }
+.map-screen .bldp-d3 { animation-delay: 0.23s; }
+@keyframes bldpWgIn { from { opacity: 0; transform: translateX(46px); } to { opacity: 1; transform: none; } }
+/* (v1096: the 2×2 stat cards are gone — Height + Footprint moved to the
+   stage hero card; Floors/Facilities have their own sections) */
+.map-screen .bldp-sec-head { display: flex; align-items: baseline; justify-content: space-between;
+  padding: 0 2px; margin-bottom: 7px; }
+.map-screen .bldp-sec-head h3 { margin: 0; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.55);
+  letter-spacing: 0.4px; text-transform: uppercase; }
+.map-screen .bldp-sec-head span { font-size: 11px; color: rgba(255,255,255,0.4); }
+.map-screen .bldp-frows { display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.map-screen .bldp-frows::-webkit-scrollbar { width: 6px; }
+.map-screen .bldp-frows::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 3px; }
+.map-screen .bldp-frow .mini { width: 56px; height: 34px; flex: 0 0 auto; border-radius: 6px;
+  background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
+.map-screen .bldp-frow .mini svg { display: block; width: 100%; height: 100%; }
+.map-screen .bldp-frow.is-active .mini { border-color: rgba(255,224,0,0.35); }
+.map-screen .bldp-frow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: pointer; position: relative; transition: background 0.12s; }
+.map-screen .bldp-frow:hover { background: rgba(255,255,255,0.05); }
+.map-screen .bldp-frow.is-active { background: rgba(255,224,0,0.10); }
+.map-screen .bldp-frow.is-active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+  width: 3px; background: #FFE000; border-radius: 2px; }
+.map-screen .bldp-frow .n { width: 26px; text-align: center; font-size: 14px; font-weight: 700;
+  color: rgba(255,255,255,0.4); flex-shrink: 0; }
+.map-screen .bldp-frow.is-active .n { color: #FFE000; }
+.map-screen .bldp-frow .nm { flex: 1; min-width: 0; font-size: 12.5px; color: rgba(255,255,255,0.8); font-weight: 500; }
+.map-screen .bldp-frow.is-active .nm { color: #fff; font-weight: 600; }
+.map-screen .bldp-frow .cams { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px;
+  font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.map-screen .bldp-frow .cams i { font-size: 11px; }
+.map-screen .bldp-frow .cams.is-empty { color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); }
+.map-screen .bldp-frow .cams.has-some { color: #3D75F4; background: rgba(61,117,244,0.14); }
+.map-screen .bldp-frow .arrow { font-size: 13px; color: rgba(255,255,255,0.25); flex-shrink: 0; }
+.map-screen .bldp-frow:hover .arrow { color: rgba(255,255,255,0.5); }
+.map-screen .bldp-selfcard { display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; }
+.map-screen .bldp-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.map-screen .bldp-count { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 9px; }
+.map-screen .bldp-count i { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 2px; }
+.map-screen .bldp-count .v { font-size: 17px; font-weight: 700; color: #fff; line-height: 1; }
+.map-screen .bldp-count .l { font-size: 9.5px; color: rgba(255,255,255,0.5); text-transform: uppercase;
+  letter-spacing: 0.5px; margin-top: 3px; }
+/* (v1096: INSIGHTS section deleted — «الانسايت حذفها»; its facilities hint
+   became the FACILITIES empty state) */
+/* plan (map-oriented, compass) */
+.map-screen .bldp-plan { position: relative; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 6px; flex: 0 0 auto; }
+.map-screen .bldp-plan svg { display: block; width: 100%; height: auto; }
+.map-screen .bldp-compass { position: absolute; top: 9px; right: 9px; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(10,16,34,0.78); border: 1px solid rgba(255,255,255,0.14);
+  display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.map-screen .bldp-pin { cursor: pointer; }
+/* v1099: ONE prominent "Look inside" button on the plan («يكون اوضح…
+   خلص بس زر») — gold, glowing, bottom-centre of the plan card */
+.map-screen .bldp-plan-fls { position: absolute; bottom: 10px; left: 50%;
+  transform: translateX(-50%); z-index: 2; }
+.map-screen .bldp-plan-enter { display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 14px; border-radius: 11px; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.2px;
+  color: #FFD60A; background: rgba(28,24,8,0.82);
+  border: 1px solid rgba(255,214,10,0.65);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45), 0 0 16px rgba(255,214,10,0.25);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.map-screen .bldp-plan-enter:hover { background: rgba(255,214,10,0.22); border-color: #FFD60A;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45), 0 0 22px rgba(255,214,10,0.4);
+  transform: translateY(-1px); }
+.map-screen .bldp-plan-enter i { font-size: 15px; }
+.map-screen .bldp-noplan { text-align: center; font-size: 11.5px; color: rgba(255,255,255,0.45); padding: 40px 10px; }
+/* facility legend */
+.map-screen .bldp-fac { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; }
+.map-screen .bldp-fac-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 9px;
+  background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); cursor: pointer;
+  color: rgba(255,255,255,0.8); font-size: 10.5px; font-weight: 500; font-family: inherit;
+  transition: background 0.15s, border-color 0.15s; }
+.map-screen .bldp-fac-chip:hover { border-color: rgba(255,255,255,0.25); }
+.map-screen .bldp-fac-chip .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.map-screen .bldp-fac-chip .nm { max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-screen .bldp-fac-chip em { font-style: normal; color: rgba(255,255,255,0.42); font-size: 9.5px; }
+.map-screen .bldp-fac-chip.active { border-color: rgba(255,214,10,0.55); background: rgba(255,214,10,0.10); color: #FFD60A; }
+.map-screen .bldp-fac-chip.active em { color: rgba(255,214,10,0.6); }
+/* v1096: FACILITIES empty state — the old insight text, softly amber */
+.map-screen .bldp-fac-empty { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(245,158,11,0.25); border-radius: 9px;
+  font-size: 11.5px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+.map-screen .bldp-fac-empty i { font-size: 14px; margin-top: 1px; flex-shrink: 0; color: #F59E0B; }
+/* where line */
+.map-screen .bldp-where { display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.4; padding: 0 2px; }
+.map-screen .bldp-where b { color: #FFD60A; font-weight: 600; }
+.map-screen .bldp-where > i { color: rgba(255,214,10,0.8); font-size: 13px; flex: 0 0 auto; }
+/* camera rows (v1094: the panel's own CAMERAS list + prev/next nav were
+   removed — the stage drawer carries the rows; .bldp-cam styling stays) */
+.map-screen .bldp-cam .no { width: 20px; height: 20px; border-radius: 6px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 700; color: #5EE3A5;
+  background: rgba(94,227,165,0.12); border: 1px solid rgba(94,227,165,0.3); }
+.map-screen .bldp-cam.sel .no { color: #FFD60A; background: rgba(255,214,10,0.14); border-color: rgba(255,214,10,0.45); }
+.map-screen .bldp-cam { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 11px; cursor: pointer;
+  background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.06);
+  transition: background 0.15s, border-color 0.15s; }
+.map-screen .bldp-cam:hover { background: rgba(61,117,244,0.14); border-color: rgba(61,117,244,0.35); }
+.map-screen .bldp-cam > i { font-size: 15px; color: #7FA4F8; flex: 0 0 auto; }
+.map-screen .bldp-cam-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.map-screen .bldp-cam-txt span { font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-screen .bldp-cam-txt em { font-style: normal; font-size: 10px; color: rgba(255,255,255,0.45);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-screen .bldp-cam-play { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.7); font-size: 11px; flex: 0 0 auto; transition: background 0.15s, border-color 0.15s; }
+.map-screen .bldp-cam:hover .bldp-cam-play { background: #3D75F4; border-color: #3D75F4; color: #fff; }
+.map-screen .bldp-cam.sel { background: rgba(255,214,10,0.10); border-color: rgba(255,214,10,0.45); }
+.map-screen .bldp-cam.sel > i, .map-screen .bldp-cam.sel .bldp-cam-txt span { color: #FFD60A; }
+.map-screen .bldp-empty { color: rgba(255,255,255,0.5); font-size: 12px; text-align: center; padding: 26px 12px; }
+/* while the panel is open, slide the map zoom control out from under it
+   (legacy body:has(#bld-home-panel.open.stage-on) → .map-screen.stage-on) */
+.map-screen .zoom-ctrl { transition: right 0.42s cubic-bezier(0.22,1,0.36,1),
+             transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
+.map-screen.stage-on .zoom-ctrl { right: 368px; border-radius: 10px; }
+
+/* ── v1073: map → 3D cinematic stage ── */
+.map-screen .bld-3d-stage { position: fixed; inset: 0; z-index: 110; opacity: 0; pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 66%, rgba(21,34,66,0.97), rgba(5,8,16,0.99) 72%);
+  transition: opacity 0.32s ease; }   /* v1089: quick 0.3s dissolve, not a slow 0.6s fade */
+.map-screen .bld-3d-stage.open { opacity: 1; pointer-events: auto; }
+.map-screen .bld-3d-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.map-screen .bld-3d-stage canvas:active { cursor: grabbing; }
+/* v1081: ONE hero card bottom-centre (where the robot cards slid out) —
+   building identity + a circular X that returns to the map (v1083 moved the
+   X below the text at Amjad's request) */
+/* z 120: the controller's inner host also carries .bld-3d-stage (z 110) —
+   the hero must paint above its canvas */
+.map-screen .bld-stage-hero { position: absolute; left: 50%; bottom: 22px; z-index: 120;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font-family: Poppins, sans-serif;
+  opacity: 0; transform: translateX(-50%) translateY(70px);
+  transition: transform 0.5s cubic-bezier(0.22,1,0.36,1) 0.28s, opacity 0.4s ease 0.28s; }
+.map-screen .bld-3d-stage.open .bld-stage-hero { opacity: 1; transform: translateX(-50%) translateY(0); }
+.map-screen .bld-stage-x { width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(12,18,36,0.82); color: rgba(255,255,255,0.85); font-size: 17px;
+  border: 1px solid rgba(255,255,255,0.20);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.10);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+.map-screen .bld-stage-x:hover { background: rgba(242,15,102,0.30); border-color: rgba(242,15,102,0.65);
+  color: #fff; transform: scale(1.08); }
+/* v1082: boxless — the identity floats on the bottom screen gradient */
+.map-screen .bld-stage-id { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.map-screen .bld-stage-id b { font-size: 19px; font-weight: 600; color: #fff; letter-spacing: -0.2px;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.8); }
+.map-screen .bld-stage-id span { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 3px;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.8); }
+/* v1096: Height + Footprint chips beside the name (stat cards retired) */
+.map-screen .bld-stage-stats { display: flex; gap: 8px; margin-top: 7px; }
+.map-screen .bld-stage-stats em { display: inline-flex; align-items: center; gap: 5px;
+  font-style: normal; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85);
+  padding: 3px 10px; border-radius: 999px; background: rgba(12,18,36,0.65);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-variant-numeric: tabular-nums; }
+.map-screen .bld-stage-stats em i { font-size: 12px; color: rgba(255,255,255,0.55); }
+.map-screen .bld-stage-stats em:first-child { color: #FFD60A; }
+.map-screen .bld-stage-stats em:first-child i { color: rgba(255,214,10,0.7); }
+/* cinematic scrims — top + bottom screen gradients (like the dash viewer) */
+.map-screen .bld-3d-stage::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 150px;
+  background: linear-gradient(to bottom, rgba(4,6,12,0.85), transparent); pointer-events: none; z-index: 1; }
+.map-screen .bld-3d-stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 190px;
+  background: linear-gradient(to top, rgba(4,6,12,0.9), transparent); pointer-events: none; z-index: 1; }
+.map-screen .bld-stage-hint { position: absolute; left: 16px; bottom: 14px; z-index: 120; display: flex; align-items: center; gap: 5px;
+  font-size: 10px; color: rgba(255,255,255,0.4); pointer-events: none; font-family: Poppins, sans-serif; }
+.map-screen .bld-stage-hint i { font-size: 13px; }
+/* v1079: the map widgets JOIN the map→3D choreography — the robot/patrol
+   cards, the left camera/device rail and the zoom control all SLIDE OFF
+   the screen as the stage fades in, and glide back on return to the map
+   (legacy body:has(#bld-3d-stage.open) → .map-screen.stage-on) */
+.map-screen .hud-right { transition: left 0.28s cubic-bezier(0.4,0,0.2,1),
+             transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
+.map-screen.stage-on .hud-right {
+  transform: translateY(-50%) translateX(-110px); opacity: 0; pointer-events: none; }
+.map-screen .hud-bottom { transition: transform 0.45s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
+.map-screen.stage-on .hud-bottom {
+  transform: translateX(-50%) translateY(150px); opacity: 0; pointer-events: none; }
+.map-screen.stage-on .zoom-ctrl {
+  transform: translateY(-50%) translateX(430px); opacity: 0; pointer-events: none; }
+.map-screen .bld-home-panel.stage-on .bldp-3d { display: none; }
+.map-screen .bld-home-panel.stage-on { background: transparent; border-color: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+.map-screen .bld-home-panel.stage-on .bldp-head { display: none; }
+/* v1083: widgets split LEFT + RIGHT while the stage is up — the middle stays
+   clear for the scene, and the plan column gets far more room */
+.map-screen .bldp-col { display: contents; }
+@media (min-width: 1100px){
+  /* v1091: left offset clears the cameras drawer (16px + 308px + 20px gap)
+     which now auto-opens in building mode while the stage is up */
+  .map-screen .bld-home-panel.stage-on { left: 344px; right: 12px; width: auto; max-width: none;
+    pointer-events: none; }
+  /* v1092 review fix: reserve the bottom band for the hero card + its close
+     X (centred, ~86px tall) — at 1100-1350px the left column crosses the
+     screen centre and a full-height column would sit over the X */
+  /* v1094: min-height:0 is what makes that band real. The body is a flex
+     item; the base drawer mode's overflow-y:auto gave it an automatic
+     min-size of 0, but stage mode's overflow:visible removed that — so the
+     body grew to the tallest column's content, the columns stopped
+     scrolling (camera rows spilled below the viewport, unreachable) and
+     widget cards could ride down into the hero band over the close X. */
+  /* v1096: with col-l gone the lone column must PIN RIGHT — space-between
+     was flex-starting the single item to the LEFT («لازم تكون على اليمين») */
+  .map-screen .bld-home-panel.stage-on .bldp-body { flex-direction: row; align-items: stretch;
+    justify-content: flex-end; overflow: visible; min-height: 0;
+    padding: 6px 4px 96px; gap: 0; }
+  /* v1092 review fix: columns are click-transparent — only the widgets
+     themselves catch the pointer, so empty column space stays live stage
+     (orbit/zoom work there) and can never mask the close X */
+  .map-screen .bld-home-panel.stage-on .bldp-col { display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto; overflow-x: hidden; pointer-events: none; scrollbar-width: thin;
+    padding: 2px; }
+  .map-screen .bld-home-panel.stage-on .bldp-col > * { pointer-events: auto; }
+  .map-screen .bld-home-panel.stage-on .bldp-col::-webkit-scrollbar { width: 6px; }
+  .map-screen .bld-home-panel.stage-on .bldp-col::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 3px; }
+  /* v1094: stats/floors/insights moved into the RIGHT column above the plan
+     — col-l holds only the mini 3D (hidden during the stage), so it
+     disappears entirely and the left strip belongs to the drawer alone */
+  .map-screen .bld-home-panel.stage-on .bldp-col-l { display: none; }
+  /* v1096: the usual panel width («العرض تبعها نفس الي عم نسخدمو كلعادة») */
+  .map-screen .bld-home-panel.stage-on .bldp-col-r { width: 344px; }
+}
+@keyframes bldpWgInL { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }
+/* ── v1091: the LEFT CAMERAS DRAWER joins the stage ─────────────────────
+   It auto-opens on the same building (floors + cameras from the plans
+   store), sheds its glass box and wears the same bare viewer-widget cards
+   as the panel columns, then restores its exact pre-stage state (content,
+   open/closed) on the way back to the map. The geo tree in .dr-body is
+   never touched — .dr-bld-body carries the building view instead. */
+.map-screen .dr-bld-body { display: none; }
+/* v1092 review fix: the shell is click-transparent — only the cards catch
+   the pointer, so the empty strip below them stays live stage (orbit/zoom) */
+.map-screen .drawer.stage-bld { top: 90px; bottom: 12px; width: 308px;
+  background: transparent; border-color: transparent; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+.map-screen .drawer.stage-bld .dr-bld-body .drbld-wg { pointer-events: auto; }
+.map-screen .drawer.stage-bld .dr-head, .map-screen .drawer.stage-bld .dr-search-bar,
+.map-screen .drawer.stage-bld .dr-count,
+.map-screen .drawer.stage-bld .dr-body, .map-screen .drawer.stage-bld .dr-resize { display: none; }
+.map-screen .drawer.stage-bld .dr-bld-body { display: flex; flex-direction: column; gap: 10px;
+  flex: 1; overflow-y: auto; overflow-x: hidden; padding: 2px; scrollbar-width: thin; }
+.map-screen .drawer.stage-bld .dr-bld-body::-webkit-scrollbar { width: 6px; }
+.map-screen .drawer.stage-bld .dr-bld-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 3px; }
+/* Angular host wrapper: the component sits between .drawer and .dr-bld-body —
+   give it the flex slot so the body can flex:1 inside it */
+.map-screen .drawer.stage-bld app-drawer-building-mode { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.map-screen .drbld-wg { animation: bldpWgInL 0.5s cubic-bezier(0.22,1,0.36,1) backwards; }
+.map-screen .drbld-d1 { animation-delay: 0.08s; }
+.map-screen .drbld-d2 { animation-delay: 0.17s; }
+/* (v1094: the drawer identity card was removed — the hero card below the
+   scene already carries the name + counts + close) */
+.map-screen .drbld-list { display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px; }
+.map-screen .drbld-list .bldp-cam { margin-left: 24px; }
+.map-screen .drbld-empty { padding: 14px; font-size: 11.5px; color: rgba(255,255,255,0.45);
+  text-align: center; }
+/* an open filter panel would float over the stage columns — sleep it too
+   (filter panel not ported — D2 — rule kept for verbatim parity) */
+.map-screen.stage-on .filter-panel { display: none; }
+/* ── v1092: inline live card above a camera dot in the stage ────────────
+   Same pcl-* surveillance-card look as the map popup; the wrapper anchors
+   the card to the dot's projected screen position, re-set every frame.
+   (Markup arrives with checkpoint 2b — CSS ships now.) */
+/* z 120: paints above the controller's inner .bld-3d-stage host (z 110) —
+   same seam as the hero card */
+.map-screen .stage-cam-live { position: absolute; z-index: 120; width: 300px;
+  transform: translate(-50%, calc(-100% - 14px)); pointer-events: auto;
+  animation: stageCamPop 0.26s cubic-bezier(0.22,1,0.36,1); }
+.map-screen .stage-cam-live .pcl-screen { width: 300px; height: 225px; aspect-ratio: auto; }
+.map-screen .stage-cam-live .pcl-screen img { position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover; }
+.map-screen .stage-cam-arrow { position: absolute; left: 50%; bottom: -5px;
+  width: 11px; height: 11px; background: #04070e;
+  border-right: 1px solid rgba(255,255,255,0.10);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+  transform: translateX(-50%) rotate(45deg); }
+@keyframes stageCamPop {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)) scale(0.94); }
+  to   { opacity: 1; transform: translate(-50%, calc(-100% - 14px)) scale(1); } }

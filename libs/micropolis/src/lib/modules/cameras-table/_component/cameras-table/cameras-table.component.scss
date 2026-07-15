@@ -1,0 +1,80 @@
+/* Cameras table — ported from styles/dashboard.css (.dash-filters/.dash-input/
+   .dash-btn/.dash-table/.cam-group-* v815 + .cam-act-btn v748 blocks; COPIES —
+   the originals stay in dashboard.css for the legacy screens). Scoped under
+   .camtbl-screen (ViewEncapsulation.None).
+   Root renders WITHIN the dashboard-shell content area: normal flow,
+   100% width/height — no fixed viewport units. */
+.camtbl-screen{position:relative;width:100%;height:100%;background:#0A0E18;display:flex;flex-direction:column;color:#fff;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;}
+
+/* ── toolbar (legacy .dash-filters, in-flow variant like .rec-screen) ── */
+.camtbl-screen .dash-filters{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(10,16,34,0.85);flex-shrink:0;flex-wrap:wrap;}
+.camtbl-screen .camtbl-title-wrap{margin-right:auto;}
+.camtbl-screen .camtbl-title{font-size:15px;font-weight:600;}
+.camtbl-screen .camtbl-count{font-size:11px;color:rgba(255,255,255,0.45);margin-top:1px;font-variant-numeric:tabular-nums;}
+.camtbl-screen .dash-input{height:32px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:7px;padding:0 12px;font-size:12px;outline:none;transition:border 0.12s;font-family:inherit;}
+.camtbl-screen .dash-input:focus{border-color:rgba(61,117,244,0.5);}
+.camtbl-screen .dash-input::placeholder{color:rgba(255,255,255,0.35);}
+.camtbl-screen .dash-input.search{width:260px;padding-left:34px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');background-repeat:no-repeat;background-position:11px center;}
+.camtbl-screen .dash-btn{height:32px;padding:0 14px;border-radius:7px;background:rgba(61,117,244,0.18);border:1px solid rgba(61,117,244,0.4);color:#A7C5FB;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.12s;font-family:inherit;}
+.camtbl-screen .dash-btn:hover{background:rgba(61,117,244,0.28);}
+
+/* ── group-by dropdown (legacy cam-group-* verbatim) ── */
+.camtbl-screen .cam-group-dd{position:relative;display:inline-flex;}
+.camtbl-screen .cam-group-trigger{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:8px;color:rgba(255,255,255,0.85);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.camtbl-screen .cam-group-trigger:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);}
+.camtbl-screen .cam-group-trigger.open{background:rgba(61,117,244,0.14);border-color:rgba(61,117,244,0.55);}
+.camtbl-screen .cam-group-trigger > i:first-child{font-size:16px;color:#3D75F4;}
+.camtbl-screen .cam-group-summary{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.camtbl-screen .cam-group-caret{font-size:14px;opacity:.6;transition:transform .18s ease;}
+.camtbl-screen .cam-group-trigger.open .cam-group-caret{transform:rotate(180deg);}
+.camtbl-screen .cam-group-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:#131A2A;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,0.55);z-index:200;display:none;text-align:left;}
+.camtbl-screen .cam-group-menu.open{display:block;animation:camtblGroupIn .14s ease;}
+@keyframes camtblGroupIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+.camtbl-screen .cam-group-menu-title{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-weight:700;padding:6px 10px 8px;}
+.camtbl-screen .cam-group-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:transparent;border:none;border-radius:7px;color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;font-family:inherit;text-align:left;cursor:pointer;transition:background .12s ease;}
+.camtbl-screen .cam-group-item:hover{background:rgba(255,255,255,0.06);}
+.camtbl-screen .cam-group-item-icon{font-size:16px;opacity:.65;}
+.camtbl-screen .cam-group-check{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:5px;flex:0 0 18px;transition:background .12s ease,border-color .12s ease;}
+.camtbl-screen .cam-group-check i{font-size:12px;color:#fff;opacity:0;transition:opacity .12s ease;}
+.camtbl-screen .cam-group-item.checked .cam-group-check{background:#3D75F4;border-color:#3D75F4;}
+.camtbl-screen .cam-group-item.checked .cam-group-check i{opacity:1;}
+.camtbl-screen .cam-group-item.checked{color:#fff;}
+.camtbl-screen .cam-group-sep{height:1px;background:rgba(255,255,255,0.08);margin:5px 4px;}
+
+/* ── table (legacy .dash-table recipe) ── */
+.camtbl-screen .dash-table-wrap{flex:1;overflow:auto;position:relative;transform:translateZ(0);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.camtbl-screen table.dash-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
+.camtbl-screen table.dash-table thead th{position:sticky;top:0;z-index:2;background:#0d1428;text-align:left;font-weight:500;color:rgba(255,255,255,0.55);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;transform:translateZ(0);will-change:transform;}
+.camtbl-screen table.dash-table tbody td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.85);vertical-align:middle;white-space:nowrap;}
+.camtbl-screen table.dash-table tbody tr:hover{background:rgba(255,255,255,0.03);}
+.camtbl-screen .camtbl-empty{text-align:center;padding:30px !important;color:rgba(255,255,255,0.4);}
+
+/* group (folder) rows — legacy cam-grp-row inline recipe */
+.camtbl-screen .cam-grp-row{cursor:pointer;background:rgba(255,255,255,0.03);}
+.camtbl-screen .cam-grp-row td{font-weight:500;font-size:11px;color:rgba(255,255,255,0.55);}
+.camtbl-screen .camtbl-chev{font-size:15px;margin-right:6px;opacity:0.65;vertical-align:-2px;}
+.camtbl-screen .camtbl-folder{font-size:15px;margin-right:6px;color:#7FA4F8;vertical-align:-2px;}
+.camtbl-screen .camtbl-grp-label{color:rgba(255,255,255,0.75);}
+.camtbl-screen .camtbl-grp-count{margin-left:8px;font-weight:400;font-size:11px;color:rgba(255,255,255,0.45);}
+
+/* camera rows */
+.camtbl-screen .camtbl-cam-cell{display:inline-flex;align-items:center;gap:8px;}
+.camtbl-screen .camtbl-type-ico{font-size:15px;color:#7FA4F8;flex-shrink:0;}
+.camtbl-screen .camtbl-cam-name{font-weight:500;font-size:12.5px;color:#fff;}
+.camtbl-screen .camtbl-place{font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);}
+.camtbl-screen .camtbl-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:600;letter-spacing:0.3px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.6);}
+.camtbl-screen .camtbl-chip.is-rtsp{background:rgba(61,117,244,0.14);border-color:rgba(61,117,244,0.4);color:#A7C5FB;}
+.camtbl-screen .camtbl-chip.is-youtube{background:rgba(242,15,102,0.12);border-color:rgba(242,15,102,0.4);color:#FF8FBB;}
+.camtbl-screen .camtbl-actions-cell{text-align:right;white-space:nowrap;}
+
+/* row actions — legacy .cam-act-btn v748 */
+.camtbl-screen .cam-row-actions{display:inline-flex;gap:4px;opacity:0.85;}
+.camtbl-screen .cam-row:hover .cam-row-actions{opacity:1;}
+.camtbl-screen .cam-act-btn{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.65);border-radius:7px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.camtbl-screen .cam-act-btn:hover{background:rgba(61,117,244,0.18);color:#fff;border-color:rgba(61,117,244,0.5);}
+.camtbl-screen .cam-act-btn.cam-act-del:hover{background:rgba(242,15,102,0.18);color:#fff;border-color:rgba(242,15,102,0.55);}
+.camtbl-screen .cam-act-btn .ti{font-size:14px;}
+/* Edit is a disabled hint (no wizard edit entry yet) — kept non-disabled so
+   the native title tooltip always shows */
+.camtbl-screen .cam-act-btn.is-disabled{opacity:0.35;cursor:not-allowed;}
+.camtbl-screen .cam-act-btn.is-disabled:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.65);border-color:rgba(255,255,255,0.10);}

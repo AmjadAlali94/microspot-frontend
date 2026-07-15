@@ -1,0 +1,43 @@
+<aside class="ppl-detail" *ngIf="c">
+  <button class="ppl-detail-close" (click)="close()"><i class="ti ti-x"></i></button>
+  <span class="idn-th-wrap idn-th-lg"><i class="ti ti-user"></i>
+    <img *ngIf="!heroFailed" [src]="svc.thumbUrl(c.global_id)" loading="lazy" (error)="heroFailed = true" alt=""></span>
+  <div class="idn-d-name">{{ c.identity_name || ('PEOPLE.DETECTED.UNKNOWN_NAME' | translate) }}<span class="idn-live-dot" *ngIf="c.live" [title]="'PEOPLE.DETECTED.ON_SCREEN' | translate"></span></div>
+  <div class="idn-d-meta">
+    <span class="idn-chip" [ngClass]="'idn-chip-' + status(c)[0]">{{ ('PEOPLE.DETECTED.STATUS_' + status(c)[0].toUpperCase()) | translate }}</span>
+    <span class="idn-gid">{{ c.global_id }}</span>
+  </div>
+  <div class="idn-d-chips">
+    <span class="idn-chip2"><b>{{ c.visit_count || 0 }}</b> {{ 'PEOPLE.DETECTED.VISITS' | translate }}</span>
+    <span class="idn-chip2"><b>{{ c.face_prints || 0 }}</b> {{ 'PEOPLE.DETECTED.FACEPRINTS_UNIT' | translate }}</span>
+    <span class="idn-chip2">{{ 'PEOPLE.DETECTED.FIRST' | translate }} <b>{{ when(c.first_seen) }}</b></span>
+    <span class="idn-chip2">{{ 'PEOPLE.DETECTED.LAST' | translate }} <b>{{ when(c.last_seen) }}</b></span>
+  </div>
+  <div class="idn-sug-row" *ngIf="status(c)[0] === 'recognized'">
+    <button class="dash-btn" (click)="approve()"><i class="ti ti-check"></i> {{ 'PEOPLE.DETECTED.APPROVE_ITS' | translate }} {{ c.identity_name }}</button>
+    <button class="dash-btn secondary" (click)="reject()"><i class="ti ti-x"></i> {{ 'PEOPLE.DETECTED.NOT_THEM' | translate }}</button>
+  </div>
+  <div class="idn-sug-row" *ngIf="status(c)[0] !== 'approved'">
+    <button class="dash-btn secondary" (click)="nameRequest.emit(c.global_id)"><i class="ti ti-user-edit"></i> {{ 'PEOPLE.DETECTED.KNOW_WHO' | translate }}</button>
+  </div>
+  <div class="idn-sug-row">
+    <button class="dash-btn secondary" (click)="del()"><i class="ti ti-trash"></i> {{ 'PEOPLE.DETECTED.DELETE_PROFILE' | translate }}</button>
+  </div>
+  <div class="idn-d-sec">{{ 'PEOPLE.DETECTED.TRACKING_LOG' | translate }}</div>
+  <div class="ppl-empty" *ngIf="apps === null">{{ 'COMMON.LOADING' | translate }}</div>
+  <div class="ppl-empty" *ngIf="apps && !apps.length">{{ 'PEOPLE.DETECTED.NO_APPEARANCES' | translate }}</div>
+  <div class="idn-log" *ngIf="apps && apps.length">
+    <div class="idn-log-row" *ngFor="let a of apps">
+      <img class="idn-log-thumb" *ngIf="a.has_thumb && !logFailed.has(a.appearance_id)"
+        [src]="svc.appearanceThumbUrl(a.appearance_id)" (error)="logFailed.add(a.appearance_id)" alt="">
+      <span class="idn-log-thumb idn-th-wrap" *ngIf="!a.has_thumb || logFailed.has(a.appearance_id)"><i class="ti ti-user"></i></span>
+      <div class="idn-log-main">
+        <span class="idn-log-cam">{{ a.camera_id || '?' }}<span class="idn-log-live" *ngIf="a.active"> {{ 'PEOPLE.DETECTED.LIVE_TAG' | translate }}</span></span>
+        <span class="idn-log-sub">{{ when(a.entered_at) }}<ng-container *ngIf="a.active"> — {{ 'PEOPLE.DETECTED.ONGOING' | translate }}</ng-container><ng-container *ngIf="!a.active && a.exited_at"> — {{ when(a.exited_at) }}</ng-container><ng-container *ngIf="a.duration_sec != null"> · {{ dur(a.duration_sec) }}</ng-container></span>
+        <span class="idn-log-sub" *ngIf="cols(a)">{{ cols(a) }}</span>
+      </div>
+      <button class="cam-act-btn" *ngIf="a.active" [title]="'PEOPLE.DETECTED.WATCH_LIVE' | translate" (click)="live(a)"><i class="ti ti-broadcast"></i></button>
+      <button class="cam-act-btn" *ngIf="!a.active" [title]="'PEOPLE.DETECTED.PLAY_RECORDING' | translate" (click)="play(a)"><i class="ti ti-player-play"></i></button>
+    </div>
+  </div>
+</aside>

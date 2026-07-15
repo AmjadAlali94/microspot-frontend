@@ -1,0 +1,10 @@
+<select class="dash-select" [ngModel]="svc.filterKind" (ngModelChange)="setFilter($event)">
+  <option value="all">{{ 'PEOPLE.DETECTED.FILTER_ALL' | translate }}</option>
+  <option value="named">{{ 'PEOPLE.DETECTED.FILTER_APPROVED' | translate }}</option>
+  <option value="suggested">{{ 'PEOPLE.DETECTED.FILTER_RECOGNIZED' | translate }}</option>
+  <option value="unknown">{{ 'PEOPLE.DETECTED.FILTER_UNKNOWN' | translate }}</option>
+  <option value="live">{{ 'PEOPLE.DETECTED.FILTER_LIVE' | translate }}</option>
+</select>
+<input class="dash-input search" [placeholder]="'PEOPLE.DETECTED.SEARCH_PH' | translate" [ngModel]="svc.search" (ngModelChange)="setSearch($event)">
+<button class="dash-btn secondary" [title]="'PEOPLE.RELOAD_TIP' | translate" (click)="svc.fetch()"><i class="ti ti-refresh"></i> {{ 'COMMON.REFRESH' | translate }}</button>
+<button class="dash-btn secondary rec-danger" [title]="'PEOPLE.DETECTED.CLEAR_TIP' | translate" (click)="clearDetected()"><i class="ti ti-trash"></i> {{ 'PEOPLE.DETECTED.CLEAR' | translate }}</button>

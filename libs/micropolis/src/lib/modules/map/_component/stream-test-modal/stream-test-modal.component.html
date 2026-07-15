@@ -1,0 +1,59 @@
+<!-- legacy rtsp-modal markup (map.html 1570–1612), ids → bindings -->
+<div class="rtsp-modal-backdrop open" (click)="close()">
+  <div class="rtsp-modal" (click)="$event.stopPropagation()">
+    <div class="rtsp-modal-head">
+      <i class="ti ti-video"></i>
+      <h3 class="rtsp-modal-ttl">{{ title }}</h3>
+      <button class="rtsp-modal-close" [title]="'COMMON.CLOSE' | translate" (click)="close()">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="rtsp-modal-body">
+      <label class="rtsp-modal-lbl">{{ 'MAP.RTSP_URL' | translate }}</label>
+      <input class="rtsp-modal-input" type="text" [(ngModel)]="url"
+             (blur)="onUrlBlur()" (keydown.enter)="play()"
+             placeholder="rtsp://username:password@host:554/stream"
+             autocomplete="off" spellcheck="false">
+
+      <label class="rtsp-modal-lbl">{{ 'MAP.PROXY_SERVER' | translate }}</label>
+      <input class="rtsp-modal-input" type="text" [(ngModel)]="proxy"
+             autocomplete="off" spellcheck="false">
+
+      <div class="rtsp-modal-actions">
+        <button class="rtsp-modal-btn rtsp-modal-btn-primary" (click)="play()">
+          <i class="ti ti-player-play"></i> {{ 'COMMON.PLAY' | translate }}
+        </button>
+        <button class="rtsp-modal-btn" [disabled]="stopDisabled" (click)="stop()">
+          <i class="ti ti-player-stop"></i> {{ 'MAP.STOP' | translate }}
+        </button>
+      </div>
+
+      <div class="rtsp-modal-stream">
+        <div class="rtsp-modal-empty" *ngIf="streamState === 'empty'">
+          <i class="ti ti-broadcast"></i>
+          <div>{{ 'MAP.NO_STREAM_YET' | translate }}</div>
+          <div class="rtsp-modal-empty-sub">{{ 'MAP.NO_STREAM_SUB' | translate }}</div>
+        </div>
+        <div class="rtsp-modal-empty" *ngIf="streamState === 'connecting'">
+          <i class="ti ti-loader-2 rtsp-spin"></i>
+          <div>{{ 'MAP.CONNECTING_ELLIPSIS' | translate }}</div>
+        </div>
+        <div class="rtsp-modal-empty" *ngIf="streamState === 'stopped'">
+          <i class="ti ti-player-stop"></i>
+          <div>{{ 'MAP.STREAM_STOPPED' | translate }}</div>
+        </div>
+        <div class="rtsp-modal-empty" *ngIf="streamState === 'failed'">
+          <i class="ti ti-plug-connected-x" style="color:#F20F66"></i>
+          <div>{{ 'MAP.CONNECTION_FAILED' | translate }}</div>
+        </div>
+        <!-- legacy onerror: a dead feed hides the img, the status stays -->
+        <img class="rtsp-modal-img" *ngIf="streamState === 'mjpeg'" [src]="feedUrl"
+             [attr.alt]="'MAP.STREAM_ALT' | translate" (error)="onFeedError($event)">
+        <iframe class="rtsp-modal-yt" *ngIf="streamState === 'youtube' && ytUrl" [src]="ytUrl"
+                frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      </div>
+
+      <div class="rtsp-modal-status" [innerHTML]="statusHtml"></div>
+    </div>
+  </div>
+</div>

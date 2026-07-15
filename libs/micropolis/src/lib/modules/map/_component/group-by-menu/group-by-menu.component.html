@@ -1,0 +1,12 @@
+<div class="cam-group-menu" [class.open]="open">
+  <div class="cam-group-menu-title">{{ 'MAP.GROUP_BY' | translate }}</div>
+  <button
+    *ngFor="let l of levels"
+    class="cam-group-item"
+    type="button"
+    (click)="levelToggle.emit(l)">
+    <i class="ti {{ meta[l].icon }} cam-group-item-icon"></i>
+    <span style="flex:1">{{ label(l) }}</span>
+    <i class="ti ti-check" [style.opacity]="isOn(l) ? 1 : 0.12" style="color:#FFD60A"></i>
+  </button>
+</div>

@@ -1,0 +1,4 @@
+/* «فيك كاميرا» — shared drawer/table styles live in the shell stylesheet.
+   Only the YouTube stream chip is local (legacy cameras table pink chip).
+   Scoped under .dash-screen (ViewEncapsulation.None). */
+.dash-screen .tag-youtube{background:rgba(242,15,102,0.15);color:#FB7BAA;border-color:rgba(242,15,102,0.35);}

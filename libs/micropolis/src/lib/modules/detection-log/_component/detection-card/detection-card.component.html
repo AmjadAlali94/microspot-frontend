@@ -1,0 +1,24 @@
+<div class="dl-card" (click)="open.emit()">
+  <div class="dl-card-img">
+    <span class="dl-card-ph"><i class="ti" [ngClass]="icon"></i></span>
+    <img *ngIf="thumbUrl" [src]="thumbUrl" loading="lazy" (error)="thumbFailed = true" alt="">
+    <span class="dl-card-live" *ngIf="item.active">{{ 'DETECTION_LOG.LIVE_BADGE' | translate }}</span>
+    <span class="dl-card-type"><i class="ti" [ngClass]="icon"></i></span>
+  </div>
+  <div class="dl-card-info">
+    <div class="dl-card-label">
+      <i class="ti ti-rosette-discount-check dl-card-known" *ngIf="item.identity_status === 'confirmed'" [title]="'DETECTION_LOG.SAVED_PERSON' | translate"></i>
+      {{ label }}
+      <span class="dl-card-dots" *ngIf="dots.length">
+        <span class="dl-cdot" *ngFor="let d of dots" [style.background]="d.hex" [title]="d.name"></span>
+      </span>
+    </div>
+    <div class="dl-card-chips">
+      <span class="dl-chip" *ngFor="let c of chips" [ngClass]="c.cls" [title]="c.title || ''"><i class="ti" [ngClass]="c.icon"></i>{{ c.text }}</span>
+    </div>
+    <div class="dl-card-attrs" *ngIf="colorsText">{{ colorsText }}</div>
+    <div class="dl-card-meta"><i class="ti ti-clock-hour-3 dl-meta-i"></i>{{ timeText }}
+      <span class="dl-card-since" *ngIf="sinceHint">{{ sinceHint }}</span></div>
+    <div class="dl-card-meta"><i class="ti ti-video dl-meta-i"></i>{{ cameraLabel }}</div>
+  </div>
+</div>

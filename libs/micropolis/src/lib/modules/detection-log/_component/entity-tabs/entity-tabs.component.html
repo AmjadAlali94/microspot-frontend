@@ -1,0 +1,6 @@
+<div class="dl-tabs">
+  <div class="dl-tab" [class.active]="tab === 'person'" (click)="setTab('person')"><i class="ti ti-user"></i>{{ 'DETECTION_LOG.PEOPLE' | translate }}</div>
+  <div class="dl-tab" [class.active]="tab === 'vehicle'" (click)="setTab('vehicle')"><i class="ti ti-car"></i>{{ 'DETECTION_LOG.VEHICLES' | translate }}</div>
+  <div class="dl-tab soon"><i class="ti ti-box"></i>{{ 'DETECTION_LOG.OBJECTS' | translate }}<span class="dl-soon">{{ 'DETECTION_LOG.SOON' | translate }}</span></div>
+  <div class="dl-tab soon"><i class="ti ti-paw"></i>{{ 'DETECTION_LOG.ANIMALS' | translate }}<span class="dl-soon">{{ 'DETECTION_LOG.SOON' | translate }}</span></div>
+</div>

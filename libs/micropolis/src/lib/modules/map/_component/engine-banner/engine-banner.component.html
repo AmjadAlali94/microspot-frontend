@@ -1,0 +1,13 @@
+<!-- Strings hardcoded like every ported feature — the stage-8 i18n sweep moves
+     them into the map vocab (no translations are registered app-wide yet, so
+     translate pipes would render raw keys). -->
+<div class="engine-banner" *ngIf="show">
+  <i class="ti ti-refresh-alert"></i>
+  <div class="ceb-txt">
+    <b>{{ 'MAP.BANNER_TITLE' | translate }}</b>
+    <span>{{ 'MAP.BANNER_BODY' | translate }}</span>
+  </div>
+  <button class="ceb-x" (click)="dismiss()" [title]="'MAP.BANNER_DISMISS' | translate">
+    <i class="ti ti-x"></i>
+  </button>
+</div>

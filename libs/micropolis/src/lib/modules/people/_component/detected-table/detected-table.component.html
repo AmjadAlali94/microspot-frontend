@@ -1,0 +1,55 @@
+<div class="dash-result-bar">
+  <span class="cam-result-count" *ngIf="svc.err">{{ 'COMMON.ENGINE_OFFLINE' | translate }}</span>
+  <span class="cam-result-count" *ngIf="!svc.err && !svc.loaded">…</span>
+  <span class="cam-result-count" *ngIf="!svc.err && svc.loaded">
+    <strong>{{ svc.items.length.toLocaleString() }}</strong>&nbsp;{{ 'PEOPLE.DETECTED.IDENTITIES' | translate }}
+    <span style="opacity:0.5">·</span> <strong>{{ named }}</strong>&nbsp;{{ 'PEOPLE.DETECTED.APPROVED_UNIT' | translate }}
+    <ng-container *ngIf="suggested">
+      <span style="opacity:0.5">·</span>
+      <span class="idn-chip idn-chip-recognized">{{ suggested }} {{ 'PEOPLE.DETECTED.RECOGNIZED_APPROVE' | translate }}</span>
+    </ng-container>
+    <span style="opacity:0.5">·</span> <strong>{{ svc.items.length - named - suggested }}</strong>&nbsp;{{ 'PEOPLE.DETECTED.UNKNOWN_UNIT' | translate }}
+  </span>
+  <span class="ppl-train-strip">{{ svc.strip }}
+    <button class="dash-btn" *ngIf="svc.stripRetrain" style="height:26px;padding:0 10px;font-size:11px;margin-left:6px"
+      (click)="retrain()"><i class="ti ti-refresh-dot"></i> {{ 'PEOPLE.DETECTED.RETRAIN' | translate }}</button>
+  </span>
+</div>
+
+<lib-ppl-merge-review></lib-ppl-merge-review>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>{{ 'PEOPLE.DETECTED.COL_PERSON' | translate }}</th><th>{{ 'PEOPLE.DETECTED.COL_ID' | translate }}</th><th>{{ 'PEOPLE.DETECTED.COL_STATUS' | translate }}</th><th>{{ 'PEOPLE.DETECTED.COL_VISITS' | translate }}</th><th>{{ 'PEOPLE.DETECTED.COL_LAST_SEEN' | translate }}</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngIf="svc.err"><td colspan="6" class="ppl-empty"><i class="ti ti-plug-x"></i> {{ 'PEOPLE.DETECTED.EMPTY_OFFLINE' | translate }}</td></tr>
+      <tr *ngIf="!svc.err && !svc.loaded"><td colspan="6" class="ppl-empty">{{ 'COMMON.LOADING' | translate }}</td></tr>
+      <tr *ngIf="!svc.err && svc.loaded && !rows.length"><td colspan="6" class="ppl-empty">{{ 'PEOPLE.DETECTED.NO_MATCH' | translate }}</td></tr>
+      <tr class="ppl-row" *ngFor="let c of (svc.err ? [] : rows); trackBy: trackByGid" style="cursor:pointer" (click)="svc.openDetail(c.global_id)">
+        <td><div class="idn-cell">
+          <span class="idn-th-wrap idn-th-sm"><i class="ti ti-user"></i>
+            <img *ngIf="!thumbFailed.has(c.global_id)" [src]="svc.thumbUrl(c.global_id)" loading="lazy" (error)="thumbFailed.add(c.global_id)" alt=""></span>
+          <div class="idn-name-wrap">
+            <span class="idn-name">{{ c.identity_name || ('PEOPLE.DETECTED.UNKNOWN_NAME' | translate) }}<span class="idn-live-dot" *ngIf="c.live" [title]="'PEOPLE.DETECTED.ON_SCREEN' | translate"></span></span>
+            <span class="idn-sub" *ngIf="attrs(c)">{{ attrs(c) }}</span>
+          </div>
+        </div></td>
+        <td><span class="idn-gid">{{ c.global_id }}</span></td>
+        <td><span class="idn-chip" [ngClass]="'idn-chip-' + status(c)[0]">{{ ('PEOPLE.DETECTED.STATUS_' + status(c)[0].toUpperCase()) | translate }}</span></td>
+        <td class="ppl-num">{{ c.visit_count || 0 }}
+          <span class="ppl-dim" *ngIf="c.face_prints">· {{ c.face_prints }} {{ 'PEOPLE.DETECTED.PRINTS' | translate }}</span></td>
+        <td class="ppl-dim">{{ c.last_camera || '—' }} · {{ when(c.last_seen) }}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <div class="cam-row-actions" style="display:inline-flex;gap:4px">
+            <ng-container *ngIf="status(c)[0] === 'recognized'">
+              <button class="cam-act-btn idn-ok" [title]="('PEOPLE.DETECTED.APPROVE_TIP_A' | translate) + (c.identity_name || '') + ('PEOPLE.DETECTED.APPROVE_TIP_B' | translate)" (click)="approve(c, $event)"><i class="ti ti-check"></i></button>
+              <button class="cam-act-btn idn-no" [title]="'PEOPLE.DETECTED.NOT_THEM_TIP' | translate" (click)="reject(c, $event)"><i class="ti ti-x"></i></button>
+            </ng-container>
+            <button class="cam-act-btn" *ngIf="status(c)[0] !== 'approved'" [title]="'PEOPLE.DETECTED.NAME_TIP' | translate" (click)="name(c, $event)"><i class="ti ti-user-edit"></i></button>
+            <button class="cam-act-btn idn-no" [title]="'PEOPLE.DETECTED.DELETE_PROFILE_TIP' | translate" (click)="del(c, $event)"><i class="ti ti-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

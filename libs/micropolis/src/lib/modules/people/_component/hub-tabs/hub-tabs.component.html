@@ -1,0 +1,8 @@
+<div class="pplhub-tabs">
+  <button class="pplhub-tab" [class.active]="tab === 'known'" (click)="tabChange.emit('known')">
+    <i class="ti ti-school"></i> {{ 'PEOPLE.HUB.KNOWN_TAB' | translate }} <b *ngIf="knownCount">{{ knownCount }}</b>
+  </button>
+  <button class="pplhub-tab" [class.active]="tab === 'detected'" (click)="tabChange.emit('detected')">
+    <i class="ti ti-scan"></i> {{ 'PEOPLE.HUB.DETECTED_TAB' | translate }} <b *ngIf="detectedCount">{{ detectedCount }}</b>
+  </button>
+</div>

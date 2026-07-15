@@ -1,0 +1,14 @@
+<div class="dl-pop-lbl">{{ 'DETECTION_LOG.QUICK_RANGE' | translate }}</div>
+<div class="dl-pop-row">
+  <span class="dl-pop-chip" *ngFor="let c of chips" [class.on]="range === c[0]" (click)="pick(c[0])">{{ c[1] | translate }}</span>
+</div>
+<div class="dl-pop-sep"></div>
+<div class="dl-pop-lbl">{{ 'DETECTION_LOG.CUSTOM_RANGE' | translate }}</div>
+<div class="dl-pop-two">
+  <input type="datetime-local" class="dl-pop-inp" [(ngModel)]="fromLocal">
+  <input type="datetime-local" class="dl-pop-inp" [(ngModel)]="toLocal">
+</div>
+<div class="dl-pop-foot">
+  <button class="dl-btn ghost" (click)="closed.emit()">{{ 'COMMON.CLOSE' | translate }}</button>
+  <button class="dl-btn" (click)="applyCustom()">{{ 'DETECTION_LOG.APPLY_CUSTOM' | translate }}</button>
+</div>

@@ -1,0 +1,24 @@
+/* Ported verbatim from styles/map.css dl-player block + v1111 spotlight block,
+   plus the three classes borrowed from styles/dashboard.css
+   (.ppl-detail-close, .cam-live-spin) — see detection-log/DECOMPOSITION.md §7. */
+.dl-player{position:fixed;inset:0;z-index:1500;background:rgba(4,7,14,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;}
+.dl-player-card{width:min(860px,calc(100vw - 40px));background:rgba(12,18,36,0.97);border:1px solid rgba(255,255,255,0.12);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,0.6);}
+.dl-player-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(255,255,255,0.08);}
+.dl-player-title{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:2px;color:#fff;}
+.dl-player-sub{font-size:11px;font-weight:400;color:rgba(255,255,255,0.5);}
+.dl-player-media{position:relative;background:#05070E;min-height:320px;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.dl-player-media img,.dl-player-media video{width:100%;max-height:70vh;object-fit:contain;display:block;}
+.dl-player-wait{gap:9px;font-size:12.5px;color:rgba(255,255,255,0.55);flex-direction:column;padding:40px;}
+.dl-player-wait .ti{font-size:26px;}
+.dl-player-hint{font-size:10.5px;color:rgba(255,255,255,0.35);}
+.dl-card-live{position:absolute;top:6px;left:6px;font-size:9px;font-weight:700;letter-spacing:.7px;color:#fff;background:rgba(242,15,102,0.9);padding:2px 7px;border-radius:6px;}
+.dl-card-live.big{font-size:11px;padding:3px 10px;top:10px;left:10px;}
+.dl-video-spot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;}
+.dl-player-media .rec-spot-wrap{position:relative;margin-top:0;width:100%;}
+.dl-player-media .rec-spot-wrap video{display:block;width:100%;}
+.rec-spot-btn{margin:8px 0;height:30px;padding:0 12px;border:1px solid rgba(255,255,255,0.12);border-radius:8px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.rec-spot-btn:hover{background:rgba(255,214,10,0.14);border-color:rgba(255,214,10,0.4);}
+.ppl-detail-close{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ppl-detail-close:hover{background:rgba(242,15,102,0.18);border-color:rgba(242,15,102,0.5);color:#fff;}
+.cam-live-spin{animation:cam-live-rotate 0.8s linear infinite;}
+@keyframes cam-live-rotate{to{transform:rotate(360deg);}}

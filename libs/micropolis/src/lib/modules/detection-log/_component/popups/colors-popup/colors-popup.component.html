@@ -1,0 +1,9 @@
+<div class="dl-pop-lbl">{{ 'DETECTION_LOG.SELECT_COLOURS' | translate }}</div>
+<div class="dl-pop-swatches">
+  <span class="dl-swatch" *ngFor="let c of colors" [class.sel]="selected.includes(c[0])"
+    [style.background]="c[1]" [title]="c[0]" (click)="toggle(c[0])"></span>
+</div>
+<div class="dl-pop-foot">
+  <button class="dl-btn ghost" (click)="clear()">{{ 'DETECTION_LOG.NONE' | translate }}</button>
+  <button class="dl-btn" (click)="closed.emit()">{{ 'DETECTION_LOG.DONE' | translate }}</button>
+</div>

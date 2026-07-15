@@ -1,0 +1,19 @@
+<div class="dl-topbar">
+  <button class="dash-back" [title]="'COMMON.BACK' | translate" (click)="back.emit()"><i class="ti ti-arrow-left"></i></button>
+  <div class="dl-title-wrap"><div class="dl-title">{{ 'DETECTION_LOG.TITLE' | translate }}</div>
+    <div class="dl-sub">{{ 'DETECTION_LOG.SUBTITLE' | translate }}</div></div>
+  <div class="dl-topbar-spacer"></div>
+  <button class="dl-pill dl-live-btn" [class.on]="detectionLogService.liveMode" [title]="'DETECTION_LOG.LIVE_TIP' | translate" (click)="toggleLive()"><span class="dl-live-dot"></span>{{ 'DETECTION_LOG.LIVE' | translate }}</button>
+  <button class="dl-pill dl-pop-anchor" (click)="openPopup('time', $event)"><i class="ti ti-clock"></i><span>{{ timeLabel }}</span></button>
+  <button class="dl-pill dl-pop-anchor" (click)="openPopup('cams', $event)"><i class="ti ti-video"></i><span>{{ camsLabel }}</span></button>
+  <button class="dl-pill" [class.on]="sortActive" [title]="'DETECTION_LOG.SORT' | translate" (click)="cycleSort()"><i class="ti ti-arrows-sort"></i><span>{{ sortLabel }}</span></button>
+  <button class="dl-pill dl-pop-anchor" [title]="'DETECTION_LOG.TUNE_TIP' | translate" (click)="openPopup('tune', $event)"><i class="ti ti-adjustments-horizontal"></i>{{ 'DETECTION_LOG.TUNE' | translate }}</button>
+</div>
+<div class="dl-search-row">
+  <div class="dl-search-wrap"><i class="ti ti-search"></i>
+    <input class="dl-search" [(ngModel)]="q" (keydown.enter)="runSearch()"
+      [placeholder]="'DETECTION_LOG.SEARCH_PLACEHOLDER' | translate">
+  </div>
+  <button class="dl-btn" (click)="runSearch()">{{ 'COMMON.SEARCH' | translate }}</button>
+  <button class="dl-btn ghost" (click)="clearSearch()">{{ 'DETECTION_LOG.CLEAR' | translate }}</button>
+</div>

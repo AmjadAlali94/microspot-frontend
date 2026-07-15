@@ -1,0 +1,33 @@
+<div class="ppl-screen">
+  <div class="dash-filters">
+    <button class="dash-back" [title]="'COMMON.BACK' | translate" (click)="goBack()"><i class="ti ti-arrow-left"></i></button>
+    <div class="ppl-title-wrap"><div class="ppl-title">{{ 'PEOPLE.TITLE' | translate }}</div>
+      <div class="ppl-sub">{{ 'PEOPLE.SUBTITLE' | translate }}</div></div>
+    <lib-ppl-hub-tabs [tab]="tab" (tabChange)="setTab($event)"></lib-ppl-hub-tabs>
+    <ng-container *ngIf="tab === 'known'">
+      <lib-ppl-known-toolbar (addPerson)="openUpload(null)" (reviewPending)="openReview($event)"></lib-ppl-known-toolbar>
+    </ng-container>
+    <ng-container *ngIf="tab === 'detected'">
+      <lib-ppl-detected-toolbar></lib-ppl-detected-toolbar>
+    </ng-container>
+  </div>
+
+  <ng-container *ngIf="tab === 'known'">
+    <lib-ppl-known-table></lib-ppl-known-table>
+    <lib-ppl-known-detail (addPhotos)="openUpload($event)" (openTracking)="openTracking($event)"></lib-ppl-known-detail>
+  </ng-container>
+
+  <ng-container *ngIf="tab === 'detected'">
+    <lib-ppl-detected-table (nameRequest)="openName($event)"></lib-ppl-detected-table>
+    <lib-ppl-detected-detail (nameRequest)="openName($event)"
+      (playVisit)="playVisit($event)" (watchLive)="watchLive($event)"></lib-ppl-detected-detail>
+  </ng-container>
+
+  <lib-ppl-upload-modal *ngIf="uploadFor !== false" [fixedName]="$any(uploadFor)"
+    (closed)="closeUpload()" (saved)="onUploaded($event)"></lib-ppl-upload-modal>
+  <lib-ppl-train-review-modal *ngIf="reviewPend" [pend]="reviewPend"
+    (closed)="closeReview()" (confirmed)="confirmReview()"></lib-ppl-train-review-modal>
+  <lib-ppl-name-modal *ngIf="nameGid" [gid]="nameGid"
+    (closed)="closeName()" (assigned)="closeName()"></lib-ppl-name-modal>
+  <lib-playback-player *ngIf="playerSpec" [spec]="playerSpec" (closed)="closePlayer()"></lib-playback-player>
+</div>

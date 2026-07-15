@@ -1,0 +1,32 @@
+<div class="acam-screen" [class.addcam-roads]="env === 'roads'">
+  <div class="addcam-topbar">
+    <button class="dash-back" (click)="back()" [title]="'COMMON.BACK' | translate"><i class="ti ti-arrow-left"></i></button>
+    <span class="dash-title">{{ 'CAMERA_WIZARD.ADD_CAMERA' | translate }}</span>
+    <span class="dash-title-sub">{{ subtitle }}</span>
+    <div class="dash-topbar-spacer"></div>
+  </div>
+  <div class="addcam-body">
+    <!-- STEP 0 — environment type -->
+    <div class="addcam-page" *ngIf="step === 0">
+      <lib-acam-mode-pick (picked)="onModePicked($event)"></lib-acam-mode-pick>
+    </div>
+    <!-- STEP 1 — location pick (buildings drawer + map / road corridors) -->
+    <div class="addcam-page acp1" *ngIf="step === 1">
+      <lib-acam-location-pick
+        [env]="env"
+        (roadPlaced)="onRoadPlaced($event)"
+        (roadMoved)="onRoadMoved($event)"
+        (indoorConfirmed)="onIndoorConfirmed($event)">
+      </lib-acam-location-pick>
+    </div>
+  </div>
+
+  <lib-acam-camera-drawer
+    *ngIf="drawerOpen && drawerSeed"
+    [mode]="drawerMode"
+    [seed]="drawerSeed"
+    (saved)="onDrawerSaved($event)"
+    (cancelled)="onDrawerCancelled()"
+    (ptzChanged)="onPtzChanged($event)">
+  </lib-acam-camera-drawer>
+</div>

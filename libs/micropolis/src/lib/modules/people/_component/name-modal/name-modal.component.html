@@ -1,0 +1,18 @@
+<div class="ppl-modal-backdrop" (click)="onBackdrop($event)">
+  <div class="ppl-modal">
+    <div class="ppl-modal-head"><span>{{ 'PEOPLE.DETECTED.WHO_IS_THIS' | translate }}</span>
+      <button class="ppl-detail-close" style="position:static" (click)="closed.emit()"><i class="ti ti-x"></i></button>
+    </div>
+    <span class="idn-th-wrap idn-th-lg"><i class="ti ti-user"></i>
+      <img *ngIf="!thumbFailed" [src]="identitiesService.thumbUrl(gid)" (error)="thumbFailed = true" alt=""></span>
+    <div class="ppl-modal-lbl">{{ 'PEOPLE.DETECTED.NAME_LABEL' | translate }}</div>
+    <input class="dash-input" #nameInput list="idn-names-dl" [placeholder]="'PEOPLE.DETECTED.NAME_PH' | translate"
+      autocomplete="off" [(ngModel)]="name" (keydown.enter)="save()">
+    <datalist id="idn-names-dl"><option *ngFor="let n of names" [value]="n"></option></datalist>
+    <div class="ppl-modal-note"><i class="ti ti-info-circle"></i><span>{{ 'PEOPLE.DETECTED.NAME_NOTE' | translate }}</span></div>
+    <div class="ppl-modal-actions">
+      <button class="dash-btn secondary" (click)="closed.emit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      <button class="dash-btn" [disabled]="busy" (click)="save()">{{ (busy ? 'PEOPLE.DETECTED.ASSIGNING' : 'PEOPLE.DETECTED.ASSIGN_NAME') | translate }}</button>
+    </div>
+  </div>
+</div>

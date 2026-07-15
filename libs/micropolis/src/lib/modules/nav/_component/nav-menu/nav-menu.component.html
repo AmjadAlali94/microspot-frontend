@@ -1,0 +1,33 @@
+<div class="nav-root" *ngIf="!hidden">
+  <!-- round glass menu button — stacked directly above the language toggle -->
+  <button
+    type="button"
+    class="nav-menu-btn"
+    [class.is-open]="open"
+    [attr.aria-label]="'NAV.MENU' | translate"
+    [attr.aria-expanded]="open"
+    [title]="'NAV.MENU' | translate"
+    (click)="toggle()">
+    <i class="ti" [ngClass]="open ? 'ti-x' : 'ti-menu-2'"></i>
+  </button>
+
+  <!-- compact glass panel, slides in from the start edge -->
+  <nav class="nav-panel" [class.is-open]="open" [attr.aria-hidden]="!open">
+    <button
+      type="button"
+      class="nav-row"
+      *ngFor="let item of items"
+      [class.is-active]="isActive(item)"
+      (click)="go(item)">
+      <i class="ti {{ item.icon }}"></i>
+      <span class="nav-row-label">{{ item.labelKey | translate }}</span>
+    </button>
+
+    <div class="nav-divider"></div>
+
+    <button type="button" class="nav-row nav-row-signout" (click)="signOut()">
+      <i class="ti ti-logout"></i>
+      <span class="nav-row-label">{{ 'NAV.SIGN_OUT' | translate }}</span>
+    </button>
+  </nav>
+</div>

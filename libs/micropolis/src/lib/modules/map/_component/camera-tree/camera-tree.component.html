@@ -1,0 +1,28 @@
+<ng-container *ngFor="let n of rows">
+  <!-- folder row -->
+  <div
+    *ngIf="n.kind === 'folder'"
+    class="dr-row folder-row"
+    [class.dr-group-row]="n.depth === 0"
+    [style.padding-left]="pad(n.depth)"
+    (click)="onRowClick(n)">
+    <span class="dr-chevron-hit" (click)="onChevron($event, n)">
+      <svg class="dr-chevron" [class.open]="n.open" width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.1554 8.49478L9.99983 10.6503L7.84427 8.49478C7.6276 8.27811 7.2776 8.27811 7.06094 8.49478C6.84427 8.71144 6.84427 9.06144 7.06094 9.27811L9.61094 11.8281C9.8276 12.0448 10.1776 12.0448 10.3943 11.8281L12.9443 9.27811C13.1609 9.06144 13.1609 8.71144 12.9443 8.49478C12.7276 8.28366 12.372 8.27811 12.1554 8.49478Z" fill="white" fill-opacity="0.99"/></svg>
+    </span>
+    <svg *ngIf="n.icon === 'folder'" class="dr-row-icon folder" width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.3473 7.04654H15.31C15.5865 7.04654 15.8307 7.29074 15.8307 7.56723V14.4503C15.8307 14.7268 15.5865 14.9548 15.31 14.9548H4.68476C4.40827 14.9548 4.16406 14.7268 4.16406 14.4503V7.56723C4.16406 7.29074 4.40827 7.04654 4.68476 7.04654H5.23825L5.4986 6.18427C5.4986 5.90778 5.74281 5.66357 6.01929 5.66357H9.56678C9.84327 5.66357 10.0875 5.90778 10.0875 6.18427L10.3473 7.04654Z" fill="white" fill-opacity="0.99"/></svg>
+    <i *ngIf="n.icon !== 'folder'" class="ti {{ n.icon }} ct-ico"></i>
+    <span class="dr-row-name">{{ n.label }}</span>
+    <span class="dr-count-total"><span class="ck-total">{{ n.count }}</span></span>
+  </div>
+
+  <!-- camera row -->
+  <div
+    *ngIf="n.kind === 'cam'"
+    class="dr-row ct-cam"
+    [style.padding-left]="pad(n.depth)"
+    (click)="onRowClick(n)">
+    <i class="ti ti-video ct-cami"></i>
+    <span class="dr-row-name">{{ n.label }}<em class="ct-sub" *ngIf="n.sub">{{ n.sub }}</em></span>
+    <i class="ti ti-player-play ct-play"></i>
+  </div>
+</ng-container>

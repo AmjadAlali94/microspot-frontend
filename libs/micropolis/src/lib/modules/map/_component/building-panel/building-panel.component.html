@@ -1,0 +1,94 @@
+<!-- legacy #bld-home-panel skeleton (map-main.js _bldpBuild, v1096 layout):
+     head (hidden by the .stage-on skin — kept for skeleton parity), then one
+     right column of widgets: FACILITIES above FLOORS above SELECTED FLOOR.
+     The host element carries .bld-home-panel/.open/.stage-on — the ported
+     v1110 CSS rule `.open:not(.stage-on)` does the stage-timing work. -->
+<div class="bldp-head">
+  <div class="bldp-head-ic"><i class="ti ti-building-skyscraper"></i></div>
+  <div class="bldp-head-txt"><b>{{ headName }}</b><span>{{ headSub }}</span></div>
+  <button class="bldp-close" (click)="closed.emit()" [title]="'COMMON.CLOSE' | translate"><i class="ti ti-x"></i></button>
+</div>
+<div class="bldp-body">
+  <!-- v1094/v1096: col-l held only the mini 3D (retired — F4); the lone
+       right column pins right during the stage via the ported media rules -->
+  <div class="bldp-col bldp-col-r">
+
+    <div class="bldp-wg bldp-d1">
+      <div class="bldp-sec-head"><h3>{{ 'MAP.FACILITIES' | translate }}</h3><span>{{ facSub }}</span></div>
+      <div class="bldp-fac" *ngIf="hasPlan">
+        <div class="bldp-fac-empty" *ngIf="facEmpty">
+          <i class="ti ti-alert-triangle"></i>
+          {{ 'MAP.FAC_EMPTY' | translate }}
+        </div>
+        <button class="bldp-fac-chip"
+                *ngFor="let f of facs"
+                [class.active]="facSel === f.name"
+                (click)="onFacClick(f.name)">
+          <span class="dot" [style.background]="f.rgb"></span>
+          <span class="nm">{{ f.name }}</span><em>{{ f.sub }}</em>
+        </button>
+      </div>
+    </div>
+
+    <div class="bldp-wg bldp-d2">
+      <div class="bldp-sec-head"><h3>{{ 'MAP.FLOORS' | translate }}</h3><span>{{ floorsSub }}</span></div>
+      <div class="bldp-frows">
+        <div class="bldp-frow"
+             *ngFor="let f of floors"
+             [class.is-active]="f.fl === stageStore.floor()"
+             (click)="onFloorClick(f.fl)">
+          <span class="n">{{ f.label }}</span>
+          <span class="mini" [innerHTML]="f.mini"></span>
+          <span class="nm">{{ f.name }}</span>
+          <span class="cams" [class.has-some]="f.cams" [class.is-empty]="!f.cams">
+            <i class="ti ti-camera"></i>{{ f.cams }}
+          </span>
+          <i class="ti ti-chevron-right arrow"></i>
+        </div>
+        <div class="bldp-empty" *ngIf="!floors.length">
+          {{ 'MAP.NO_FLOOR_PLAN' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <div class="bldp-wg bldp-d3" *ngIf="hasPlan">
+      <div class="bldp-sec-head"><h3>{{ 'MAP.SELECTED_FLOOR' | translate }}</h3><span>{{ selfSub }}</span></div>
+      <div class="bldp-selfcard">
+        <div class="bldp-plan" (click)="onPlanClick($event)">
+          <div [innerHTML]="planSvg"></div>
+          <!-- v1099: ONE prominent gold button on the plan — F2: the floor
+               view ships with the plan editor; the shell shows the toast -->
+          <div class="bldp-plan-fls">
+            <button class="bldp-plan-enter" (click)="onLookInside($event)">
+              <i class="ti ti-door-enter"></i><span>{{ 'MAP.LOOK_INSIDE' | translate }}</span>
+            </button>
+          </div>
+          <div class="bldp-compass" [title]="'MAP.NORTH' | translate">
+            <svg viewBox="0 0 24 24" width="13" height="13"
+                 style="display:block" [style.transform]="compassRot">
+              <path d="M12 2.5 L16 13 L12 10.8 L8 13 Z" fill="#F20F66"/>
+              <path d="M12 10.8 L16 13 L12 21.5 L8 13 Z" fill="rgba(255,255,255,0.35)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="bldp-counts">
+          <div class="bldp-count" *ngFor="let c of counts">
+            <i class="ti" [ngClass]="c.icon"></i>
+            <span class="v">{{ c.v }}</span><span class="l">{{ c.l }}</span>
+          </div>
+        </div>
+        <div class="bldp-where">
+          <ng-container *ngIf="whereName; else tapHint">
+            <i class="ti ti-map-pin"></i>
+            <span><b>{{ whereName }}</b> — {{ whereRest }}</span>
+          </ng-container>
+          <ng-template #tapHint>
+            <i class="ti ti-hand-click"></i>
+            <span>{{ 'MAP.TAP_CAMERA_HINT' | translate }}</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

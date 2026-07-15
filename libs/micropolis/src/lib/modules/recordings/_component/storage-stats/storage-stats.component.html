@@ -1,0 +1,6 @@
+<div class="rec-stats">
+  <div class="rec-stat" *ngFor="let c of cards" [class.warn]="c.warn">
+    <i class="ti" [ngClass]="c.icon"></i>
+    <div class="rec-stat-txt"><b>{{ c.val }}</b><span>{{ c.lbl }}</span></div>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+<aside class="ppl-detail" *ngIf="c">
+  <button class="ppl-detail-close" [title]="'COMMON.CLOSE' | translate" (click)="close()"><i class="ti ti-x"></i></button>
+  <div class="ppl-detail-photo">
+    <span class="ppl-photo-wrap">
+      <span class="ppl-photo ppl-thumb-empty"><i class="ti ti-user"></i></span>
+      <img class="ppl-photo" *ngIf="!svc.legacy && c.photos && !heroFailed" [src]="photoUrl(0)" loading="lazy" (error)="heroFailed = true" alt="">
+    </span>
+  </div>
+  <div class="ppl-detail-name">{{ c.display || c.name }}</div>
+  <div class="ppl-detail-src">
+    <ng-container *ngIf="svc.legacy">{{ 'PEOPLE.KNOWN.TRAINING_DATASET' | translate }}</ng-container>
+    <span class="ppl-badge" *ngIf="!svc.legacy" [class.ok]="c.enrolled" [class.warn]="!c.enrolled">
+      {{ (c.enrolled ? 'PEOPLE.KNOWN.IN_MODEL' : 'PEOPLE.KNOWN.NEEDS_TRAINING') | translate }}</span>
+  </div>
+  <div class="ppl-chips">
+    <div class="ppl-chip"><i class="ti ti-photo"></i><b>{{ c.photos != null ? c.photos : '—' }}</b><span>{{ 'PEOPLE.KNOWN.COL_PHOTOS' | translate }}</span></div>
+    <div class="ppl-chip"><i class="ti ti-fingerprint"></i><b>{{ c.faceprints != null ? c.faceprints : '—' }}</b><span>{{ 'PEOPLE.KNOWN.COL_FACEPRINTS' | translate }}</span></div>
+  </div>
+  <ng-container *ngIf="photoIdx.length">
+    <div class="ppl-sec-lbl">{{ 'PEOPLE.KNOWN.TRAINING_PHOTOS' | translate }} ({{ c.photos }})</div>
+    <div class="ppl-grid">
+      <ng-container *ngFor="let i of photoIdx">
+        <span class="ppl-gph" *ngIf="!gridFailed.has(i)">
+          <img class="ppl-grid-img" [src]="photoUrl(i)" loading="lazy" (error)="gridFailed.add(i)" alt="">
+          <button class="ppl-gph-x" [title]="'PEOPLE.KNOWN.DELETE_PHOTO_TIP' | translate" (click)="deletePhoto(i)"><i class="ti ti-x"></i></button>
+        </span>
+      </ng-container>
+    </div>
+  </ng-container>
+  <div class="ppl-detail-actions">
+    <button class="dash-btn" (click)="addPhotos.emit(c.name)"><i class="ti ti-photo-plus"></i> {{ 'PEOPLE.KNOWN.ADD_PHOTOS' | translate }}</button>
+    <button class="dash-btn secondary" (click)="openTracking.emit(c.display || c.name)"><i class="ti ti-route"></i> {{ 'PEOPLE.KNOWN.TRACKING_FILE' | translate }}</button>
+  </div>
+</aside>

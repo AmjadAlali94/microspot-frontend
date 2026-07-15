@@ -1,0 +1,82 @@
+<div class="map-screen">
+  <div class="map-canvas"></div>
+
+  <div class="map-gradient-top"></div>
+  <div class="map-gradient-bottom"></div>
+
+  <!-- legacy shell strip (map.html 75-81): menu · boundaries · bell · avatar.
+       The menu button is chrome-only for now — the map and the dashboard are
+       separate systems (Amjad 2026-07-13), nothing to navigate to from here. -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="topbar-btn" [title]="'MAP.MENU' | translate"><i class="ti ti-menu-2"></i></button>
+    </div>
+    <div class="topbar-right">
+      <button
+        class="topbar-btn"
+        [class.active]="allBoundariesOn"
+        (click)="onToggleAllBoundaries()"
+        [title]="'MAP.SHOW_ALL_BOUNDARIES' | translate"><i class="ti ti-vector-bezier-2"></i></button>
+      <button class="topbar-btn topbar-bell" [title]="'MAP.NOTIFICATIONS' | translate"><i class="ti ti-bell"></i><span class="badge"></span></button>
+      <div class="topbar-avatar">AM</div>
+    </div>
+  </div>
+
+  <app-map-hud
+    (zoomInClick)="onZoomIn()"
+    (zoomOutClick)="onZoomOut()"
+    (searchClick)="onToggleSearch()"
+    (camerasClick)="onToggleDrawer()"
+    (detectionClick)="goDetectionLog()"
+    (patrolClick)="goRobots()">
+  </app-map-hud>
+
+  <app-cameras-drawer
+    (camPlay)="onCamPlay($event)"
+    (treeAction)="onTreeAction($event)"
+    (placePick)="onPlacePick($event)"
+    (networkToggle)="onToggleNetwork()"
+    (stagePlay)="onStagePlay()">
+  </app-cameras-drawer>
+
+  <app-engine-banner></app-engine-banner>
+
+  <!-- v1073 building stage host: the stage controller renders its canvas in
+       here and drives the .open dissolve; the hero card (v1081/v1083: X
+       below the identity) + hint are template chrome above the canvas. -->
+  <div class="bld-3d-stage" #stageHost>
+    <div class="bld-stage-hero">
+      <div class="bld-stage-id">
+        <b>{{ heroName }}</b><span>{{ heroSub }}</span>
+        <span class="bld-stage-stats">
+          <em><i class="ti ti-arrow-autofit-up"></i>{{ heroHeight }}</em>
+          <em><i class="ti ti-vector-bezier-2"></i>{{ heroArea }}</em>
+        </span>
+      </div>
+      <button class="bld-stage-x" (click)="closeStage()" [title]="'MAP.BACK_TO_MAP' | translate"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="bld-stage-hint"><i class="ti ti-rotate-3d"></i>{{ 'MAP.ORBIT_HINT' | translate }}</div>
+  </div>
+
+  <!-- checkpoint 2b right panel: host classes .bld-home-panel/.open/.stage-on
+       come from the store — the ported v1110 CSS rule times its visibility -->
+  <app-building-panel
+    [bearing]="stageBearing"
+    (playCam)="openStageCam($event)"
+    (lookInside)="onLookInside()"
+    (closed)="closeStage()">
+  </app-building-panel>
+
+  <!-- «Look inside» read-only floor view — fullscreen above the stage
+       (z 500), 0.32s dissolve; its floor state is local to the overlay -->
+  <app-floor-view-overlay
+    *ngIf="fv"
+    [gId]="fv.gId"
+    [name]="fv.name"
+    [startFloor]="fv.floor"
+    [model]="fv.model"
+    (closed)="fv = null">
+  </app-floor-view-overlay>
+
+  <div class="map-toast" *ngIf="toastMsg">{{ toastMsg }}</div>
+</div>

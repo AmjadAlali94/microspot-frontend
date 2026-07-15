@@ -1,0 +1,32 @@
+<div class="addcam-search-row">
+  <i class="ti ti-search"></i>
+  <input [placeholder]="'CAMERA_WIZARD.SEARCH_BUILDING' | translate" [(ngModel)]="q" (ngModelChange)="onInput()">
+</div>
+<div class="addcam-list">
+  <div class="acam-empty" *ngIf="!rows.length">{{ 'CAMERA_WIZARD.NO_BUILDINGS' | translate }}</div>
+  <div class="acam-li" *ngFor="let b of rows; trackBy: trackByGId" (click)="pick.emit(b.gId)">
+    <div class="acam-li-main">
+      <div class="acam-li-name">
+        <ng-container *ngIf="b.name">{{ b.name }}</ng-container>
+        <span class="acam-unnamed" *ngIf="!b.name">{{ 'CAMERA_WIZARD.UNNAMED' | translate }}</span>
+        <span class="acam-li-tag" *ngIf="b.category">{{ b.category }}</span>
+      </div>
+      <div class="acam-li-meta">
+        <span class="acam-li-id">#{{ b.gId }}</span> · {{ areaLabel(b.areaCode) }} · {{ b.height || 0 }} m
+      </div>
+    </div>
+    <i class="ti ti-chevron-right acam-li-arrow"></i>
+  </div>
+  <div class="acam-empty" *ngIf="moreCount > 0">+{{ moreCount }} {{ 'CAMERA_WIZARD.MORE_REFINE' | translate }}</div>
+  <!-- v1029: places & roads results under the building matches -->
+  <ng-container *ngIf="places && places.length">
+    <div class="acam-sec">{{ 'CAMERA_WIZARD.PLACES_ROADS' | translate }}</div>
+    <div class="acam-li acam-li-place" *ngFor="let f of places" (click)="place.emit(f)">
+      <i class="ti ti-map-pin"></i>
+      <div class="acam-li-main">
+        <div class="acam-li-name">{{ f.name }}</div>
+        <div class="acam-li-meta">{{ f.ctx }}</div>
+      </div>
+    </div>
+  </ng-container>
+</div>

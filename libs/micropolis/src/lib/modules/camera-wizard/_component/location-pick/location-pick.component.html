@@ -1,0 +1,60 @@
+<div class="addcam-pick">
+  <div class="addcam-pick-map">
+    <div class="acam-map-host" #mapHost></div>
+
+    <!-- v786: roads-mode map search — indoor mode searches in the drawer (v1029) -->
+    <div class="acam-mapsearch" *ngIf="env === 'roads'">
+      <div class="acam-mapsearch-box">
+        <i class="ti ti-search"></i>
+        <input type="text" [placeholder]="'CAMERA_WIZARD.SEARCH_PLACE_ROAD' | translate" autocomplete="off"
+               [(ngModel)]="roadsQuery" (ngModelChange)="onRoadsSearchInput()">
+        <button class="acam-mapsearch-clear" *ngIf="roadsQuery" (click)="roadsClear()" [title]="'CAMERA_WIZARD.CLEAR' | translate">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <div class="acam-mapsearch-results" *ngIf="roadsOpen">
+        <div class="acam-ms-item" *ngFor="let f of roadsResults" (click)="onRoadsResult(f)">
+          <i class="ti ti-map-pin"></i>
+          <div class="acam-ms-meta">
+            <div class="acam-ms-name">{{ f.name }}</div>
+            <div class="acam-ms-ctx">{{ f.ctx }}</div>
+          </div>
+        </div>
+        <div class="acam-ms-empty" *ngIf="!roadsResults.length">{{ 'CAMERA_WIZARD.NO_RESULTS_FOR' | translate }} “{{ roadsQuery }}”</div>
+      </div>
+    </div>
+
+    <!-- v784/v1029: persistent guidance banner (position driven by .addcam-roads on the screen root) -->
+    <div class="acam-road-guide" *ngIf="guideVisible && env">
+      <i class="ti" [ngClass]="guideIcon"></i>
+      <div class="arg-text">
+        <div class="arg-title">{{ guideTitle }}</div>
+        <div class="arg-sub">{{ guideSub }}</div>
+      </div>
+    </div>
+
+    <!-- v1030: redesigned confirm card — takes the guide banner's slot -->
+    <div class="acam-confirm" *ngIf="pendingBld">
+      <div class="acam-confirm-tag">{{ 'CAMERA_WIZARD.SELECTED_BUILDING' | translate }}</div>
+      <div class="acam-confirm-row">
+        <div class="acam-confirm-ico"><i class="ti ti-building"></i></div>
+        <div class="acam-confirm-body">
+          <div class="acam-confirm-name">{{ pendingName }}</div>
+          <div class="acam-confirm-meta">{{ pendingMeta }}</div>
+        </div>
+        <button class="acam-confirm-cancel" (click)="confirmCancel()" [title]="'COMMON.CANCEL' | translate"><i class="ti ti-x"></i></button>
+        <button class="acam-confirm-ok" (click)="confirmUse()"><i class="ti ti-check"></i> {{ 'CAMERA_WIZARD.USE_THIS_BUILDING' | translate }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- buildings drawer — indoor only (roads mode takes the full-width map) -->
+  <div class="addcam-pick-left" *ngIf="env === 'indoor'">
+    <lib-acam-building-list
+      [buildings]="buildings"
+      [query]="''"
+      (pick)="onListPick($event)"
+      (place)="onPlacePick($event)">
+    </lib-acam-building-list>
+  </div>
+</div>

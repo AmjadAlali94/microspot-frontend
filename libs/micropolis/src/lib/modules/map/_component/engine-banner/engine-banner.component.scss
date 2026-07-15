@@ -1,0 +1,3 @@
+/* Banner styling lives in the screen-global stylesheet (ported #cf-engine-banner
+   → .engine-banner). Host is contents so the fixed banner positions off body. */
+:host { display: contents; }

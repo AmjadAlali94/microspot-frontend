@@ -1,0 +1,817 @@
+/* 2.5D plan editor overlay — ported VERBATIM from styles/dashboard.css by
+   block ranges (v801-restored rail + v495 pills + v617 floors stack + v1112
+   floornav). ids → classes at the few id selectors. ViewEncapsulation.None. */
+
+/* ── bld3d-back (356-367) ── */
+.bld3d-back {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: rgba(255,255,255,0.55);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.bld3d-back:hover { background: rgba(255,255,255,0.07); color: #fff; }
+
+/* ── tool bar base (900-927) ── */
+.bld3d-tool-bar {
+  display: flex; gap: 4px; align-items: center;
+  padding: 10px 14px;
+  border-bottom: 0.5px solid rgba(255,255,255,0.06);
+  background: rgba(10,16,34,0.55);
+}
+.bld3d-tool {
+  background: transparent;
+  border: 0.5px solid transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 12px; font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+}
+.bld3d-tool:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.bld3d-tool.active {
+  background: rgba(240,24,94,0.22);
+  color: #F0185E;
+  border-color: rgba(240,24,94,0.35);
+}
+.bld3d-tool-sep {
+  width: 1px; height: 20px;
+  background: rgba(255,255,255,0.12);
+  margin: 0 6px;
+}
+
+/* ── plan overlay primary block (1318-1403) ── */
+.bld3d-plan-overlay {
+  position: absolute;
+  inset: 0;
+  background: #16171B;
+  display: flex; flex-direction: column;
+  z-index: 20;
+}
+.bld3d-plan-head {
+  display: flex; align-items: center; gap: 14px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(120,120,128,0.36);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  flex-shrink: 0;
+}
+.bld3d-plan-title {
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.85);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  flex: 1;
+}
+.bld3d-plan-title span {
+  color: #F0185E;
+}
+.bld3d-editor-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: transparent; /* v701 */
+}
+.bld3d-plan-canvas {
+  width: 100%; height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.bld3d-loading {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(22,23,27,0.9);
+  border: 0.5px solid rgba(255,255,255,0.06);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+.bld3d-loading.hidden { display: none; }
+
+/* Tool bar inside the plan overlay (mirrors system action button styles) */
+.bld3d-plan-head .bld3d-tool-bar { display: flex; gap: 3px; }
+.bld3d-plan-head .bld3d-tool {
+  background: transparent;
+  border: 0.5px solid transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 11px; font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+.bld3d-plan-head .bld3d-tool:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+}
+.bld3d-plan-head .bld3d-tool.active {
+  background: rgba(240,24,94,0.18);
+  color: #F0185E;
+  border-color: rgba(240,24,94,0.4);
+}
+.bld3d-plan-floornav { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+  padding: 0 10px; margin: 0 4px; height: 30px; border-radius: 8px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); }
+.bld3d-plan-floornav > i { font-size: 15px; color: rgba(255,255,255,0.6); }
+.bld3d-plan-floornav input[type="range"] { width: 120px; accent-color: #F0185E; cursor: pointer; }
+.bld3d-plan-floornav-val { min-width: 20px; text-align: center; font-size: 12px; font-weight: 600;
+  color: #fff; font-variant-numeric: tabular-nums; }
+.bld3d-plan-head .bld3d-tool-sep {
+  width: 1px; height: 20px;
+  background: rgba(255,255,255,0.08);
+  margin: 0 4px;
+}
+
+/* ── draw hint (3096-3121) ── */
+.bld3d-draw-hint {
+  position: absolute;
+  top: 20px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: rgba(20, 22, 28, 0.85);
+  backdrop-filter: blur(20px);
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.bld3d-draw-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  margin: 0 2px;
+}
+
+
+/* ── editor hints (3153-3189) — v495 Illustrator-style editor ── */
+
+.bld3d-editor-hints {
+  position: absolute;
+  left: 16px; bottom: 16px;
+  z-index: 30;
+  display: flex; gap: 6px; flex-wrap: wrap;
+  pointer-events: none;
+  max-width: calc(100% - 32px);
+}
+.bld3d-editor-hints > span {
+  background: rgba(20, 22, 28, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 100px;
+  padding: 4px 10px;
+  font-size: 10.5px;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.55);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.bld3d-editor-hints kbd {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+/* ── view rotate pill (3190-3227) ── */
+
+/* v495: View-rotation control pill (top-right of editor canvas). */
+.bld3d-view-rotate-pill {
+  position: absolute;
+  right: 16px; top: 16px;
+  z-index: 30;
+  display: flex; gap: 4px;
+}
+.bld3d-view-rotate-pill button {
+  background: rgba(20, 22, 28, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 100px;
+  padding: 6px 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.bld3d-view-rotate-pill button:hover {
+  background: rgba(30, 35, 45, 0.92);
+  color: rgba(255, 255, 255, 0.95);
+}
+.bld3d-view-rotate-pill button.active {
+  background: rgba(245, 158, 11, 0.18);
+  color: #F59E0B;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+.bld3d-view-rotate-pill button i {
+  font-size: 14px;
+}
+
+/* ── zoom pill + menu (3229-3303) ── */
+/* v495: Zoom controls pill — bottom-right of editor canvas. Same glass
+   look as the view-rotate pill on top-right. Holds [−] [%] [+] plus a
+   popover preset menu that opens above the % button on click. */
+.bld3d-zoom-pill {
+  position: absolute;
+  right: 16px; bottom: 16px;
+  z-index: 30;
+  display: flex; gap: 4px;
+  align-items: stretch;
+}
+.bld3d-zoom-pill button {
+  background: rgba(20, 22, 28, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 100px;
+  padding: 6px 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  min-width: 30px;
+}
+.bld3d-zoom-pill button:hover {
+  background: rgba(30, 35, 45, 0.92);
+  color: rgba(255, 255, 255, 0.95);
+}
+.bld3d-zoom-pill button i {
+  font-size: 14px;
+}
+.bld3d-zoom-readout-btn {
+  min-width: 56px;
+}
+.bld3d-zoom-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 38px;          /* aligned roughly under the % button */
+  background: rgba(20, 22, 28, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 130px;
+}
+.bld3d-zoom-menu[hidden] { display: none; }
+.bld3d-zoom-menu button {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  letter-spacing: -0.1px;
+  font-variant-numeric: tabular-nums;
+}
+.bld3d-zoom-menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+/* ── floors stack (3528-3639) ── */
+
+/* v617/v628: floors stack — always-visible vertical list on the right edge
+   of the plan editor canvas. Stacked top-to-bottom (highest floor first) to
+   mirror a building cross-section. Selected floor gets a gold gradient +
+   glow; ghost-visible floors are subtle glass; hidden floors are dimmed.
+   Eye toggle slides in on hover (or stays visible when hidden). */
+.bld3d-floors-stack {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 30;
+  pointer-events: none;     /* children re-enable */
+}
+.bld3d-floor-block {
+  pointer-events: auto;
+  position: relative;
+  width: 180px;
+  min-height: 64px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  background: rgba(10, 16, 34, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  color: rgba(255, 255, 255, 0.78);
+  user-select: none;
+  overflow: visible;
+}
+.bld3d-floor-block:hover {
+  transform: translateX(-5px);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+.bld3d-floor-block.selected {
+  background:
+    linear-gradient(135deg, rgba(255, 214, 10, 0.20), rgba(255, 214, 10, 0.06)),
+    rgba(10, 16, 34, 0.78);
+  border-color: rgba(255, 214, 10, 0.45);
+  color: #FFD60A;
+  box-shadow:
+    0 16px 36px rgba(255, 214, 10, 0.16),
+    0 0 0 1px rgba(255, 214, 10, 0.18),
+    inset 0 0 0 1px rgba(255, 214, 10, 0.08);
+}
+.bld3d-floor-block.selected:hover {
+  transform: translateX(-7px) scale(1.015);
+  box-shadow:
+    0 20px 44px rgba(255, 214, 10, 0.22),
+    0 0 0 1px rgba(255, 214, 10, 0.28);
+}
+.bld3d-floor-block.is-hidden { opacity: 0.42; }
+.bld3d-floor-block.is-hidden:hover { opacity: 0.85; }
+.bld3d-floor-block-num {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: 'Poppins', system-ui;
+  letter-spacing: -0.6px;
+  min-width: 34px;
+  text-align: center;
+  line-height: 1;
+}
+.bld3d-floor-block-name {
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  letter-spacing: 0.1px;
+}
+.bld3d-floor-block.selected .bld3d-floor-block-name {
+  font-weight: 600;
+}
+.bld3d-floor-block-star {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 12px;
+  color: #FFD60A;
+  pointer-events: none;
+}
+.bld3d-floor-block-eye {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.18s, background 0.15s, color 0.15s;
+}
+.bld3d-floor-block:hover .bld3d-floor-block-eye,
+.bld3d-floor-block.is-hidden .bld3d-floor-block-eye {
+  opacity: 1;
+}
+.bld3d-floor-block-eye:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+}
+.bld3d-floor-block-eye .ti { font-size: 16px; }
+
+
+
+/* Angular-port layout guard: the head title must not wrap over the back
+   button on narrow viewports */
+.bld3d-plan-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── room prompt (bld3d-prompt core, dashboard.css 2959-3093 — v495) ── */
+
+/* ─── Prompt panel — slides in from the right when naming a new
+       room or camera. Glass card overlaying the canvas. ─── */
+/* v631: drawer is a FLOATING card again (reverted v629's full-height variant
+   per user request). The canvas no longer shifts on open; the drawer floats
+   above the scene with rounded corners and box-shadow. */
+
+.bld3d-prompt {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 360px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  z-index: 50;
+  /* v614: match the home-page drawer's navy glassmorphism — same blue-tinted
+     dark, same blur, same hairline border. */
+  background: rgba(10, 16, 34, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  box-shadow:
+    0 20px 30px rgba(0, 0, 0, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  animation: bld3d-prompt-in 0.18s cubic-bezier(0.2, 0.8, 0.4, 1.1);
+  /* v631: prompt becomes a flex column so the tabs strip stays pinned and
+     the body scrolls inside. */
+  display: flex;
+  flex-direction: column;
+}
+@keyframes bld3d-prompt-in {
+  from { opacity: 0; transform: translateX(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.bld3d-prompt-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+.bld3d-prompt-title {
+  margin: 0;
+  font-size: 15px; font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #FFFFFF;
+}
+.bld3d-prompt-x {
+  width: 26px; height: 26px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.65);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.bld3d-prompt-x:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.bld3d-prompt-x .ti { font-size: 14px; }
+
+.bld3d-prompt-body { padding: 4px 16px 14px; }
+.bld3d-prompt-row { margin-top: 12px; }
+.bld3d-prompt-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 6px;
+}
+.bld3d-prompt-num {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+}
+.bld3d-prompt-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  letter-spacing: -0.1px;
+}
+.bld3d-prompt-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 214, 10, 0.45);
+}
+.bld3d-prompt-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.bld3d-prompt-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+}
+.bld3d-prompt-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: #FFD60A;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  margin-top: -5.5px;
+}
+.bld3d-prompt-foot {
+  display: flex; gap: 8px; padding: 0 16px 14px;
+  justify-content: flex-end;
+}
+.bld3d-prompt-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px; font-weight: 600;
+  letter-spacing: -0.1px;
+  cursor: pointer;
+}
+.bld3d-prompt-btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.85);
+}
+.bld3d-prompt-btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.bld3d-prompt-btn-go {
+  background: #FFD60A;
+  color: #1a1300;
+}
+.bld3d-prompt-btn-go:hover { background: #FFDF40; }
+
+/* Angular-port additions: the prompt floats as a centered card inside the
+   editor overlay (legacy hosted it in the drawer shell), + a small toast */
+.pe2d-prompt-wrap{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);}
+.pe2d-prompt-card{width:400px;max-width:92vw;background:rgba(10,16,34,0.96);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,0.55);}
+.pe2d-toast{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:70;background:rgba(10,16,34,0.92);border:1px solid rgba(255,214,10,0.5);color:#FFD60A;font-size:12.5px;padding:8px 14px;border-radius:10px;pointer-events:none;}
+
+/* ── stair rail controls (legacy inline styles, map.html 811–823) ── */
+.pe2d-stair-num {
+  background: rgba(255,255,255,0.06);
+  color: #cdd4e0;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 5px 6px;
+  font-family: inherit;
+  outline: none;
+  flex: 0 0 auto;
+}
+.pe2d-stair-btn {
+  background: rgba(255,255,255,0.06);
+  color: #cdd4e0;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  padding: 5px 8px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: inherit;
+  outline: none;
+}
+
+/* ── v690 — Live stream popover (dashboard.css 5366–5601 VERBATIM;
+      1:1 with the Selected-Floor cards; own opaque backing + arrow) ── */
+.plan-cam-live {
+  position: absolute;
+  z-index: 60;
+  width: 300px;
+  transform: translate(-50%, -100%);
+  border-radius: 16px;
+  /* depth shadow + a faint brand ring */
+  box-shadow:
+    0 24px 60px -12px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.08);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: pcl-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plan-cam-live[hidden] { display: none; }
+@keyframes pcl-pop {
+  from { opacity: 0; transform: translate(-50%, -100%) translateY(10px) scale(0.94); }
+  to   { opacity: 1; transform: translate(-50%, -100%) translateY(0)    scale(1);    }
+}
+
+/* ── Header — floats over the top of the video feed ──────────────── */
+.pcl-head {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 9px 22px;
+  /* dark scrim so white text + chips stay legible over any frame */
+  background: linear-gradient(180deg, rgba(4,7,14,0.85) 0%, rgba(4,7,14,0.5) 45%, rgba(4,7,14,0) 100%);
+}
+.pcl-ic {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 8px rgba(0,0,0,0.4);
+  color: #fff;
+  flex-shrink: 0;
+}
+.pcl-ic-svg { width: 18px; height: 18px; fill: rgba(255,255,255,0.92); display: block; }
+.pcl-id-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.pcl-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+  letter-spacing: 0.1px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+}
+
+/* Status pill */
+.pcl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.pcl-status-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  position: relative;
+}
+/* halo ring around the dot */
+.pcl-status-dot::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 50%;
+  background: currentColor; opacity: 0.30;
+  animation: pcl-halo 1.6s ease-in-out infinite;
+}
+.pcl-status.is-connecting { color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); }
+.pcl-status.is-connecting .pcl-status-dot { background: rgba(255,255,255,0.7); color: rgba(255,255,255,0.7); }
+.pcl-status.is-live { color: #FF4D4D; background: rgba(242,15,102,0.16); border-color: rgba(242,15,102,0.40); }
+.pcl-status.is-live .pcl-status-dot { background: #FF3B3B; color: #FF3B3B; box-shadow: 0 0 8px rgba(255,59,59,0.9); }
+.pcl-status.is-offline { color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }
+.pcl-status.is-offline .pcl-status-dot { background: rgba(255,255,255,0.4); color: rgba(255,255,255,0.4); }
+.pcl-status.is-offline .pcl-status-dot::after { display: none; }
+@keyframes pcl-halo { 0%,100% { transform: scale(1); opacity: 0.30; } 50% { transform: scale(1.9); opacity: 0; } }
+
+.pcl-gear {
+  background: rgba(0,0,0,0.3);
+  border: 0;
+  padding: 5px;
+  color: rgba(255,255,255,0.85);
+  cursor: pointer;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
+  transition: background 0.14s, color 0.14s, transform 0.18s;
+}
+.pcl-gear:hover { background: rgba(255,255,255,0.18); color: #fff; transform: rotate(60deg); }
+.pcl-gear i { font-size: 14px; }
+.pcl-close {
+  background: rgba(0,0,0,0.3);
+  border: 0;
+  padding: 5px;
+  color: rgba(255,255,255,0.85);
+  cursor: pointer;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
+  transition: background 0.14s, color 0.14s, transform 0.14s;
+}
+.pcl-close:hover { background: rgba(242,15,102,0.55); color: #fff; transform: rotate(90deg); }
+.pcl-close i { font-size: 14px; }
+
+/* ── Feed screen — now fills the whole card ──────────────────────── */
+.pcl-screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #04070e;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.4);
+}
+.pcl-screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+/* faint CRT scanlines + vignette over the feed */
+.pcl-screen::after {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 120% at 50% 40%, transparent 55%, rgba(0,0,0,0.45) 100%);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  z-index: 1;
+}
+/* corner brackets — surveillance HUD framing */
+.pcl-screen::before {
+  content: '';
+  position: absolute; inset: 7px;
+  pointer-events: none;
+  border: 1.5px solid transparent;
+  border-radius: 3px;
+  background:
+    linear-gradient(to right,  rgba(255,255,255,0.85) 0 14px, transparent 14px) top left,
+    linear-gradient(to left,   rgba(255,255,255,0.85) 0 14px, transparent 14px) top right,
+    linear-gradient(to right,  rgba(255,255,255,0.85) 0 14px, transparent 14px) bottom left,
+    linear-gradient(to left,   rgba(255,255,255,0.85) 0 14px, transparent 14px) bottom right,
+    linear-gradient(to bottom, rgba(255,255,255,0.85) 0 14px, transparent 14px) top left,
+    linear-gradient(to top,    rgba(255,255,255,0.85) 0 14px, transparent 14px) bottom left,
+    linear-gradient(to bottom, rgba(255,255,255,0.85) 0 14px, transparent 14px) top right,
+    linear-gradient(to top,    rgba(255,255,255,0.85) 0 14px, transparent 14px) bottom right;
+  background-size: 14px 1.5px, 14px 1.5px, 14px 1.5px, 14px 1.5px, 1.5px 14px, 1.5px 14px, 1.5px 14px, 1.5px 14px;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  z-index: 2;
+}
+.pcl-screen-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  background:
+    radial-gradient(110% 110% at 50% 30%, rgba(255,255,255,0.05), rgba(4,7,14,0.7));
+  z-index: 3;
+}
+.pcl-empty-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: rgba(255,255,255,0.85);
+}
+.pcl-empty-orb i { font-size: 18px; }
+.pcl-empty-txt { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 0.2px; }
+
+/* anchor arrow pointing down at the camera badge */
+.pcl-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  transform: translateX(-50%) rotate(45deg);
+  width: 11px; height: 11px;
+  background: #04070e;
+  border-right: 1.5px solid rgba(242,15,102,0.55);
+  border-bottom: 1.5px solid rgba(242,15,102,0.55);
+  border-bottom-right-radius: 2px;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+}
+
+.pcl-spin { display: inline-block; animation: pcl-spin-kf 0.9s linear infinite; }
+@keyframes pcl-spin-kf { to { transform: rotate(360deg); } }
+/* (legacy block tail `.bld3d-editor-canvas-wrap{position:relative}` already
+   present above — not duplicated) */

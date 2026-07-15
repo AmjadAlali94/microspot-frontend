@@ -1,0 +1,12 @@
+<div class="dash-filters">
+  <button class="dash-back" [title]="'COMMON.BACK' | translate" (click)="back()"><i class="ti ti-arrow-left"></i></button>
+  <div class="rec-title-wrap"><div class="rec-title">{{ 'RECORDINGS.RECORDINGS' | translate }}</div>
+    <div class="rec-sub">{{ 'RECORDINGS.STORAGE_MANAGEMENT' | translate }}</div></div>
+  <select class="dash-select" [ngModel]="recordingsService.cam" (ngModelChange)="onCamChange($event)">
+    <option value="">{{ 'COMMON.ALL_CAMERAS' | translate }}</option>
+    <option *ngFor="let c of recordingsService.cameraOptions" [value]="c">{{ c }}</option>
+  </select>
+  <button class="dash-btn secondary" [title]="'RECORDINGS.RELOAD_TIP' | translate" (click)="refresh()"><i class="ti ti-refresh"></i> {{ 'COMMON.REFRESH' | translate }}</button>
+  <button class="dash-btn secondary" [title]="'RECORDINGS.CLEAN_THUMBS_TIP' | translate" (click)="cleanThumbs()"><i class="ti ti-photo-off"></i> {{ 'RECORDINGS.CLEAN_THUMBS' | translate }}</button>
+  <button class="dash-btn secondary rec-danger" [title]="'RECORDINGS.DELETE_ALL_TIP' | translate" (click)="clearAll()"><i class="ti ti-trash"></i> {{ 'COMMON.DELETE_ALL' | translate }}</button>
+</div>

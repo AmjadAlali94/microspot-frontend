@@ -1,0 +1,55 @@
+/* «Look inside» read-only floor view — ported VERBATIM from styles/map.css
+   1754–1808 (v1097–v1099); ids → classes, the component host element carries
+   .bld-floor-view (+ .open for the 0.32s dissolve). Above the stage + drawer
+   (z 500), under the stream modal (9000). ViewEncapsulation.None. */
+.bld-floor-view { position: fixed; inset: 0; z-index: 500; opacity: 0;
+  pointer-events: none; background: #10131b;
+  transition: opacity 0.32s ease; display: block; }
+.bld-floor-view.open { opacity: 1; pointer-events: auto; }
+.bld-floor-view canvas { position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; cursor: grab; }
+.bld-floor-view canvas:active { cursor: grabbing; }
+.bldfv-title { position: absolute; top: 18px; left: 22px; display: flex;
+  flex-direction: column; font-family: Poppins, sans-serif; pointer-events: none; }
+.bldfv-title b { font-size: 17px; font-weight: 600; color: #fff; letter-spacing: -0.2px;
+  text-shadow: 0 2px 14px rgba(0,0,0,0.7); }
+.bldfv-title span { font-size: 11.5px; color: rgba(255,255,255,0.65); margin-top: 2px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.7); }
+.bldfv-fls { position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 6px; }
+.bldfv-fl { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 11px;
+  cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 700;
+  color: rgba(255,255,255,0.75); background: rgba(10,16,34,0.78);
+  border: 1px solid rgba(255,255,255,0.16);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+  transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.bldfv-fl:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+.bldfv-fl.on { background: rgba(255,214,10,0.16); border-color: rgba(255,214,10,0.65);
+  color: #FFD60A; box-shadow: 0 8px 22px rgba(0,0,0,0.4), 0 0 12px rgba(255,214,10,0.25); }
+/* v1099: the single in-view tool — hide/show the nearby ghost floors */
+.bldfv-gh { position: absolute; top: 16px; right: 66px; width: 38px; height: 38px;
+  border-radius: 11px; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; font-size: 16px;
+  background: rgba(10,16,34,0.78); color: rgba(255,255,255,0.8);
+  border: 1px solid rgba(255,255,255,0.16);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+  transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.bldfv-gh:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+.bldfv-gh.off { color: rgba(255,255,255,0.3); border-color: rgba(255,255,255,0.08);
+  background: rgba(10,16,34,0.5); }
+.bldfv-x { position: absolute; top: 16px; right: 18px; width: 38px; height: 38px;
+  border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; font-size: 16px;
+  background: rgba(12,18,36,0.82); color: rgba(255,255,255,0.85);
+  border: 1px solid rgba(255,255,255,0.20);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+.bldfv-x:hover { background: rgba(242,15,102,0.30); border-color: rgba(242,15,102,0.65);
+  color: #fff; transform: scale(1.08); }
+.bldfv-hint { position: absolute; left: 16px; bottom: 14px; display: flex;
+  align-items: center; gap: 5px; font-size: 10.5px; color: rgba(255,255,255,0.45);
+  pointer-events: none; font-family: Poppins, sans-serif; }
+.bldfv-hint i { font-size: 13px; }

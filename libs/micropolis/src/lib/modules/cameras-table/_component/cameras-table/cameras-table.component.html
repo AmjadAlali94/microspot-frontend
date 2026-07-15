@@ -1,0 +1,128 @@
+<div class="camtbl-screen">
+  <!-- toolbar — legacy .dash-filters strip: count · search · group-by · add -->
+  <div class="dash-filters">
+    <div class="camtbl-title-wrap">
+      <div class="camtbl-title">{{ 'CAMERAS_TABLE.TITLE' | translate }}</div>
+      <div class="camtbl-count">
+        {{ 'CAMERAS_TABLE.N_CAMERAS' | translate : { n: filteredCount } }}
+      </div>
+    </div>
+
+    <input
+      class="dash-input search"
+      [value]="search"
+      (input)="onSearch($any($event.target).value)"
+      [placeholder]="'CAMERAS_TABLE.SEARCH_PLACEHOLDER' | translate" />
+
+    <!-- group-by dropdown — legacy cam-group-* classes verbatim -->
+    <div class="cam-group-dd">
+      <button
+        class="cam-group-trigger"
+        [class.open]="menuOpen"
+        (click)="toggleMenu($event)">
+        <i class="ti ti-stack-2"></i>
+        <span class="cam-group-summary">{{ groupSummary }}</span>
+        <i class="ti ti-chevron-down cam-group-caret"></i>
+      </button>
+      <div class="cam-group-menu" [class.open]="menuOpen">
+        <div class="cam-group-menu-title">
+          {{ 'CAMERAS_TABLE.GROUP_BY' | translate }}
+        </div>
+        <button
+          class="cam-group-item"
+          *ngFor="let l of levels"
+          [class.checked]="isChecked(l.key)"
+          (click)="toggleLevel(l.key, $event)">
+          <span class="cam-group-check"><i class="ti ti-check"></i></span>
+          <i class="ti {{ l.icon }} cam-group-item-icon"></i>
+          <span>{{ l.labelKey | translate }}</span>
+        </button>
+        <div class="cam-group-sep"></div>
+        <button
+          class="cam-group-item"
+          [class.checked]="groupSel.length === 0"
+          (click)="clearLevels($event)">
+          <span class="cam-group-check"><i class="ti ti-check"></i></span>
+          <i class="ti ti-list cam-group-item-icon"></i>
+          <span>{{ 'CAMERAS_TABLE.GROUP_NONE' | translate }}</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="dash-btn" (click)="addCamera()">
+      <i class="ti ti-plus"></i> {{ 'CAMERAS_TABLE.ADD_CAMERA' | translate }}
+    </button>
+  </div>
+
+  <!-- table — legacy .dash-table look; group rows collapse their subtree -->
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead>
+        <tr>
+          <th>{{ 'CAMERAS_TABLE.COL_NAME' | translate }}</th>
+          <th>{{ 'CAMERAS_TABLE.COL_PLACE' | translate }}</th>
+          <th>{{ 'CAMERAS_TABLE.COL_STREAM' | translate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="!entries.length">
+          <td colspan="4" class="camtbl-empty">
+            {{ (total ? 'CAMERAS_TABLE.NO_MATCH' : 'CAMERAS_TABLE.EMPTY') | translate }}
+          </td>
+        </tr>
+
+        <ng-container *ngFor="let e of entries; trackBy: trackEntry">
+          <!-- folder row -->
+          <tr
+            *ngIf="e.kind === 'group'"
+            class="cam-grp-row"
+            (click)="toggleGroup(e.key!)">
+            <td colspan="4" [style.padding-left.px]="10 + e.depth * 20">
+              <i
+                class="ti camtbl-chev"
+                [class.ti-chevron-down]="e.open"
+                [class.ti-chevron-right]="!e.open"></i>
+              <i class="ti ti-folder camtbl-folder"></i>
+              <span class="camtbl-grp-label">{{ e.label }}</span>
+              <span class="camtbl-grp-count">{{ e.count }}</span>
+            </td>
+          </tr>
+
+          <!-- camera row -->
+          <tr *ngIf="e.kind === 'cam'" class="cam-row">
+            <td [style.padding-left.px]="10 + e.depth * 20">
+              <span class="camtbl-cam-cell">
+                <i
+                  class="ti camtbl-type-ico"
+                  [ngClass]="e.row!.isRoad ? 'ti-road' : 'ti-building'"></i>
+                <span class="camtbl-cam-name">{{ e.row!.name }}</span>
+              </span>
+            </td>
+            <td class="camtbl-place">{{ e.row!.place }}</td>
+            <td>
+              <span class="camtbl-chip" [ngClass]="'is-' + e.row!.streamKind">
+                {{ streamKey(e.row!) | translate }}
+              </span>
+            </td>
+            <td class="camtbl-actions-cell">
+              <div class="cam-row-actions">
+                <button
+                  class="cam-act-btn is-disabled"
+                  [title]="'CAMERAS_TABLE.EDIT_FROM_MAP' | translate">
+                  <i class="ti ti-pencil"></i>
+                </button>
+                <button
+                  class="cam-act-btn cam-act-del"
+                  [title]="'CAMERAS_TABLE.DELETE' | translate"
+                  (click)="deleteCam(e.row!, $event)">
+                  <i class="ti ti-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>

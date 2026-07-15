@@ -1,0 +1,54 @@
+<div class="dash-result-bar">
+  <span class="cam-result-count" *ngIf="!svc.errKind && !svc.loaded">…</span>
+  <span class="cam-result-count" *ngIf="!svc.errKind && svc.loaded">
+    <strong>{{ rows.length.toLocaleString() }}</strong>&nbsp;{{ 'RECORDINGS.CLIPS' | translate }}
+    <span style="opacity:0.5">·</span><strong>{{ bytes(totalBytes) }}</strong>
+  </span>
+  <span class="cam-result-count" *ngIf="svc.errKind === 'legacy'">{{ 'COMMON.ENGINE_RESTART' | translate }}</span>
+  <span class="cam-result-count" *ngIf="svc.errKind === 'offline'">{{ 'COMMON.ENGINE_OFFLINE' | translate }}</span>
+  <button class="dash-btn rec-del-sel" *ngIf="svc.sel.size" (click)="deleteSelected()">
+    <i class="ti ti-trash"></i> {{ 'RECORDINGS.DELETE_SELECTED' | translate }} ({{ svc.sel.size }})
+  </button>
+</div>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr>
+      <th style="width:34px"><input type="checkbox" class="rec-check" [checked]="allChecked" (change)="selAll($any($event.target).checked)"></th>
+      <th>{{ 'COMMON.CAMERA' | translate }}</th><th>{{ 'RECORDINGS.START' | translate }}</th><th>{{ 'RECORDINGS.DURATION' | translate }}</th><th>{{ 'RECORDINGS.SIZE' | translate }}</th><th></th>
+    </tr></thead>
+    <tbody>
+      <tr *ngIf="svc.errKind">
+        <td colspan="6" class="ppl-empty">
+          <i class="ti" [ngClass]="svc.errKind === 'legacy' ? 'ti-refresh-alert' : 'ti-plug-x'"></i>
+          {{ (svc.errKind === 'legacy' ? 'RECORDINGS.ERR_LEGACY' : 'RECORDINGS.ERR_OFFLINE') | translate }}
+        </td>
+      </tr>
+      <tr *ngIf="!svc.errKind && !svc.loaded">
+        <td colspan="6" class="ppl-empty">{{ 'COMMON.LOADING' | translate }}</td>
+      </tr>
+      <tr *ngIf="!svc.errKind && svc.loaded && !rows.length">
+        <td colspan="6" class="ppl-empty">{{ 'RECORDINGS.EMPTY' | translate }}</td>
+      </tr>
+      <tr class="rec-row" *ngFor="let it of (svc.errKind ? [] : rows); trackBy: trackById" [class.rec-missing]="!it.exists">
+        <td><input type="checkbox" class="rec-check" [checked]="svc.sel.has(it.rec_id)" (change)="toggle(it, $any($event.target).checked)"></td>
+        <td><div class="ppl-cell-id">
+          <span class="rec-thumb-wrap">
+            <span class="rec-thumb rec-thumb-empty"><i class="ti" [ngClass]="it.exists ? 'ti-video' : 'ti-video-off'"></i></span>
+            <img class="rec-thumb" *ngIf="thumbUrl(it)" [src]="thumbUrl(it)" loading="lazy" (error)="thumbFailed.add(it.rec_id)" alt="">
+          </span>
+          <span class="ppl-num">{{ it.camera_id || '—' }}</span>
+        </div></td>
+        <td class="ppl-dim">{{ when(it.start_at) }}</td>
+        <td class="ppl-dim">{{ dur(it) }}</td>
+        <td class="ppl-num"><span class="rec-gone" *ngIf="!it.exists">{{ 'RECORDINGS.FILE_MISSING' | translate }}</span><ng-container *ngIf="it.exists">{{ bytes(it.size) }}</ng-container></td>
+        <td style="text-align:right;white-space:nowrap">
+          <div class="cam-row-actions" style="display:inline-flex;gap:4px">
+            <button class="cam-act-btn" *ngIf="it.exists" [title]="'COMMON.PLAY' | translate" (click)="play.emit(it)"><i class="ti ti-player-play"></i></button>
+            <button class="cam-act-btn cam-act-del" [title]="'COMMON.DELETE' | translate" (click)="deleteOne(it)"><i class="ti ti-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

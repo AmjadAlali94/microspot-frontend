@@ -1,0 +1,16 @@
+<div class="detlog-screen">
+  <lib-dl-filter-bar (popupRequest)="onPopupRequest($event)" (back)="goBack()"></lib-dl-filter-bar>
+  <lib-dl-entity-tabs></lib-dl-entity-tabs>
+  <lib-dl-attr-panel (popupRequest)="onPopupRequest($event)"></lib-dl-attr-panel>
+  <lib-dl-active-filters></lib-dl-active-filters>
+  <lib-dl-results (open)="openPlayer($event)"></lib-dl-results>
+
+  <div class="dl-popup" *ngIf="popup" [style.left.px]="popup.left" [style.top.px]="popup.top" [style.width.px]="300">
+    <lib-dl-time-popup *ngIf="popup.kind === 'time'" (closed)="closePopup()"></lib-dl-time-popup>
+    <lib-dl-cams-popup *ngIf="popup.kind === 'cams'" (closed)="closePopup()"></lib-dl-cams-popup>
+    <lib-dl-colors-popup *ngIf="popup.kind === 'colors'" [target]="$any(popup.target) || 'upper'" (closed)="closePopup()"></lib-dl-colors-popup>
+    <lib-dl-tune-popup *ngIf="popup.kind === 'tune'" (closed)="closePopup()"></lib-dl-tune-popup>
+  </div>
+
+  <lib-playback-player *ngIf="playerSpec" [spec]="playerSpec" (closed)="onPlayerClosed()"></lib-playback-player>
+</div>

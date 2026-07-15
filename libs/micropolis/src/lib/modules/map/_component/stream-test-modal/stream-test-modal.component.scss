@@ -1,0 +1,213 @@
+/* RTSP test modal — ported VERBATIM from styles/dashboard.css
+   (.rtsp-modal* rules + the rtsp-spin keyframes). ViewEncapsulation.None;
+   the backdrop carries .open statically (the component mounts via *ngIf). */
+.rtsp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: rtsp-fade-in 0.15s ease;
+}
+.rtsp-modal-backdrop[hidden] { display: none; }
+.rtsp-modal {
+  background: rgba(10,16,34,0.95);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 660px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+  animation: rtsp-slide-up 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.rtsp-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.rtsp-modal-head > i { font-size: 18px; color: #5EE3A5; }
+.rtsp-modal-ttl {
+  margin: 0;
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rtsp-modal-close {
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.12s, color 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rtsp-modal-close:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.rtsp-modal-close i { font-size: 16px; }
+.rtsp-modal-body {
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rtsp-modal-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 6px;
+}
+.rtsp-modal-lbl:first-child { margin-top: 0; }
+.rtsp-modal-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 9px;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  transition: border-color 0.12s, background 0.12s;
+}
+.rtsp-modal-input::placeholder { color: rgba(255,255,255,0.30); }
+.rtsp-modal-input:focus {
+  outline: none;
+  border-color: rgba(61,117,244,0.55);
+  background: rgba(255,255,255,0.07);
+}
+.rtsp-modal-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+}
+.rtsp-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 9px;
+  color: rgba(255,255,255,0.85);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.rtsp-modal-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.15);
+}
+.rtsp-modal-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.rtsp-modal-btn i { font-size: 13.5px; }
+.rtsp-modal-btn-primary {
+  background: rgba(61,117,244,0.22);
+  border-color: rgba(61,117,244,0.40);
+  color: #6B95F7;
+}
+.rtsp-modal-btn-primary:hover:not(:disabled) {
+  background: rgba(61,117,244,0.32);
+  border-color: rgba(61,117,244,0.60);
+  color: #8FAEFA;
+}
+.rtsp-modal-help {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: rgba(255,255,255,0.45);
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s;
+}
+.rtsp-modal-help:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.rtsp-modal-help i { font-size: 14px; }
+.rtsp-modal-stream {
+  margin-top: 14px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rtsp-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,0.40);
+  font-size: 12px;
+  text-align: center;
+  padding: 24px;
+}
+.rtsp-modal-empty i { font-size: 28px; color: rgba(255,255,255,0.25); margin-bottom: 6px; }
+.rtsp-modal-empty-sub { font-size: 10.5px; color: rgba(255,255,255,0.30); }
+.rtsp-modal-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.rtsp-modal-status {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.65);
+  padding: 6px 0 0;
+  min-height: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rtsp-modal-status > div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rtsp-modal-status i { font-size: 13px; }
+.rtsp-modal-status code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  background: rgba(255,255,255,0.06);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.rtsp-spin { display: inline-block; animation: rtsp-spin 0.9s linear infinite; }
+.rtsp-modal-yt {
+  width: 100%; height: 100%;
+  border: 0; border-radius: 10px;
+  background: #000;
+  display: block;
+}
+@keyframes rtsp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rtsp-slide-up {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes rtsp-spin { to { transform: rotate(360deg); } }
