@@ -1,25 +1,109 @@
 <div class="dash-screen">
+  <!-- liquid-glass edge refraction (Amjad 2026-07-17): a displacement filter
+       the chrome opts into via :root.ms-refract — the map href + scale are
+       driven at runtime (shell generates the edge map, the tuner sets the
+       strength). scale 0 = inert. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="ms-liquid-tb" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="ms-liquid-map-tb" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap id="ms-liquid-disp-tb-r" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ir"></feDisplacementMap>
+        <feColorMatrix in="ir" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cr"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-tb-g" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ig"></feDisplacementMap>
+        <feColorMatrix in="ig" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cg"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-tb-b" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ib"></feDisplacementMap>
+        <feColorMatrix in="ib" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cb"></feColorMatrix>
+        <feComposite in="cr" in2="cg" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"></feComposite>
+        <feComposite in="rg" in2="cb" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"></feComposite>
+      </filter>
+      <filter id="ms-liquid-sb" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="ms-liquid-map-sb" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap id="ms-liquid-disp-sb-r" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ir"></feDisplacementMap>
+        <feColorMatrix in="ir" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cr"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-sb-g" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ig"></feDisplacementMap>
+        <feColorMatrix in="ig" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cg"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-sb-b" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ib"></feDisplacementMap>
+        <feColorMatrix in="ib" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cb"></feColorMatrix>
+        <feComposite in="cr" in2="cg" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"></feComposite>
+        <feComposite in="rg" in2="cb" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"></feComposite>
+      </filter>
+      <filter id="ms-liquid-card" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="ms-liquid-map-card" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap id="ms-liquid-disp-card-r" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ir"></feDisplacementMap>
+        <feColorMatrix in="ir" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cr"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-card-g" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ig"></feDisplacementMap>
+        <feColorMatrix in="ig" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="cg"></feColorMatrix>
+        <feDisplacementMap id="ms-liquid-disp-card-b" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="ib"></feDisplacementMap>
+        <feColorMatrix in="ib" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cb"></feColorMatrix>
+        <feComposite in="cr" in2="cg" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="rg"></feComposite>
+        <feComposite in="rg" in2="cb" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"></feComposite>
+      </filter>
+    </defs>
+  </svg>
   <!-- live Mapbox backdrop — the legacy dashboard floats over the home map;
        the frosted panels need real map pixels behind backdrop-filter -->
   <div class="dash-backdrop" #backdropHost></div>
 
   <div class="dash-view">
-    <!-- legacy .dash-topbar (map.html 412-421) -->
+    <!-- topbar — menu toggle, brand logo, staged-save button, account menu
+         (Amjad 2026-07-16: file/ZIP/reset actions replaced by ONE Save) -->
     <div class="dash-topbar">
-      <button class="dash-back" (click)="goHome()" [title]="'DASHBOARD.BACK' | translate"><i class="ti ti-arrow-left"></i></button>
-      <span class="dash-title">{{ 'DASHBOARD.TITLE' | translate }}</span>
-      <span class="dash-title-sub" *ngIf="currentCat">— {{ currentCat.labelKey | translate }}</span>
+      <button class="dash-topbar-btn dash-topbar-menu" (click)="toggleSb()" [title]="'DASHBOARD.MENU' | translate"><i class="ti ti-menu-2"></i></button>
+      <img class="dash-topbar-logo" src="/img/microspot-logo-full.svg" alt="Microspot" draggable="false" />
+      <!-- directory breadcrumb (Amjad 2026-07-18): the ONE fixed header carries
+           the drill-in path — «category › record» while a work surface (3D
+           viewer) is open; the root crumb closes it and returns to the table -->
+      <span class="dash-title-sub" *ngIf="currentCat">
+        <ng-container *ngIf="shell.crumb() as crumb; else plainCat">
+          — <button type="button" class="dash-crumb-root" (click)="crumb.close()">{{ currentCat.labelKey | translate }}</button>
+          <i class="ti ti-chevron-right dash-crumb-sep"></i>
+          <span class="dash-crumb-cur">{{ crumb.label }}</span>
+        </ng-container>
+        <ng-template #plainCat>— {{ currentCat.labelKey | translate }}</ng-template>
+      </span>
       <div class="dash-topbar-spacer"></div>
-      <span class="dash-stat-chip" *ngIf="dash.editsCount() > 0">{{ dash.editsCount() | number }} {{ 'DASHBOARD.EDITS' | translate }}</span>
-      <button class="dash-btn" (click)="saveToFile()" [title]="'DASHBOARD.SAVE_TIP' | translate">
-        <i class="ti" [ngClass]="saveState === 'saving' ? 'ti-loader-2' : saveState === 'saved' ? 'ti-check' : 'ti-device-floppy'"></i>
-        {{ (saveState === 'saving' ? 'DASHBOARD.SAVING' : saveState === 'saved' ? 'DASHBOARD.SAVED' : 'DASHBOARD.SAVE_TO_FILE') | translate }}
-      </button>
-      <button class="dash-btn" (click)="downloadZip()" [title]="'DASHBOARD.DOWNLOAD_TIP' | translate">
-        <i class="ti" [ngClass]="zipState === 'zipping' ? 'ti-loader-2' : zipState === 'done' ? 'ti-check' : 'ti-package'"></i>
-        {{ (zipState === 'zipping' ? 'DASHBOARD.ZIPPING' : zipState === 'done' ? 'DASHBOARD.DOWNLOADED' : 'DASHBOARD.DOWNLOAD_DATA') | translate }}
-      </button>
-      <button class="dash-btn secondary" (click)="resetAll()" [title]="'DASHBOARD.RESET_TIP' | translate"><i class="ti ti-restore"></i> {{ 'DASHBOARD.RESET' | translate }}</button>
+      <!-- appears only when edits exist; the review opens as a card below -->
+      <div class="dash-save" *ngIf="pending.count() > 0 || reviewOpen">
+        <lib-ui-button variant="primary" icon="ti-device-floppy" *ngIf="pending.count() > 0" (click)="reviewOpen = !reviewOpen">
+          {{ 'DASHBOARD.SAVE_CHANGES' | translate }}
+          <span class="dash-save-count">{{ pending.count() }}</span>
+        </lib-ui-button>
+        <lib-dash-save-review *ngIf="reviewOpen" (closed)="reviewOpen = false"></lib-dash-save-review>
+      </div>
+      <!-- TEMPORARY theme tuner (Amjad 2026-07-16) — delete with the component -->
+      <div class="dash-tuner">
+        <button class="dash-topbar-btn" (click)="tunerOpen = !tunerOpen" title="Theme tuner (temporary)"><i class="ti ti-adjustments"></i></button>
+        <lib-dash-theme-tuner *ngIf="tunerOpen" (closed)="tunerOpen = false"></lib-dash-theme-tuner>
+      </div>
+      <!-- bell — same chrome as the home topbar (map-shell) -->
+      <button class="dash-topbar-btn dash-topbar-bell" [title]="'MAP.NOTIFICATIONS' | translate"><i class="ti ti-bell"></i><span class="badge"></span></button>
+
+      <!-- account: avatar + full name → dropdown (language / theme / sign out) -->
+      <div class="dash-acct">
+        <button class="dash-acct-btn" [class.open]="acctOpen" (click)="toggleAcct($event)">
+          <span class="dash-topbar-avatar">{{ userInitials }}</span>
+          <span class="dash-acct-name">{{ userName }}</span>
+          <i class="ti ti-chevron-down dash-acct-caret"></i>
+        </button>
+        <div class="dash-acct-menu" *ngIf="acctOpen" (click)="$event.stopPropagation()">
+          <div class="dash-acct-head">
+            <span class="dash-topbar-avatar">{{ userInitials }}</span>
+            <div class="dash-acct-head-txt">
+              <b>{{ userName }}</b>
+              <span>Amjad</span>
+            </div>
+          </div>
+
+          <div class="dash-acct-sec">{{ 'DASHBOARD.ACCT_LANGUAGE' | translate }}</div>
+          <div class="dash-acct-seg">
+            <button [class.active]="language.current === 'en'" (click)="language.set('en')">English</button>
+            <button [class.active]="language.current === 'ar'" (click)="language.set('ar')">العربية</button>
+          </div>
+
+          <div class="dash-acct-div"></div>
+          <button class="dash-acct-item" (click)="signOut()"><i class="ti ti-logout"></i> {{ 'DASHBOARD.SIGN_OUT' | translate }}</button>
+        </div>
+      </div>
     </div>
 
     <div class="dash-main" [class.sb-hidden]="shell.sbHidden()">
@@ -27,7 +111,7 @@
       <aside class="dash-sidebar" [class.hidden]="shell.sbHidden()">
         <div class="dash-sb-head">
           <span class="dash-sb-head-ttl">{{ 'DASHBOARD.CATEGORIES' | translate }}</span>
-          <button class="dash-sb-collapse" (click)="toggleSb()" [title]="'DASHBOARD.HIDE_CATS' | translate"><i class="ti ti-layout-sidebar-left-collapse"></i></button>
+          <button class="dash-sb-collapse" (click)="toggleSb()" [title]="'DASHBOARD.HIDE_CATS' | translate"><i class="ti ti-x"></i></button>
         </div>
         <ng-container *ngFor="let row of sbRows">
           <div class="dash-sb-section" *ngIf="row.sectionKey">{{ row.sectionKey | translate }}</div>
@@ -36,16 +120,11 @@
             *ngIf="row.cat"
             [class.active]="currentCat?.key === row.cat.key"
             (click)="go(row.cat)">
-            <span class="dash-sb-dot" [style.background]="row.cat.color"></span>
+            <lib-ui-icon class="dash-sb-ico" [name]="row.cat.icon"></lib-ui-icon>
             <span>{{ row.cat.labelKey | translate }}</span>
-            <span class="dash-sb-count">{{ countLabel(row.cat) }}</span>
+            <lib-ui-chip class="dash-sb-count" *ngIf="countLabel(row.cat)">{{ countLabel(row.cat) }}</lib-ui-chip>
           </div>
         </ng-container>
-
-        <button type="button" class="dash-sb-item dash-sb-signout" (click)="signOut()">
-          <i class="ti ti-logout"></i>
-          <span>{{ 'DASHBOARD.SIGN_OUT' | translate }}</span>
-        </button>
       </aside>
 
       <!-- transparent pane — category screens float as glass drawers -->

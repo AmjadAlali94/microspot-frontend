@@ -1,0 +1,67 @@
+// Typography system (DESIGN-SYSTEM.md §5) — font stacks, weights and the
+// type scale. Consumed via the type() mixin or the CSS vars emitted below.
+//
+// NOTE (phase 2 pending): the self-hosted WOFF2 files (DM Sans / IBM Plex
+// Sans Arabic / JetBrains Mono) are not downloaded yet, so the global
+// font-family swap is NOT applied — apps still set their current stack.
+// Once the fonts land under frontend/shared-assets/fonts/, switch the app
+// body rules to var(--ms-font) and add the @font-face declarations here.
+
+// ── stacks ──
+$font-en: 'DM Sans', Arial, sans-serif;
+// 29LT Bukra is a licensed commercial face (Amjad 2026-07-15) — referenced as
+// a LOCAL font only: renders where it is installed (Amjad's machine), falls
+// back to IBM Plex Sans Arabic elsewhere. Its files must NEVER be committed
+// to the repo (public GitHub = unlicensed redistribution).
+// direct local family names — Amjad's TTFs are named per-weight, and macOS
+// resolves '29LT Bukra' loosely to the real face (verified by canvas measure);
+// @font-face local() aliasing rendered a WRONG face — do not reintroduce it
+$font-ar: '29LT Bukra', '29LT Bukra Regular', 'IBM Plex Sans Arabic', Tahoma,
+  Arial, sans-serif;
+// default (LTR) stack — Latin renders in DM Sans, but the Arabic families sit
+// BEFORE Arial so Arabic glyphs ALWAYS fall through to 29LT Bukra regardless of
+// the UI language (Amjad 2026-07-16: Arabic always renders in Bukra). Per-glyph font
+// fallback picks the first family that has the glyph, so Latin stays DM Sans.
+$font-base: 'DM Sans', '29LT Bukra', '29LT Bukra Regular', 'IBM Plex Sans Arabic',
+  Arial, sans-serif;
+$font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+// ── weights ──
+$w-regular: 400;
+$w-medium: 500;
+$w-semibold: 600;
+$w-bold: 700;
+
+// ── scale (size / line-height / weight) ──
+$type-scale: (
+  body: (14px, 1.5, $w-regular),
+  heading: (18px, 26px, $w-bold),          // main + modal headings
+  topbar: (15px, 22px, $w-bold),
+  sidebar-head: (13px, 20px, $w-bold),
+  sidebar-item: (12.5px, 18px, $w-medium),
+  control: (11.5px, 16px, $w-semibold),    // buttons + form controls
+  table: (11.5px, 17px, $w-regular),
+  label: (11px, 16px, $w-medium),
+  micro: (9px, 14px, $w-medium),           // technical labels 8.5–9.5px
+  stat: (21px, 28px, $w-bold),
+  boot-title: (27px, 34px, $w-bold),       // loading product name
+);
+
+@mixin type($level) {
+  $t: map-get($type-scale, $level);
+  font-size: nth($t, 1);
+  line-height: nth($t, 2);
+  font-weight: nth($t, 3);
+}
+
+// uppercase EN micro-labels only — Arabic must never get letter-spacing
+@mixin micro-caps {
+  @include type(micro);
+  text-transform: uppercase;
+  letter-spacing: 0.12em; // spec range 0.10–0.16em
+}
+
+@mixin mono {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+}

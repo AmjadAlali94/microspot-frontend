@@ -205,7 +205,7 @@ export class CameraWizardComponent
     t.style.cssText =
       'position:fixed;bottom:26px;left:50%;transform:translateX(-50%);' +
       'z-index:100001;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;' +
-      'font-family:Poppins,system-ui,sans-serif;color:#fff;' +
+      'font-family:DM Sans,IBM Plex Sans Arabic,system-ui,sans-serif;color:#fff;' +
       'background:' +
       (ok ? 'rgba(24,110,62,0.95)' : 'rgba(150,30,60,0.95)') +
       ';' +

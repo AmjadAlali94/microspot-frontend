@@ -423,13 +423,13 @@ export function p3dRoomLabel(
     const fs = 120,
       pad = 26;
     const meas = document.createElement('canvas').getContext('2d')!;
-    meas.font = '600 ' + fs + 'px Poppins, Helvetica, Arial, sans-serif';
+    meas.font = '600 ' + fs + 'px "DM Sans","IBM Plex Sans Arabic",Helvetica,Arial,sans-serif';
     const tw = Math.max(40, meas.measureText(name).width);
     const c = document.createElement('canvas');
     c.width = Math.ceil(tw) + pad * 2;
     c.height = fs + pad * 2;
     const ctx = c.getContext('2d')!;
-    ctx.font = '600 ' + fs + 'px Poppins, Helvetica, Arial, sans-serif';
+    ctx.font = '600 ' + fs + 'px "DM Sans","IBM Plex Sans Arabic",Helvetica,Arial,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = fill;

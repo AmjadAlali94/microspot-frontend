@@ -41,7 +41,7 @@
         <div class="bldi-floor-row-body">
           <div class="bldi-floor-row-name">{{ r.name }}</div>
           <span class="bldi-floor-row-cams" [class.is-empty]="r.cams === 0"
-                [class.has-some]="r.cams > 0"><i class="ti ti-camera"></i>{{ r.cams }}</span>
+                [class.has-some]="r.cams > 0"><i class="ti ti-video"></i>{{ r.cams }}</span>
         </div>
         <i class="ti ti-chevron-right bldi-floor-row-arrow"></i>
       </div>
@@ -51,7 +51,7 @@
       <div class="bldi-fsv-head">
         <span>{{ sliderName }}</span>
         <span class="bldi-fsv-cams" [class.is-empty]="sliderCams === 0"
-              [class.has-some]="sliderCams > 0"><i class="ti ti-camera"></i>{{ sliderCams }}</span>
+              [class.has-some]="sliderCams > 0"><i class="ti ti-video"></i>{{ sliderCams }}</span>
       </div>
       <input type="range" min="1" [max]="floorCount" step="1"
              [value]="sliderFloor" #fsv (input)="onSliderInput(fsv.value)">

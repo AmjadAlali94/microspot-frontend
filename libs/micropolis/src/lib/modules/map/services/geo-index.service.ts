@@ -6,9 +6,11 @@
 // area/sector/group rows the drawer draws.
 import { Injectable } from '@angular/core';
 import {
+  AreaTreeNode,
   CommunityFeature,
   SECTOR_INFO,
 } from '../../shared-module/models/geo.model';
+import { GeoAreasService } from '../../shared-module/services/geo-areas.service';
 
 export interface AreaPath {
   sectorId: string;
@@ -24,19 +26,25 @@ export class GeoIndexService {
   private byCode = new Map<string, CommunityFeature>();
   private pathByCode = new Map<string, AreaPath>();
 
-  /** Load once; safe to call repeatedly. */
+  constructor(private geoAreas: GeoAreasService) {}
+
+  /** Load once; safe to call repeatedly. The DB attributes (edited names +
+   *  draw colours) load alongside so boundaries paint with them. */
   load(): Promise<void> {
     if (this.feats) return Promise.resolve();
     if (this.loadP) return this.loadP;
-    this.loadP = fetch('/geo/communities.json')
-      .then((r) => r.json())
-      .then((j: { features?: CommunityFeature[] }) => {
-        this.feats = j.features || [];
-        this.index();
-      })
-      .catch(() => {
-        this.feats = [];
-      });
+    this.loadP = Promise.all([
+      fetch('/geo/communities.json')
+        .then((r) => r.json())
+        .then((j: { features?: CommunityFeature[] }) => {
+          this.feats = j.features || [];
+          this.index();
+        })
+        .catch(() => {
+          this.feats = [];
+        }),
+      this.geoAreas.load(), // never rejects — offline = static defaults
+    ]).then(() => undefined);
     return this.loadP;
   }
 
@@ -112,6 +120,52 @@ export class GeoIndexService {
     return s ? s.name : 'Sector ' + sectorId;
   }
 
+  /** THE canonical areas tree — Sector → District group → Community (the
+   *  exact structure of the Areas table, which is the single source of truth
+   *  for the hierarchy). Names prefer the DB (GeoAreasService) with the
+   *  static props as fallback. Consumers MUST use this instead of deriving
+   *  their own areas tree (Amjad 2026-07-16). */
+  areaTree(): AreaTreeNode[] {
+    const out: AreaTreeNode[] = [];
+    for (const sid of Object.keys(SECTOR_INFO)
+      .map(Number)
+      .sort((a, b) => a - b)) {
+      const feats = this.features.filter((f) => Number(f.properties.s) === sid);
+      if (!feats.length) continue;
+      const districts = new Map<string, CommunityFeature[]>();
+      const loose: CommunityFeature[] = [];
+      for (const f of feats) {
+        const base = this.path(f.properties.c).groupBase;
+        if (base) {
+          if (!districts.has(base)) districts.set(base, []);
+          districts.get(base)!.push(f);
+        } else {
+          loose.push(f);
+        }
+      }
+      const leaf = (f: CommunityFeature): AreaTreeNode => ({
+        label: this.geoAreas.area(f.properties.c)?.nameEn || f.properties.n,
+        value: String(f.properties.c),
+      });
+      const children: AreaTreeNode[] = [];
+      for (const [base, list] of districts) {
+        children.push({
+          label: base,
+          children: list
+            .map(leaf)
+            .sort((a, b) => a.label.localeCompare(b.label)),
+        });
+      }
+      for (const f of loose) children.push(leaf(f));
+      children.sort((a, b) => a.label.localeCompare(b.label));
+      out.push({
+        label: this.geoAreas.sector(sid)?.nameEn ?? SECTOR_INFO[sid].name,
+        children,
+      });
+    }
+    return out;
+  }
+
   /** centroid of one community feature (largest ring for MultiPolygon). */
   featureCentroid(f: CommunityFeature): [number, number] {
     const ringOf = (coords: number[][][]): number[][] => coords[0];
@@ -146,12 +200,19 @@ export class GeoIndexService {
     return [sLng / feats.length, sLat / feats.length];
   }
 
-  /** boundary features for the map source — cloned with a `name` prop for the
-   *  amber label layer (legacy AREA_BOUNDARIES carried the display name). */
+  /** boundary features for the map source — cloned with `name` + `color`
+   *  props for the label + data-driven paint (legacy AREA_BOUNDARIES carried
+   *  the display name; colour comes from the DB now — Amjad 2026-07-16 — with
+   *  the sector default as the offline fallback). */
   displayFeatures(feats: CommunityFeature[]): GeoJSON.Feature[] {
     return feats.map((f) => ({
       type: 'Feature',
-      properties: { name: f.properties.n },
+      properties: {
+        name: this.geoAreas.area(f.properties.c)?.nameEn || f.properties.n,
+        color:
+          this.geoAreas.colorFor(f.properties.c) ??
+          SECTOR_INFO[Number(f.properties.s)]?.color,
+      },
       geometry: f.geometry as GeoJSON.Geometry,
     }));
   }

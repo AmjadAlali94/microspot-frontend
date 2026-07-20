@@ -1,0 +1,105 @@
+// Building 3D preview — token-driven (§4-b), Emulated encapsulation.
+.bp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bp-stage {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--ms-line);
+  border-radius: 9px;
+  background: var(--ms-surface-input);
+
+  canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+.bp-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ms-text-3);
+  font-size: 11.5px;
+  pointer-events: none;
+}
+
+.bp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bp-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── import review (Amjad 2026-07-17) ── */
+.bp-stage.bp-stage-preview {
+  border-color: color-mix(in srgb, var(--ms-primary) 55%, var(--ms-line));
+}
+
+.bp-preview-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ms-primary);
+  background: color-mix(in srgb, var(--ms-primary) 16%, transparent);
+  pointer-events: none;
+}
+
+.bp-import-report {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ms-line);
+  border-radius: 8px;
+  background: var(--ms-surface-input);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bp-imp-file {
+  color: var(--ms-text-3);
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+.bp-imp-err,
+.bp-imp-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+
+  i {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
+.bp-imp-err {
+  color: var(--ms-danger);
+}
+
+.bp-imp-warn {
+  color: var(--ms-warning);
+}

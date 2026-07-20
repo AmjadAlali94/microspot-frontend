@@ -1,25 +1,18 @@
-<!-- «فيك كاميرا» — database-backed dummy fleet -->
+<!-- pane: self-contained table card (filters + result + rows) over the map backdrop -->
+<div class="dash-split">
+  <div class="dash-split-left">
 <div class="dash-filters">
-  <div class="dash-filter-cat-strip">
-    <button class="dash-cat-expand" (click)="shell.toggle()" [title]="'DASHBOARD.SHOW_CATS' | translate"><i class="ti ti-layout-sidebar-left-expand"></i></button>
-    <span class="dash-cat-name" *ngIf="cat">{{ cat.labelKey | translate }}</span>
-  </div>
-
+  <!-- sidebar toggle + table name moved to the topbar (Amjad 2026-07-16) -->
   <input
     class="dash-input search"
     [placeholder]="'DASHBOARD.SEARCH_FAKE' | translate"
     [value]="search"
     (input)="onSearch($any($event.target).value)">
 
-  <select class="dash-select" (change)="area = $any($event.target).value; onFilterChange()">
-    <option value="">{{ 'DASHBOARD.ALL_AREAS' | translate }}</option>
-    <option *ngFor="let a of areas" [value]="a.c" [selected]="area === a.c">{{ a.n }}</option>
-  </select>
+  <!-- the area filter lives in the per-column filter row now -->
 </div>
 
-<div class="dash-split">
-  <div class="dash-split-left">
-    <div class="dash-result-bar">
+  <div class="dash-result-bar">
       <span *ngIf="offline">{{ 'DASHBOARD.DB_OFFLINE' | translate }}</span>
       <span *ngIf="!offline && loaded && totalElements === 0">{{ 'DASHBOARD.NO_CAMERAS' | translate }}</span>
       <span *ngIf="!offline && totalElements > 0">
@@ -27,35 +20,74 @@
         {{ 'DASHBOARD.SHOWING' | translate }}
         <strong>{{ startIdx + 1 | number }}–{{ endIdx | number }}</strong>
       </span>
+      <!-- column picker — a ghost control on the count row (Amjad 2026-07-16) -->
+      <div class="dash-cols">
+        <button #colsBtn type="button" class="dash-cols-btn" (click)="toggleColsMenu($event)"><i class="ti ti-columns-3"></i> {{ 'DASHBOARD.COLUMNS' | translate }}</button>
+        <div class="dash-cols-menu" *ngIf="colsOpen" [libUiFloat]="colsBtn" (floatClose)="colsOpen = false" (click)="$event.stopPropagation()">
+          <label class="dash-cols-item" *ngFor="let c of FC_COLS">
+            <input type="checkbox" [checked]="col(c.key)" (change)="toggleCol(c.key, $event)">
+            <span>{{ c.labelKey | translate }}</span>
+          </label>
+        </div>
+      </div>
     </div>
 
-    <div class="dash-table-wrap" #wrap>
-      <table class="dash-table">
+    <!-- split grid — heads outside the rows' scroll container (dash-table pattern) -->
+    <div class="dash-grid-head">
+      <table class="dash-table" #headTable [style.width]="gridWidthStyle">
+        <colgroup><col *ngFor="let w of gridColWidths" [style.width.px]="w"></colgroup>
         <thead>
           <tr>
-            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
-            <th>{{ 'DASHBOARD.TH_TYPE' | translate }}</th>
-            <th>{{ 'DASHBOARD.TH_PLACE' | translate }}</th>
-            <th>{{ 'DASHBOARD.TH_AREA' | translate }}</th>
-            <th>{{ 'DASHBOARD.TH_FLOOR' | translate }}</th>
-            <th>{{ 'DASHBOARD.TH_STREAM' | translate }}</th>
+            <th *ngIf="col('name')">{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th *ngIf="col('type')">{{ 'DASHBOARD.TH_TYPE' | translate }}</th>
+            <th *ngIf="col('place')">{{ 'DASHBOARD.TH_PLACE' | translate }}</th>
+            <th *ngIf="col('area')">{{ 'DASHBOARD.TH_AREA' | translate }}</th>
+            <th *ngIf="col('floor')">{{ 'DASHBOARD.TH_FLOOR' | translate }}</th>
+            <th *ngIf="col('stream')">{{ 'DASHBOARD.TH_STREAM' | translate }}</th>
+            <th></th>
+          </tr>
+          <!-- per-column filters — server-side (the Place column is derived
+               client-side from the geo datasets, so it has no filter) -->
+          <tr class="dash-cf-row">
+            <th *ngIf="col('name')"><input class="dash-cf-input" [placeholder]="'DASHBOARD.TH_NAME' | translate" [value]="cf.name" (input)="cf.name = $any($event.target).value; onColFilter()"></th>
+            <th *ngIf="col('type')">
+              <lib-ui-select size="sm" [options]="typeOptions" [value]="cf.kind" (valueChange)="cf.kind = $event; onFilterChange()"></lib-ui-select>
+            </th>
+            <th *ngIf="col('place')"></th>
+            <th *ngIf="col('area')">
+              <lib-ui-tree-check size="sm" [nodes]="areaNodes" [values]="areasSel" [allLabel]="allText" (valuesChange)="areasSel = $event; onFilterChange()"></lib-ui-tree-check>
+            </th>
+            <th *ngIf="col('floor')">
+              <span class="dash-cf-pair">
+                <input class="dash-cf-input" type="number" [placeholder]="'DASHBOARD.FROM' | translate" [value]="cf.minFloor" (input)="cf.minFloor = $any($event.target).value; onColFilter()">
+                <input class="dash-cf-input" type="number" [placeholder]="'DASHBOARD.TO' | translate" [value]="cf.maxFloor" (input)="cf.maxFloor = $any($event.target).value; onColFilter()">
+              </span>
+            </th>
+            <th *ngIf="col('stream')">
+              <lib-ui-select size="sm" [options]="streamOptions" [value]="cf.stream" (valueChange)="cf.stream = $event; onFilterChange()"></lib-ui-select>
+            </th>
             <th></th>
           </tr>
         </thead>
+      </table>
+    </div>
+    <div class="dash-table-wrap dash-grid-body" #wrap>
+      <table class="dash-table" [style.width]="gridWidthStyle">
+        <colgroup><col *ngFor="let w of gridColWidths" [style.width.px]="w"></colgroup>
         <tbody>
           <tr *ngIf="!loaded">
-            <td colspan="7" class="dash-empty-cell">{{ 'DASHBOARD.LOADING' | translate }}</td>
+            <td [attr.colspan]="visibleColspan" class="dash-empty-cell">{{ 'DASHBOARD.LOADING' | translate }}</td>
           </tr>
           <tr
             class="cam-row"
-            *ngFor="let r of rows; trackBy: trackRow"
+            *ngFor="let r of visibleRows(); trackBy: trackRow"
             (click)="rowClick(r)">
-            <td><span class="cam-name-cell">{{ r.name }}</span> <span class="cell-mono">{{ r.id }}</span></td>
-            <td class="cam-cell">{{ typeKey(r) | translate }}</td>
-            <td class="cam-cell">{{ place(r) }}</td>
-            <td class="cam-cell">{{ dash.areaLabel(r.areaCode) }}</td>
-            <td class="cam-cell">{{ floorLabel(r) }}</td>
-            <td><span class="cell-tag tag-youtube" *ngIf="r.stream">YouTube</span><span class="cell-none" *ngIf="!r.stream">—</span></td>
+            <td *ngIf="col('name')"><span class="cam-name-cell">{{ r.name }}</span> <span class="cell-mono">{{ r.id }}</span></td>
+            <td *ngIf="col('type')" class="cam-cell">{{ typeKey(r) | translate }}</td>
+            <td *ngIf="col('place')" class="cam-cell">{{ place(r) }}</td>
+            <td *ngIf="col('area')" class="cam-cell">{{ dash.areaLabel(r.areaCode) }}</td>
+            <td *ngIf="col('floor')" class="cam-cell cell-num">{{ floorLabel(r) }}</td>
+            <td *ngIf="col('stream')"><span class="cell-tag tag-youtube" *ngIf="r.stream">YouTube</span><span class="cell-none" *ngIf="!r.stream">—</span></td>
             <td class="cam-actions-td">
               <div class="cam-row-actions">
                 <button class="cam-act-btn" [title]="'DASHBOARD.ACT_MAP' | translate" (click)="openOnMap(r, $event)"><i class="ti ti-external-link"></i></button>
@@ -67,7 +99,7 @@
       </table>
     </div>
 
-    <div class="dash-pagination" *ngIf="totalPages > 1">
+    <div class="dash-pagination" *ngIf="totalPages > 1 || totalElements > 50">
       <button [disabled]="page === 1" (click)="setPage(1)">«</button>
       <button [disabled]="page === 1" (click)="setPage(page - 1)">‹</button>
       <ng-container *ngFor="let p of pagesToShow()">
@@ -77,11 +109,14 @@
       <button [disabled]="page === totalPages" (click)="setPage(page + 1)">›</button>
       <button [disabled]="page === totalPages" (click)="setPage(totalPages)">»</button>
       <span class="dash-page-info">{{ 'DASHBOARD.PAGE' | translate }} {{ page | number }} {{ 'DASHBOARD.OF' | translate }} {{ totalPages | number }}</span>
+      <span class="dash-page-size" [title]="'DASHBOARD.PER_PAGE' | translate">
+        <lib-ui-select size="sm" drop="up" [options]="pageSizeOptions" [value]="'' + pageSize" (valueChange)="onPageSize($event)"></lib-ui-select>
+      </span>
     </div>
-  </div>
+    </div>
 
-  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
-  <div class="dash-split-right"></div>
+    <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+    <div class="dash-split-right"></div>
 </div>
 
 <div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>

@@ -14,7 +14,7 @@
   z-index: 1200; /* above routed content, far below the global lang toggle (100002) */
   overflow: hidden;
   color: #fff;
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:var(--ms-font);
 
   /* ── living aurora field ── */
   .auth-aurora { position: absolute; inset: 0; overflow: hidden; }

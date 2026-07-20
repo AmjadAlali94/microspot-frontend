@@ -1,0 +1,107 @@
+<!-- pane: standard tree table card (like Cameras) over the map backdrop.
+     3 levels — Sector → District group → Community — from the home page's
+     own GeoIndexService. Row click draws the boundary on the map; the pencil
+     edits EN/AR name + draw colour. -->
+<div class="dash-split">
+  <div class="dash-split-left">
+    <div class="dash-filters">
+
+      <input
+        class="dash-input search"
+        [placeholder]="'DASHBOARD.SEARCH_AREAS' | translate"
+        [value]="search"
+        (input)="onSearch($any($event.target).value)">
+
+      <lib-ui-button variant="secondary" icon="ti-download" (click)="exportJson()" [title]="'DASHBOARD.EXPORT_TIP' | translate">{{ 'DASHBOARD.EXPORT' | translate }}</lib-ui-button>
+    </div>
+
+    <div class="dash-result-bar">
+      <span *ngIf="!loaded">{{ 'DASHBOARD.LOADING' | translate }}</span>
+      <span *ngIf="loaded">
+        <strong>{{ sectorCount }}</strong> {{ 'DASHBOARD.AREAS_SECTORS' | translate }} —
+        <strong>{{ totalCommunities | number }}</strong> {{ 'DASHBOARD.AREAS_COMMUNITIES' | translate }}
+      </span>
+    </div>
+
+    <div class="dash-table-wrap" #wrap>
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>{{ 'DASHBOARD.TH_NAME' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_NAME_AR' | translate }}</th>
+            <th>{{ 'DASHBOARD.TH_CODE' | translate }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let row of rows; trackBy: trackRow">
+            <!-- sector / district folder -->
+            <tr class="area-grp-row" [class.row-selected]="selectedKey === row.key" *ngIf="row.kind !== 'community'" (click)="onRowClick(row)">
+              <td class="area-grp-td" [style.padding-left.px]="10 + row.depth * 20">
+                <i class="ti area-grp-chev" [ngClass]="row.open ? 'ti-chevron-down' : 'ti-chevron-right'" (click)="onChevron(row, $event)"></i>
+                <span class="area-swatch" [style.background]="row.color"></span>
+                <span class="area-grp-en" [class.is-sector]="row.kind === 'sector'">{{ row.en }}</span>
+                <span class="area-grp-count">{{ row.count }}</span>
+              </td>
+              <td class="area-ar-td" dir="rtl">{{ row.ar }}</td>
+              <td></td>
+              <td class="area-actions-td">
+                <button class="area-edit-btn" [title]="'DASHBOARD.ACT_EDIT' | translate" (click)="openEdit(row, $event)"><i class="ti ti-pencil"></i></button>
+              </td>
+            </tr>
+            <!-- community leaf -->
+            <tr class="area-row" [class.row-selected]="selectedKey === row.key" *ngIf="row.kind === 'community'" (click)="onRowClick(row)">
+              <td class="area-name-td" [style.padding-left.px]="22 + row.depth * 20">
+                <span class="area-swatch area-swatch-sm" [style.background]="row.color"></span>
+                <span class="area-name-en">{{ row.en }}</span>
+              </td>
+              <td class="area-ar-td" dir="rtl">{{ row.ar }}</td>
+              <td class="area-cell cell-mono">{{ row.code }}</td>
+              <td class="area-actions-td">
+                <button class="area-edit-btn" [title]="'DASHBOARD.ACT_EDIT' | translate" (click)="openEdit(row, $event)"><i class="ti ti-pencil"></i></button>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+  <div class="dash-split-right"></div>
+</div>
+
+<!-- edit dialog: EN name / AR name / draw colour -->
+<div class="area-edit-overlay" *ngIf="editing" (click)="cancelEdit()">
+  <div class="area-edit-card" (click)="$event.stopPropagation()">
+    <div class="area-edit-title">{{ 'DASHBOARD.AREA_EDIT_TITLE' | translate }}</div>
+
+    <!-- district names are DERIVED from their communities — colour only -->
+    <ng-container *ngIf="editing?.kind !== 'district'">
+      <label class="area-edit-field">
+        <span>{{ 'DASHBOARD.TH_NAME' | translate }}</span>
+        <input class="dash-input" [value]="editEn" (input)="editEn = $any($event.target).value">
+      </label>
+
+      <label class="area-edit-field">
+        <span>{{ 'DASHBOARD.TH_NAME_AR' | translate }}</span>
+        <input class="dash-input" dir="rtl" [value]="editAr" (input)="editAr = $any($event.target).value">
+      </label>
+    </ng-container>
+
+    <label class="area-edit-field">
+      <span>{{ 'DASHBOARD.AREA_DRAW_COLOR' | translate }}</span>
+      <span class="area-edit-color">
+        <input type="color" [value]="editColor" (input)="onColorInput($any($event.target).value)">
+        <span class="area-edit-color-hex">{{ editColor }}</span>
+      </span>
+    </label>
+
+    <div class="area-edit-actions">
+      <lib-ui-button variant="secondary" (click)="cancelEdit()">{{ 'DASHBOARD.CANCEL' | translate }}</lib-ui-button>
+      <lib-ui-button variant="primary" (click)="saveEdit()">{{ 'DASHBOARD.SAVE' | translate }}</lib-ui-button>
+    </div>
+  </div>
+</div>
+
+<div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>

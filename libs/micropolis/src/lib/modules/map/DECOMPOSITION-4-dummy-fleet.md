@@ -25,8 +25,8 @@
 
 ## 2. Checkpoints
 
-- **4a — الداتا والشجرة:** dataset asset + FleetService expansion + tree/search/counter merge. Verify: counter ≈151,866, sectors-only default open (bigFleet), search hits dummy cams/venues by name/area, group-by levels group the fleet correctly, tree cam click flies + opens the iframe popup (noAi — zero engine requests, verified by a network probe).
-- **4b — الخريطة والرحلة:** fleet-layers (clusters + bld clusters + pins + stems hook + tower chips) + tower journey (synthetic plans read-merge + stage flow + extrusion clicks) . Verify: cluster bubbles with true counts over the city, pin click plays, chips at high zoom with tails, chip/tree tower click opens the stage with synthetic floors/cameras, real Micropolis building keeps its REAL plans, editor unaffected, style switch survives (re-add guard), zero engine requests from any fleet surface.
+- **4a — data and tree:** dataset asset + FleetService expansion + tree/search/counter merge. Verify: counter ≈151,866, sectors-only default open (bigFleet), search hits dummy cams/venues by name/area, group-by levels group the fleet correctly, tree cam click flies + opens the iframe popup (noAi — zero engine requests, verified by a network probe).
+- **4b — map and journey:** fleet-layers (clusters + bld clusters + pins + stems hook + tower chips) + tower journey (synthetic plans read-merge + stage flow + extrusion clicks) . Verify: cluster bubbles with true counts over the city, pin click plays, chips at high zoom with tails, chip/tree tower click opens the stage with synthetic floors/cameras, real Micropolis building keeps its REAL plans, editor unaffected, style switch survives (re-add guard), zero engine requests from any fleet surface.
 
 ## 3. Contracts
 

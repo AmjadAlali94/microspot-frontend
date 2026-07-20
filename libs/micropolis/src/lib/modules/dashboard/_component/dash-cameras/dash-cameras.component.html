@@ -1,9 +1,7 @@
-<!-- legacy renderCamerasAdmin pane -->
+<!-- pane: self-contained table card (filters + result + rows) over the map backdrop -->
+<div class="dash-split">
+  <div class="dash-split-left">
 <div class="dash-filters">
-  <div class="dash-filter-cat-strip">
-    <button class="dash-cat-expand" (click)="shell.toggle()" [title]="'DASHBOARD.SHOW_CATS' | translate"><i class="ti ti-layout-sidebar-left-expand"></i></button>
-    <span class="dash-cat-name" *ngIf="cat">{{ cat.labelKey | translate }}</span>
-  </div>
 
   <input
     class="dash-input search"
@@ -26,12 +24,10 @@
     <option *ngFor="let f of floors" [value]="'' + f" [selected]="floor === '' + f">{{ floorOption(f) }}</option>
   </select>
 
-  <button class="dash-btn" (click)="addCamera()"><i class="ti ti-plus"></i> {{ 'DASHBOARD.ADD_CAMERA' | translate }}</button>
+  <lib-ui-button variant="primary" icon="ti-plus" (click)="addCamera()">{{ 'DASHBOARD.ADD_CAMERA' | translate }}</lib-ui-button>
 </div>
 
-<div class="dash-split">
-  <div class="dash-split-left">
-    <div class="dash-result-bar">
+  <div class="dash-result-bar">
       <span class="cam-result-count">
         <b>{{ total }}</b>&nbsp;{{ (total === 1 ? 'DASHBOARD.NOUN_CAMERA' : 'DASHBOARD.NOUN_CAMERAS') | translate }}<ng-container *ngIf="total === 0">&nbsp;{{ 'DASHBOARD.NONE_MATCH' | translate }}</ng-container>
       </span>
@@ -84,18 +80,18 @@
             <tr class="cam-grp-row" *ngIf="row.grp" (click)="toggleGroup(row)">
               <td colspan="5" class="cam-grp-td" [style.padding-left.px]="10 + row.depth * 20">
                 <i class="ti cam-grp-chev" [ngClass]="row.open ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
-                <i class="ti ti-folder cam-grp-folder"></i>
+                <lib-ui-icon name="folder" class="cam-grp-folder"></lib-ui-icon>
                 {{ row.label }}<span class="cam-grp-count">{{ row.count }}</span>
               </td>
             </tr>
             <!-- camera row (legacy camRows) -->
             <tr class="cam-row" *ngIf="!row.grp" (click)="rowClick(row.cam)">
               <td [style.padding-left.px]="10 + row.depth * 20">
-                <span class="cam-name-cell">{{ row.cam.name }}</span>
+                <lib-ui-icon name="camera" class="cam-row-cam"></lib-ui-icon><span class="cam-name-cell">{{ row.cam.name }}</span>
               </td>
               <td class="cam-cell">{{ row.cam.buildingName || (row.cam.gId ? '#' + row.cam.gId : '—') }}</td>
               <td class="cam-cell">{{ row.cam.areaCode ? dash.areaLabel(row.cam.areaCode) : '—' }}</td>
-              <td class="cam-cell">{{ row.cam.road ? '—' : floorLabel(row.cam.floor) }}</td>
+              <td class="cam-cell cell-num">{{ row.cam.road ? '—' : floorLabel(row.cam.floor) }}</td>
               <td class="cam-actions-td">
                 <div class="cam-row-actions">
                   <button class="cam-act-btn" [title]="'DASHBOARD.ACT_SETTINGS' | translate" (click)="pending($event)"><i class="ti ti-settings"></i></button>
@@ -108,10 +104,10 @@
         </tbody>
       </table>
     </div>
-  </div>
+    </div>
 
-  <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
-  <div class="dash-split-right"></div>
+    <div class="dash-split-divider" (pointerdown)="onDividerDown($event)"></div>
+    <div class="dash-split-right"></div>
 </div>
 
 <div class="dash-toast" *ngIf="toastMsg">{{ toastMsg }}</div>

@@ -280,7 +280,7 @@ export function buildFloorPlanSVG(
         (sx / pp.length).toFixed(1) +
         '" y="' +
         (sy / pp.length).toFixed(1) +
-        '" text-anchor="middle" font-size="8" font-family="Poppins, sans-serif" fill="rgba(255,255,255,' +
+        '" text-anchor="middle" font-size="8" font-family="DM Sans, IBM Plex Sans Arabic, sans-serif" fill="rgba(255,255,255,' +
         (on ? '0.72' : '0.18') +
         ')" pointer-events="none">' +
         esc(el.name) +
@@ -354,7 +354,7 @@ export function buildFloorPlanSVG(
       '" y="' +
       (cy + 2.6).toFixed(1) +
       '" text-anchor="middle" font-size="7" font-weight="700"' +
-      ' font-family="Poppins, sans-serif" fill="' +
+      ' font-family="DM Sans, IBM Plex Sans Arabic, sans-serif" fill="' +
       (isSel ? '#1a1405' : '#fff') +
       '" pointer-events="none">' +
       camNo +

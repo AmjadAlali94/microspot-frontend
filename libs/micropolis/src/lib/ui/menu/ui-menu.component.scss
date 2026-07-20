@@ -1,0 +1,62 @@
+// Menu — icon trigger + the standard near-solid popover surface.
+.mn {
+  display: inline-block;
+  position: relative;
+}
+
+.mn-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--ms-surface-input);
+  border: 1px solid var(--ms-line);
+  border-radius: 7px;
+  color: var(--ms-text-2);
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: border 0.12s, color 0.12s;
+
+  &:hover,
+  &.open {
+    color: var(--ms-text);
+    border-color: color-mix(in srgb, var(--ms-primary) 50%, transparent);
+  }
+
+  &.active {
+    color: var(--ms-primary);
+    border-color: color-mix(in srgb, var(--ms-primary) 55%, transparent);
+    background: color-mix(in srgb, var(--ms-primary) 12%, transparent);
+  }
+}
+
+.mn.sm .mn-trigger {
+  width: 26px;
+  height: 26px;
+  font-size: 12.5px;
+  border-radius: 6px;
+}
+
+.mn-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  width: max-content;
+  min-width: 160px;
+  max-width: 280px;
+  z-index: 120;
+  padding: 8px 10px;
+  /* the panel is reparented to <body> while open — projected content must
+     not inherit the body's default text colour */
+  color: var(--ms-text);
+  background: color-mix(in srgb, var(--ms-solid) var(--tune-pop, 50%), transparent);
+  backdrop-filter: blur(var(--tune-pop-blur, 10px));
+  -webkit-backdrop-filter: blur(var(--tune-pop-blur, 10px));
+  border: 1px solid var(--ms-line-strong);
+  border-radius: var(--tune-pop-radius, 13px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

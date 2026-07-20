@@ -29,6 +29,11 @@
             "glob": "**/*",
             "input": "shared-assets/geo",
             "output": "geo"
+          },
+          {
+            "glob": "**/*",
+            "input": "shared-assets/fonts",
+            "output": "fonts"
           }
         ],
         "styles": [

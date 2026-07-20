@@ -1,0 +1,165 @@
+// Select — token-driven trigger + glass popover (Emulated, §4-b).
+// One visual family with the other popovers (account menu, column picker).
+.sel {
+  display: block;
+  width: 100%;
+  position: relative;
+}
+
+.sel-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  background: var(--ms-surface-input);
+  border: 1px solid var(--ms-line);
+  border-radius: 7px;
+  color: var(--ms-text);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border 0.12s;
+
+  &:hover,
+  &.open {
+    border-color: color-mix(in srgb, var(--ms-primary) 50%, transparent);
+  }
+
+  // locked field (record modal's Area while editing) — matches the
+  // dimmed look of a disabled .dash-input
+  &.disabled {
+    opacity: 0.5;
+    cursor: default;
+
+    &:hover {
+      border-color: var(--ms-line);
+    }
+  }
+}
+
+.sel.sm .sel-trigger {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  border-radius: 6px;
+}
+
+.sel-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+
+  &.placeholder {
+    color: var(--ms-text-placeholder);
+  }
+}
+
+.sel-caret {
+  font-size: 12.5px;
+  color: var(--ms-text-3);
+  flex: none;
+}
+
+// popover anchored to the trigger — THE standard popover surface (Amjad
+// 2026-07-16): near-solid panel, NOT translucent glass (rows bleeding through
+// hurt readability). Menus elsewhere align to this.
+.sel-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-start: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: 280px;
+  z-index: 120;
+  padding: 6px;
+  background: color-mix(in srgb, var(--ms-solid) var(--tune-pop, 50%), transparent);
+  backdrop-filter: blur(var(--tune-pop-blur, 10px));
+  -webkit-backdrop-filter: blur(var(--tune-pop-blur, 10px));
+  border: 1px solid var(--ms-line-strong);
+  border-radius: var(--tune-pop-radius, 13px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.sel-pop.up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.sel-search {
+  width: 100%;
+  height: 28px;
+  margin-bottom: 6px;
+  padding: 0 9px;
+  background: var(--ms-surface-input);
+  border: 1px solid var(--ms-line);
+  border-radius: 6px;
+  color: var(--ms-text);
+  font-size: 11px;
+  font-family: inherit;
+  outline: none;
+
+  &:focus {
+    border-color: color-mix(in srgb, var(--ms-primary) 50%, transparent);
+  }
+}
+
+.sel-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.sel-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ms-text-2);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.1s, color 0.1s;
+
+  &:hover {
+    background: var(--ms-hover);
+    color: var(--ms-text);
+  }
+
+  .sel-check {
+    font-size: 12.5px;
+    color: var(--ms-primary);
+    visibility: hidden;
+    flex: none;
+  }
+
+  &.active {
+    color: var(--ms-text);
+    font-weight: 600;
+
+    .sel-check {
+      visibility: visible;
+    }
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.sel-empty {
+  padding: 10px;
+  text-align: center;
+  color: var(--ms-text-3);
+  font-size: 11.5px;
+}

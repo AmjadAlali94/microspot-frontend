@@ -138,13 +138,70 @@ export class GeoDatasetsService {
         this.roadsMeta = meta;
         this.roadsByArea = byArea;
         this.roadNameIdx = this.roadAreaIdx = null;
+        return this.applyRoadModels();
       });
     }
     return this.roadsP;
   }
 
+  /** DB-stored geometry overrides (merged roads): the DB wins over the
+   *  static asset, same standard as the building models. */
+  private applyRoadModels(): Promise<void> {
+    return fetch('/api/v1/geo/roads/models')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows: { gId: number; model: string }[]) => {
+        for (const row of rows || []) {
+          try {
+            const entry = JSON.parse(row.model) as RoadsGeom[string];
+            if (this.roadsGeom && entry)
+              this.roadsGeom[String(row.gId)] = entry;
+          } catch {
+            /* bad doc — keep the asset geometry */
+          }
+        }
+      })
+      .catch(() => undefined);
+  }
+
+  /** In-memory mirror of the DB roads merge (called after the API applies
+   *  it): the primary road takes every line, the merged-away ids vanish. */
+  mergeRoadGeomLocal(primaryId: string, otherIds: string[]): void {
+    const g = this.roadsGeom;
+    const p = g?.[primaryId];
+    if (!g || !p) return;
+    let lines = (p[1] || []).slice();
+    for (const id of otherIds) {
+      const o = g[id];
+      if (o && o[1]) lines = lines.concat(o[1]);
+      delete g[id];
+      if (this.roadsMeta) delete this.roadsMeta[id];
+    }
+    g[primaryId] = [p[0], lines] as RoadsGeom[string];
+  }
+
   get geom(): RoadsGeom {
     return this.roadsGeom || {};
+  }
+
+  /** Outdoor polygons per oId ([catIdx, rings]) — legacy _OUTDOOR_GEOM,
+   *  extracted to shared-assets (dashboard outdoor↔map interactivity). */
+  private outdoorGeomD: Record<string, [number, [number, number][][]]> | null =
+    null;
+  private outdoorGeomP: Promise<void> | null = null;
+  loadOutdoorGeom(): Promise<void> {
+    if (this.outdoorGeomD) return Promise.resolve();
+    if (!this.outdoorGeomP) {
+      this.outdoorGeomP = fetch('/geo/outdoor-geom.json')
+        .then((r) => r.json())
+        .then((g: Record<string, [number, [number, number][][]]>) => {
+          this.outdoorGeomD = g;
+        })
+        .catch(() => undefined);
+    }
+    return this.outdoorGeomP;
+  }
+  get outdoorGeom(): Record<string, [number, [number, number][][]]> {
+    return this.outdoorGeomD || {};
   }
   get meta(): Record<string, RoadMeta> {
     return this.roadsMeta || {};

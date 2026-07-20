@@ -1,0 +1,27 @@
+// Shared mixins (DESIGN-SYSTEM.md §3, §6).
+@use 'tokens' as t;
+
+// Glass surface with the spec-mandated solid fallback: browsers without
+// backdrop-filter get the solid panel colour instead of see-through glass.
+@mixin glass($surface: t.$glass, $fallback: t.$surface-panel, $blur: t.$blur) {
+  background: $fallback;
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: $surface;
+    backdrop-filter: blur($blur);
+    -webkit-backdrop-filter: blur($blur);
+  }
+}
+
+// Keyboard-visible focus indicator (WCAG) — primary ring + soft glow.
+@mixin focus-ring {
+  outline: none;
+  border-color: t.$selected-border-strong;
+  box-shadow: 0 0 0 3px t.$focus-glow;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

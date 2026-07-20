@@ -97,7 +97,7 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4);
   pointer-events: none;
-  font-family: Poppins, sans-serif;
+  font-family:var(--ms-font);
   animation: argIn .3s cubic-bezier(0.2,0.8,0.4,1.1);
 }
 @keyframes argIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -124,7 +124,7 @@
 .acam-screen .acam-mapsearch {
   position: absolute; top: 18px; left: 18px; z-index: 120;
   width: 340px; max-width: calc(100% - 36px);
-  font-family: Poppins, sans-serif;
+  font-family:var(--ms-font);
   pointer-events: auto;
 }
 .acam-screen .acam-mapsearch-box {
@@ -179,7 +179,7 @@
 .acam-screen .acam-road-hint {
   position: absolute; left: 50%; top: 18px; transform: translateX(-50%); z-index: 60;
   background: rgba(242,15,102,0.92); color: #fff; padding: 8px 14px; border-radius: 8px;
-  font-size: 13px; font-family: Poppins, sans-serif;
+  font-size: 13px; font-family:var(--ms-font);
   box-shadow: 0 6px 20px rgba(0,0,0,0.4);
   pointer-events: none; transition: opacity .3s;
 }

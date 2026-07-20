@@ -1,0 +1,36 @@
+// Self-hosted fonts (DESIGN-SYSTEM.md §5) — WOFF2 files live in
+// frontend/shared-assets/fonts/ and both apps serve them at /fonts/*
+// (project.json asset mapping). Emission-only: loaded once by _index.scss;
+// component styles must never @use this file (it would duplicate @font-face).
+
+@each $family, $weight, $file in (
+  ('DM Sans', 400, 'dm-sans-400'),
+  ('DM Sans', 500, 'dm-sans-500'),
+  ('DM Sans', 600, 'dm-sans-600'),
+  ('DM Sans', 700, 'dm-sans-700'),
+  ('IBM Plex Sans Arabic', 400, 'plex-sans-arabic-400'),
+  ('IBM Plex Sans Arabic', 500, 'plex-sans-arabic-500'),
+  ('IBM Plex Sans Arabic', 600, 'plex-sans-arabic-600'),
+  ('IBM Plex Sans Arabic', 700, 'plex-sans-arabic-700'),
+  ('JetBrains Mono', 400, 'jetbrains-mono-400'),
+  ('JetBrains Mono', 500, 'jetbrains-mono-500')
+) {
+  @font-face {
+    font-family: $family;
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/fonts/#{$file}.woff2') format('woff2');
+  }
+}
+
+// 29LT Bukra note: it is referenced DIRECTLY by local family name in
+// _typography.scss ($font-ar) — a @font-face local() alias was tried here and
+// rendered a wrong face (verified 2026-07-15); its files must never be
+// committed (licensed font, public repo = unlicensed redistribution).
+
+// spec §5 — Arabic text must never receive letter-spacing; legacy EN
+// micro-label rules (uppercase + tracking) would otherwise leak into RTL.
+html[dir='rtl'] * {
+  letter-spacing: normal !important;
+}

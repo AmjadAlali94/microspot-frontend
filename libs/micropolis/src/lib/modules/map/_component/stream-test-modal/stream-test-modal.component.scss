@@ -85,7 +85,7 @@
   color: #fff;
   font: inherit;
   font-size: 12.5px;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family:var(--ms-font-mono);
   transition: border-color 0.12s, background 0.12s;
 }
 .rtsp-modal-input::placeholder { color: rgba(255,255,255,0.30); }
@@ -192,7 +192,7 @@
 }
 .rtsp-modal-status i { font-size: 13px; }
 .rtsp-modal-status code {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family:var(--ms-font-mono);
   background: rgba(255,255,255,0.06);
   padding: 1px 5px;
   border-radius: 3px;

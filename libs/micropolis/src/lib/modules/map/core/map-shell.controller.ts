@@ -6,14 +6,18 @@
 // ported (map DECOMPOSITION D2). init(host, deps)/destroy() lifecycle.
 import mapboxgl from 'mapbox-gl';
 import buffer from '@turf/buffer';
-import bbox from '@turf/bbox';
-import booleanIntersects from '@turf/boolean-intersects';
+import { groupBySourceIdentity, modelHeight } from './building-query';
 import {
   polygon as turfPolygon,
   multiPolygon as turfMultiPolygon,
 } from '@turf/helpers';
 import { CameraStoreService } from '../../shared-module/services/camera-store.service';
 import { GeoDatasetsService } from '../../shared-module/services/geo-datasets.service';
+import {
+  BuildingLite,
+  BuildingModelDoc,
+} from '../../shared-module/models/geo.model';
+import { fetchBuildingModel } from '../../shared-module/services/building-model.api';
 import { GeoIndexService } from '../services/geo-index.service';
 import {
   BADGE_ALT,
@@ -778,18 +782,21 @@ export class MapShellController {
     const map = this.map;
     if (!map || map.getLayer('area-boundary-outline')) return;
     const C = '#F59E0B';
+    // per-area draw colour from the DB (feature `color` prop, Amjad
+    // 2026-07-16) — legacy amber stays the fallback
+    const DYN = ['coalesce', ['get', 'color'], C] as unknown as string;
     map.addLayer({
       id: 'area-boundary-fill',
       type: 'fill',
       source: 'area-boundaries',
-      paint: { 'fill-color': C, 'fill-opacity': 0.02 },
+      paint: { 'fill-color': DYN, 'fill-opacity': 0.02 },
     });
     map.addLayer({
       id: 'area-boundary-glow-outer',
       type: 'line',
       source: 'area-boundaries',
       paint: {
-        'line-color': C,
+        'line-color': DYN,
         'line-width': 14,
         'line-blur': 10,
         'line-opacity': 0.35,
@@ -801,7 +808,7 @@ export class MapShellController {
       type: 'line',
       source: 'area-boundaries',
       paint: {
-        'line-color': C,
+        'line-color': DYN,
         'line-width': 5,
         'line-blur': 3,
         'line-opacity': 0.65,
@@ -842,7 +849,7 @@ export class MapShellController {
       },
       paint: {
         'text-color': '#fff',
-        'text-halo-color': C,
+        'text-halo-color': DYN,
         'text-halo-width': 1.8,
         'text-halo-blur': 0.5,
       },
@@ -1287,6 +1294,16 @@ export class MapShellController {
   // ── 3D-building hover/select (buildings-3d.js port) ────────────────────────
   private bldSrc = 'composite';
   private bldLayer = 'building';
+  /** legacy stroke envelope (buildings-3d.js layer 2): hovered/selected
+   *  footprints buffered by STROKE_METERS=3 into a halo bigger than the
+   *  building, so the highlight reads clearly around the footprint. */
+  private hlHover: GeoJSON.Feature[] | null = null;
+  private hlSelected: GeoJSON.Feature[] | null = null;
+  /** DB-first yellow (Amjad 2026-07-16: "bind it from the database"): stored
+   *  models win over tile-derived halos — same source as the dashboard. */
+  private bldFlat: BuildingLite[] | null = null;
+  private bldModelCache = new Map<string, BuildingModelDoc | null>();
+  private bldHoverLngLat: { lng: number; lat: number } | null = null;
   private bldSelected = new Set<string | number>();
   private bldHovered = new Set<string | number>();
   private bldHoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1354,8 +1371,78 @@ export class MapShellController {
       } catch {
         /* layer add failed */
       }
+      // NOTE (Amjad 2026-07-16): the Standard basemap's own 3D buildings
+      // STAY ON — legacy showed them alongside the yellow highlights. They
+      // occlude this fill layer (taller, different data), which is exactly
+      // why legacy added layer 2: the 3-metre halo below is the VISIBLE
+      // yellow model; this layer is the hit-test + in-place tint.
+    }
+    // the 3-metre halo source + layer (legacy layer 2 — optional: a failure
+    // here must not break the main hover/select layer).
+    if (!map.getSource('building-highlight')) {
+      try {
+        map.addSource('building-highlight', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+      } catch {
+        /* halo optional */
+      }
+    }
+    if (
+      map.getSource('building-highlight') &&
+      !map.getLayer('building-highlight-layer')
+    ) {
+      try {
+        map.addLayer({
+          id: 'building-highlight-layer',
+          source: 'building-highlight',
+          type: 'fill-extrusion',
+          paint: {
+            'fill-extrusion-color': [
+              'case',
+              ['==', ['get', 'state'], 'selected'],
+              '#FFE000',
+              ['==', ['get', 'state'], 'hover'],
+              '#FFE000',
+              '#888888',
+            ],
+            'fill-extrusion-height': ['get', 'topHeight'],
+            'fill-extrusion-base': ['get', 'baseHeight'],
+            'fill-extrusion-opacity': 1.0,
+            'fill-extrusion-vertical-gradient': false,
+            'fill-extrusion-emissive-strength': 0.55,
+          },
+        });
+        map.moveLayer('building-highlight-layer');
+      } catch {
+        /* halo optional */
+      }
+      // keep camera cluster + badge layers above the highlights (legacy:
+      // pins stay visible; symbol layers only block clicks on the icon).
+      [
+        'clusters-glow',
+        'clusters',
+        'cluster-count',
+        'camera-badges',
+        'camera-badges-selected',
+      ].forEach((id) => {
+        if (map.getLayer(id)) {
+          try {
+            map.moveLayer(id);
+          } catch {
+            /* ordering best-effort */
+          }
+        }
+      });
     }
     if (!this.bldWired) this.wireBuildingHover();
+    // the shared buildings list — record lookup for the DB model binding
+    if (!this.bldFlat)
+      void this.deps.geoDatasets
+        .loadBuildings()
+        .then((f) => (this.bldFlat = f))
+        .catch(() => undefined);
   }
 
   private queryBuildingAt(
@@ -1428,6 +1515,7 @@ export class MapShellController {
         return;
       }
       map.getCanvas().style.cursor = 'pointer';
+      this.bldHoverLngLat = { lng: e.lngLat.lng, lat: e.lngLat.lat };
       if (hovered.id === this.bldLastHover) return;
       this.bldLastHover = hovered.id ?? null;
       if (this.bldHoverTimer) clearTimeout(this.bldHoverTimer);
@@ -1446,14 +1534,137 @@ export class MapShellController {
         this.bldHovered.add(f.id);
       }
     }
+    // legacy hoverFeatures: no hover halo over an already-selected group
+    const overlapsSelected = group.some(
+      (f) => f.id != null && this.bldSelected.has(f.id)
+    );
+    this.hlHover = overlapsSelected
+      ? null
+      : this.buildStrokeFeatures(group, 'hover');
+    this.updateHighlightSource();
+    // DB-first: swap in the stored model once resolved (same DB the
+    // dashboard writes — any model edit shows here identically)
+    const hoverId = this.bldLastHover;
+    const ll = this.bldHoverLngLat;
+    if (overlapsSelected || !ll) return;
+    const rec = this.findBuildingNearFlat(ll.lng, ll.lat);
+    if (!rec) return;
+    const apply = (m: BuildingModelDoc | null): void => {
+      if (!m || this.bldLastHover !== hoverId || !this.hlHover) return;
+      this.hlHover = this.normalizeModelFeatures(m, 'hover');
+      this.updateHighlightSource();
+    };
+    if (this.bldModelCache.has(rec.gId)) {
+      apply(this.bldModelCache.get(rec.gId) ?? null);
+      return;
+    }
+    void fetchBuildingModel(rec.gId).then((m) => {
+      this.bldModelCache.set(rec.gId, m);
+      apply(m);
+    });
+  }
+
+  /** legacy findBuildingNearLngLat over the shared flat list (0.005° box,
+   *  min squared distance) — maps a map point to its DB record. */
+  private findBuildingNearFlat(lng: number, lat: number): BuildingLite | null {
+    const flat = this.bldFlat;
+    if (!flat) return null;
+    const r = 0.005;
+    let best: BuildingLite | null = null;
+    let bestDist = Infinity;
+    for (const b of flat) {
+      if (b.lng < lng - r || b.lng > lng + r) continue;
+      if (b.lat < lat - r || b.lat > lat + r) continue;
+      const dx = b.lng - lng;
+      const dy = b.lat - lat;
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = b;
+      }
+    }
+    return best;
+  }
+
+  /** a DB model doc → halo features (state + per-part height fallbacks). */
+  private normalizeModelFeatures(
+    model: BuildingModelDoc,
+    state: 'selected' | 'hover'
+  ): GeoJSON.Feature[] | null {
+    const feats = (model.geometry?.features || []).map((f) => {
+      const p = (f.properties || {}) as {
+        topHeight?: number;
+        baseHeight?: number;
+      };
+      return {
+        ...f,
+        properties: {
+          state,
+          topHeight: p.topHeight ?? model.topHeight ?? 0,
+          baseHeight: p.baseHeight ?? model.baseHeight ?? 0,
+        },
+      } as GeoJSON.Feature;
+    });
+    return feats.length ? feats : null;
   }
 
   private clearBldHover(): void {
     this.bldHovered.forEach((id) => this.setBldState(id, 'hover', false));
     this.bldHovered.clear();
+    this.hlHover = null;
+    this.updateHighlightSource();
   }
 
-  /** proximity grouping via buffered footprint (BUFFER_METERS=2). */
+  /** legacy buildStrokeFeatures — each footprint buffered by 3 metres into
+   *  the halo envelope; buffer failure falls back to the raw footprint. */
+  private buildStrokeFeatures(
+    feats: mapboxgl.MapboxGeoJSONFeature[],
+    state: 'selected' | 'hover'
+  ): GeoJSON.Feature[] | null {
+    const out: GeoJSON.Feature[] = [];
+    for (const f of feats) {
+      const poly = this.toTurf(f);
+      if (!poly) continue;
+      let buffered: GeoJSON.Feature | undefined;
+      try {
+        // halo grows 2 m past the footprint on every side (Amjad 2026-07-17,
+        // was 3 m) so the yellow reads clearly without swallowing neighbours
+        buffered = buffer(
+          poly as GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>,
+          2,
+          { units: 'meters' }
+        ) as GeoJSON.Feature | undefined;
+      } catch {
+        /* buffer threw — raw footprint below */
+      }
+      if (!buffered) buffered = poly;
+      buffered.properties = {
+        state,
+        topHeight: modelHeight(f.properties?.['height']),
+        baseHeight: (f.properties?.['min_height'] as number) || 0,
+      };
+      out.push(buffered);
+    }
+    return out.length ? out : null;
+  }
+
+  private updateHighlightSource(): void {
+    const src = this.map?.getSource('building-highlight') as
+      | mapboxgl.GeoJSONSource
+      | undefined;
+    if (!src) return;
+    const features: GeoJSON.Feature[] = [];
+    if (this.hlHover) features.push(...this.hlHover);
+    if (this.hlSelected) features.push(...this.hlSelected);
+    try {
+      src.setData({ type: 'FeatureCollection', features });
+    } catch {
+      /* map torn down */
+    }
+  }
+
+  /** the hovered/clicked building's OWN pieces, by source identity — the
+   *  shared rule (Amjad 2026-07-17: proximity fused touching neighbours). */
   private groupBuildings(
     clicked: mapboxgl.MapboxGeoJSONFeature
   ): mapboxgl.MapboxGeoJSONFeature[] {
@@ -1469,72 +1680,7 @@ export class MapShellController {
       raw = [];
     }
     if (!raw.length) return [clicked];
-    const seen = new Set<string | number>();
-    const unique: {
-      f: mapboxgl.MapboxGeoJSONFeature;
-      poly: GeoJSON.Feature;
-      box: number[];
-      buffered: unknown;
-      checked: boolean;
-    }[] = [];
-    for (const f of raw) {
-      if (f.id != null) {
-        if (seen.has(f.id)) continue;
-        seen.add(f.id);
-      }
-      const poly = this.toTurf(f);
-      if (!poly) continue;
-      unique.push({
-        f,
-        poly,
-        box: bbox(poly) as number[],
-        buffered: null,
-        checked: false,
-      });
-    }
-    const start = unique.find((it) => it.f.id === clicked.id) || unique[0];
-    if (!start) return [clicked];
-    const buf = (p: GeoJSON.Feature) =>
-      buffer(p as GeoJSON.Feature<GeoJSON.Polygon>, 2, {
-        units: 'meters',
-      }) as unknown;
-    try {
-      start.buffered = buf(start.poly);
-    } catch {
-      start.buffered = start.poly;
-    }
-    const group = [start],
-      queue = [start];
-    start.checked = true;
-    const margin = 2 / 111000;
-    const overlap = (b1: number[], b2: number[]) =>
-      !(
-        b1[2] + margin < b2[0] ||
-        b1[0] - margin > b2[2] ||
-        b1[3] + margin < b2[1] ||
-        b1[1] - margin > b2[3]
-      );
-    while (queue.length) {
-      const cur = queue.shift()!;
-      for (const c of unique) {
-        if (c.checked || !overlap(cur.box, c.box)) continue;
-        try {
-          if (booleanIntersects(cur.buffered as GeoJSON.Feature, c.poly)) {
-            c.checked = true;
-            try {
-              c.buffered = buf(c.poly);
-            } catch {
-              c.buffered = c.poly;
-            }
-            group.push(c);
-            queue.push(c);
-          }
-        } catch {
-          /* turf hiccup */
-        }
-      }
-    }
-    return group.map((g) => g.f);
+    return groupBySourceIdentity(clicked, raw);
   }
 
   private toTurf(

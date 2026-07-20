@@ -1,0 +1,145 @@
+// Theme emission — turns _tokens.scss into CSS custom properties on :root.
+// Components consume ONLY the custom properties (var(--ms-…)); the Sass vars
+// stay private to the styles library. Legacy --ms-* names are kept as aliases
+// so every existing component picks up the new palette without edits.
+@use 'sass:meta';
+@use 'tokens' as t;
+@use 'typography' as type;
+
+:root {
+  // ── fonts (§5) — components use var(--ms-font); the RTL override below
+  //    switches the whole UI to the Arabic family automatically.
+  //    meta.inspect keeps the quotes — bare #{} strips them, and a family
+  //    starting with a digit (29LT…) unquoted invalidates the whole value ──
+  --ms-font: #{meta.inspect(type.$font-base)};
+  --ms-font-mono: #{meta.inspect(type.$font-mono)};
+  --ms-font-ar: #{meta.inspect(type.$font-ar)};
+
+  // NOTE (Amjad 2026-07-16, Arabic glyph size): Chrome applies
+  // font-size-adjust uniformly per element from its FIRST font, so the
+  // shrink only bites where Bukra leads the stack — the RTL override below
+  // and the [dir='rtl']/.ms-ar rule at the end of this file.
+
+  // ── brand ──
+  --ms-primary: #{t.$primary};
+  --ms-primary-hover: #{t.$primary-hover};
+  --ms-accent: #{t.$accent-soft};
+  --ms-on-primary: #{t.$on-primary};
+  --ms-selected-bg: #{t.$selected-bg};
+  --ms-selection: #{t.$selection};
+  --ms-focus-glow: #{t.$focus-glow};
+  --ms-selected-border: #{t.$selected-border};
+  --ms-selected-border-strong: #{t.$selected-border-strong};
+
+  // ── surfaces ──
+  --ms-screen: #{t.$surface-page};
+  --ms-solid: #{t.$surface-panel};
+  --ms-surface-input: #{t.$surface-input};
+  --ms-surface-table-head: #{t.$surface-table-head};
+  --ms-surface-map-controls: #{t.$surface-map-controls};
+  --ms-hover: #{t.$surface-hover};
+  --ms-surface-map-fallback: #{t.$surface-map-fallback};
+  --ms-surface-3d: #{t.$surface-3d};
+
+  // ── glass ──
+  --ms-glass: #{t.$glass};
+  --ms-glass-heavy: #{t.$glass-heavy};
+  --ms-glass-drawer: #{t.$glass-drawer};
+  --ms-glass-full: #{t.$glass-full};
+  --ms-overlay: #{t.$overlay};
+  --ms-blur: #{t.$blur};
+  --ms-menu: var(--ms-glass-heavy);
+
+  // ── text ──
+  --ms-text: #{t.$text};
+  --ms-text-2: #{t.$text-secondary};
+  --ms-text-3: #{t.$text-muted};
+  --ms-text-label: #{t.$text-label};
+  --ms-text-4: #{t.$text-extra-muted};
+  --ms-text-th: #{t.$text-table-head};
+  --ms-text-placeholder: #{t.$text-placeholder};
+  --ms-text-map-attr: #{t.$text-map-attr};
+
+  // ── borders ──
+  --ms-line: #{t.$line};
+  --ms-line-strong: #{t.$line-strong};
+  --ms-border-hover: #{t.$border-hover};
+  --ms-border-hover-strong: #{t.$border-hover-strong};
+  --ms-drag-handle: #{t.$drag-handle};
+
+  // ── status ──
+  --ms-success: #{t.$success};
+  --ms-success-bg: #{t.$success-bg};
+  --ms-warning: #{t.$warning};
+  --ms-warning-bg: #{t.$warning-bg};
+  --ms-danger: #{t.$danger};
+  --ms-danger-bg: #{t.$danger-bg};
+
+  // ── radii ──
+  --ms-r-xs: #{t.$r-xs};
+  --ms-r-sm: #{t.$r-sm};
+  --ms-r-md: #{t.$r-md};
+  --ms-r-lg: #{t.$r-lg};
+  --ms-r-xl: #{t.$r-xl};
+
+  // ── legacy aliases (pre-spec names still referenced by components; migrate
+  //    to the semantic names above during the screen-by-screen sweep) ──
+  --ms-blue: var(--ms-primary);
+  --ms-blue-ink: var(--ms-accent);
+  --ms-blue-2: var(--ms-accent);
+  --ms-green: var(--ms-success);
+  --ms-green-ink: var(--ms-success);
+  --ms-amber: var(--ms-warning);
+  --ms-amber-ink: var(--ms-warning);
+  --ms-red: var(--ms-danger);
+  --ms-red-ink: var(--ms-danger);
+  --ms-pink: var(--ms-danger); // spec has no pink brand colour — alerts = danger
+  --ms-pink-ink: var(--ms-danger);
+  --ms-ink: var(--ms-text);
+  --ms-ink-85: var(--ms-text);
+  --ms-ink-70: var(--ms-text-2);
+  --ms-ink-55: var(--ms-text-3);
+  --ms-ink-45: var(--ms-text-label);
+  --ms-ink-40: var(--ms-text-4);
+  --ms-ink-30: var(--ms-text-placeholder);
+  --ms-line-06: var(--ms-line);
+  --ms-line-12: var(--ms-line-strong);
+  --ms-fill: var(--ms-surface-input);
+
+  // ── semantic surface/text/border aliases (clearer names for new components;
+  //    map onto the base tokens above) ──
+  --ms-surface-panel: var(--ms-solid);
+  --ms-surface-page: var(--ms-screen);
+  --ms-surface-hover: var(--ms-hover);
+  --ms-border: var(--ms-line);
+  --ms-border-strong: var(--ms-line-strong);
+  --ms-text-1: var(--ms-text);
+}
+
+// spec §5 — Arabic UI font kicks in when the language service flips the
+// document to RTL (language.service.ts sets dir on the html element)
+:root[dir='rtl'] {
+  --ms-font: #{meta.inspect(type.$font-ar)};
+  // Bukra-first UI: 0.50 / Bukra-aspect 0.543 ≈ ×0.92 ≈ −1px at the
+  // 12–14px UI sizes (Amjad 2026-07-16: first −2px, then softened to −1px)
+  font-size-adjust: 0.5;
+}
+
+// Arabic-bearing elements inside the ENGLISH UI (nameAr cells and inputs
+// carry dir="rtl"; use .ms-ar where no dir attribute fits): Bukra leads the
+// stack there, and the same adjust shrinks it ≈2px like the RTL mode.
+:root:not([dir='rtl']) [dir='rtl'],
+:root:not([dir='rtl']) .ms-ar {
+  font-family: var(--ms-font-ar);
+  font-size-adjust: 0.5;
+}
+
+// icon fonts must NOT be x-height-normalised — their glyphs would rescale
+.ti {
+  font-size-adjust: none;
+}
+
+// spec §2 — text selection colour
+::selection {
+  background: t.$selection;
+}

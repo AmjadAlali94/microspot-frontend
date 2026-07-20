@@ -1601,7 +1601,7 @@ export function drawElement(
     const cen = interiorPoint(el.ring);
     const cc = modelToCanvas(env, cen[0], cen[1]);
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.font = '600 12px Poppins, system-ui';
+    ctx.font = '600 12px "DM Sans","IBM Plex Sans Arabic",system-ui';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(el.name || 'Room', cc.x, cc.y);
@@ -2240,7 +2240,7 @@ export function renderPlan(env: PlanEnv): void {
 
   // v495: small dark pill with text, centred at canvas (px,py).
   const _drawPill = (px: number, py: number, text: string, fg: string) => {
-    ctx.font = '600 13px Poppins, system-ui';
+    ctx.font = '600 13px "DM Sans","IBM Plex Sans Arabic",system-ui';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const tw = ctx.measureText(text).width;

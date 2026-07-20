@@ -1,0 +1,19 @@
+// Global utility classes — keep this list tiny; anything bigger belongs in a
+// component or a mixin (DESIGN-SYSTEM.md §6).
+@use 'typography' as type;
+
+// technical values: IDs, dates, coordinates, counters (§5)
+.u-mono {
+  @include type.mono;
+}
+
+// aligned numerals inside tables (§5)
+.u-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.u-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

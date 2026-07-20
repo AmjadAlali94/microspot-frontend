@@ -1,0 +1,9 @@
+<div class="mn" [class.sm]="size === 'sm'">
+  <button #trig type="button" class="mn-trigger" [class.open]="open" [class.active]="active" (click)="toggle($event)">
+    <i class="ti {{ icon }}"></i>
+  </button>
+
+  <div class="mn-pop" *ngIf="open" [libUiFloat]="trig" (floatClose)="open = false" (click)="$event.stopPropagation()">
+    <ng-content></ng-content>
+  </div>
+</div>

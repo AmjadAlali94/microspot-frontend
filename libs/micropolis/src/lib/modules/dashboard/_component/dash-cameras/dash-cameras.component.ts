@@ -438,7 +438,7 @@ export class DashCamerasComponent
     const move = (e: PointerEvent) => {
       const w = Math.min(
         Math.max(360, e.clientX - left),
-        window.innerWidth - left - 80
+        window.innerWidth - left - 8
       );
       main.style.setProperty('--dash-panel-w', w + 'px');
     };

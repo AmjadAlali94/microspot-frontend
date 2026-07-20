@@ -26,8 +26,8 @@
 
 ## 2. Checkpoints (G1)
 
-- **3a — العارض والقراءة:** route + viewer (clay/slab/ghosts/rise) + Intel panel + floor picker + RTSP test modal + `P3dController` read-build + **«Look inside»** wired on the stage (F2 closed). Verify: open from stage button + deep link, floors switch everywhere, real Micropolis plans render in 3D.
-- **3b — المحرر:** 2.5D canvas + tools + undo/prompt/commit + cell tracer + camera placement (wizard reuse, `updateIndoorCamera` uid-first) + wizard indoor entry navigates here (closes status deviation #13). May split 3b1 (draw/edit walls-rooms-doors) / 3b2 (stairs/furniture/tracer/camera-placement) at build time.
+- **3a — viewer + read:** route + viewer (clay/slab/ghosts/rise) + Intel panel + floor picker + RTSP test modal + `P3dController` read-build + **«Look inside»** wired on the stage (F2 closed). Verify: open from stage button + deep link, floors switch everywhere, real Micropolis plans render in 3D.
+- **3b — editor:** 2.5D canvas + tools + undo/prompt/commit + cell tracer + camera placement (wizard reuse, `updateIndoorCamera` uid-first) + wizard indoor entry navigates here (closes status deviation #13). May split 3b1 (draw/edit walls-rooms-doors) / 3b2 (stairs/furniture/tracer/camera-placement) at build time.
 
 ## 3. Contracts
 

@@ -1,0 +1,50 @@
+<div class="tc" [class.sm]="size === 'sm'">
+  <button #trig type="button" class="tc-trigger" [class.open]="open" (click)="toggle($event)">
+    <span class="tc-label" [class.placeholder]="!values.length">{{ triggerLabel }}</span>
+    <i class="ti ti-chevron-down tc-caret"></i>
+  </button>
+
+  <div class="tc-pop" *ngIf="open" [libUiFloat]="trig" (floatClose)="open = false" (click)="$event.stopPropagation()">
+    <input class="tc-search" [value]="query" (input)="query = $any($event.target).value">
+
+    <button type="button" class="tc-clear" *ngIf="values.length" (click)="clear($event)">
+      <i class="ti ti-x"></i><span>{{ allLabel }}</span>
+    </button>
+
+    <div class="tc-list">
+      <ng-container *ngTemplateOutlet="lvl; context: { list: roots(), depth: 0 }"></ng-container>
+      <div class="tc-empty" *ngIf="!roots().length">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- recursive level renderer — the tree renders AS GIVEN (any depth) -->
+<ng-template #lvl let-list="list" let-depth="depth">
+  <ng-container *ngFor="let n of list">
+    <!-- folder -->
+    <ng-container *ngIf="n.children?.length">
+      <div class="tc-grp" [style.padding-inline-start.px]="depth * 16">
+        <button type="button" class="tc-chev" (click)="toggleExpand(n, $event)">
+          <i class="ti" [ngClass]="isExpanded(n) ? 'ti-chevron-down' : 'ti-chevron-right'"></i>
+        </button>
+        <label class="tc-row tc-grp-row" (click)="$event.stopPropagation()">
+          <input
+            type="checkbox"
+            [checked]="state(n) === 'all'"
+            [indeterminate]="state(n) === 'some'"
+            (change)="toggleNode(n, $event)">
+          <span class="tc-grp-label">{{ n.label }}</span>
+          <span class="tc-count">{{ leaves(n).length }}</span>
+        </label>
+      </div>
+      <ng-container *ngIf="isExpanded(n)">
+        <ng-container *ngTemplateOutlet="lvl; context: { list: kids(n), depth: depth + 1 }"></ng-container>
+      </ng-container>
+    </ng-container>
+    <!-- leaf -->
+    <label class="tc-row tc-leaf" *ngIf="!n.children?.length" [style.padding-inline-start.px]="22 + depth * 16" (click)="$event.stopPropagation()">
+      <input type="checkbox" [checked]="isChecked(n.value)" (change)="toggleLeaf(n.value, $event)">
+      <span>{{ n.label }}</span>
+    </label>
+  </ng-container>
+</ng-template>

@@ -8,9 +8,21 @@ import { DashBackdropService } from './dash-backdrop.service';
 
 const KEY = 'microspot_dash_sidebar_hidden';
 
+/** A fullscreen work surface (e.g. the 3D building viewer) announcing itself
+ *  in the FIXED topbar breadcrumb: «{category} › {label}» (Amjad 2026-07-18 —
+ *  the dashboard header is one constant chrome, screens never bring their own).
+ *  `close` is invoked by the breadcrumb's root crumb to leave the surface. */
+export interface DashCrumb {
+  label: string;
+  close: () => void;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashShellService {
   readonly sbHidden = signal(false);
+
+  /** current drill-in crumb shown by the shell topbar (null = plain category). */
+  readonly crumb = signal<DashCrumb | null>(null);
 
   constructor(private backdrop: DashBackdropService) {
     try {

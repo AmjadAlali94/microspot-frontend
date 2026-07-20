@@ -1,0 +1,65 @@
+// Design tokens — the single source of truth for every colour, surface and
+// radius in both apps (DESIGN-SYSTEM.md §2–§4). Raw values live ONLY here;
+// _theme.scss emits them as CSS custom properties. Never hard-code these
+// values in component styles (CLAUDE.md §4-B).
+
+// ── brand (§2) ──
+$primary: #2a6afe;
+$primary-hover: #1959e6;
+$accent-soft: #8fb0ff; // small text + icons only
+$on-primary: #ffffff;
+$selected-bg: rgba(42, 106, 254, 0.08);
+$selection: rgba(42, 106, 254, 0.18);
+$focus-glow: rgba(42, 106, 254, 0.09);
+$selected-border: rgba(42, 106, 254, 0.24);
+$selected-border-strong: rgba(42, 106, 254, 0.26);
+
+// ── dark surfaces (§3) ──
+$surface-page: #0d1014;
+$surface-panel: #15191e;
+$surface-input: #101419;
+$surface-table-head: #0e1216;
+$surface-map-controls: #171c21;
+$surface-hover: #1d2329; // neutral hover for secondary controls
+$surface-map-fallback: #10161b;
+$surface-3d: #26323a;
+
+// ── glass surfaces (§3) — apply via mixins.glass() for the solid fallback ──
+$glass: rgba(13, 14, 18, 0.88);
+$glass-heavy: rgba(20, 24, 29, 0.95);
+$glass-drawer: rgba(16, 20, 24, 0.92);
+$glass-full: rgba(16, 20, 24, 0.97);
+$overlay: rgba(4, 6, 8, 0.74);
+$blur: 20px;
+
+// ── text (§3) ──
+$text: #f2f4f6;
+$text-secondary: #9ca6b0;
+$text-muted: #68737e;
+$text-label: #65717d;
+$text-extra-muted: #5e6974;
+$text-table-head: #707c87;
+$text-placeholder: #596570;
+$text-map-attr: #b5bec6;
+
+// ── borders (§3) ──
+$line: rgba(224, 232, 238, 0.09);
+$line-strong: rgba(224, 232, 238, 0.17);
+$border-hover: #4a545e;
+$border-hover-strong: #4b5560;
+$drag-handle: #404952;
+
+// ── status (§3) ──
+$success: #52c98b;
+$success-bg: rgba(82, 201, 139, 0.11);
+$warning: #efb357;
+$warning-bg: rgba(239, 179, 87, 0.11);
+$danger: #ee6d5f;
+$danger-bg: rgba(238, 109, 95, 0.11);
+
+// ── radii (pre-spec values, kept) ──
+$r-xs: 6px;
+$r-sm: 7px;
+$r-md: 8px;
+$r-lg: 12px;
+$r-xl: 15px;

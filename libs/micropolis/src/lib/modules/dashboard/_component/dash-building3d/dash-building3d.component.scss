@@ -1,0 +1,778 @@
+/* legacy bld3d viewer visuals transcribed 1:1 from v976 styles/dashboard.css
+   (explicit legacy-copy request — literal legacy colors allowed here per
+   Amjad's rule "copy the legacy style only when explicitly requested";
+   font stays the app token). */
+
+.bld3d-view {
+  /* portaled into the shell's .dash-view: starts under the 48px fixed topbar
+     (same constant as .dash-sidebar top:56px = 48+8) and stacks BELOW it —
+     topbar z 10, sidebar z 7 — so the chrome and its menus always win. */
+  position: absolute;
+  top: 48px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  pointer-events: auto; /* .dash-view is pointer-events:none — re-enable */
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: rgba(11, 17, 35, 0.5);
+  color: #fff;
+  font-family: var(--ms-font);
+}
+
+/* <body> fallback when the shell chrome is absent — old fullscreen behavior */
+.bld3d-view.bld3d-detached {
+  position: fixed;
+  inset: 0;
+  z-index: 10010;
+}
+
+/* ── body + canvas wrap (legacy 1125/1130) ── */
+.bld3d-body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  background: #16171b;
+}
+
+.bld3d-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  /* legacy v329: dark-mode diorama backdrop — soft vertical gradient */
+  background: radial-gradient(ellipse at 50% 30%, #1b2235 0%, #0c1019 75%),
+    #0c1019;
+  overflow: hidden;
+}
+
+.bld3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ── loading veil (legacy 1356) ── */
+.bld3d-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(22, 23, 27, 0.9);
+  border: 0.5px solid rgba(255, 255, 255, 0.06);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* ── floor badge, top-left (legacy 2569) ── */
+.bld3d-floor-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 6;
+  padding: 10px 16px;
+  background: rgba(20, 22, 28, 0.52);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  text-align: center;
+  min-width: 76px;
+}
+
+.bld3d-hud-floor-num {
+  font-size: 21.5px;
+  font-weight: 600;
+  letter-spacing: -0.8px;
+  color: #ffd60a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.bld3d-hud-floor-lbl {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: -0.1px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* ── floating info panel, right (legacy 1567) ── */
+.bld3d-info-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 88px; /* leave room for bottom-ctrls */
+  width: 308px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px;
+  overflow-y: auto;
+  background: transparent;
+  pointer-events: auto;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+  }
+}
+
+/* stat pills (legacy .bldi-pills 4607) */
+.bldi-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.bldi-pill {
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bldi-pill-val {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+
+  &.gold {
+    color: #ffe000;
+  }
+}
+
+.bldi-pill-lbl {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* sections (legacy .bldi-section 4645) */
+.bldi-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bldi-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.bldi-section-ttl {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.bldi-section-sub {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.4);
+  margin-left: auto;
+}
+
+/* floor stack (legacy .bldi-floor-stack 4694) */
+.bldi-floor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 6px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+}
+
+.bldi-floor-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &.is-active {
+    background: rgba(255, 224, 0, 0.1);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      background: #ffe000;
+      border-radius: 2px;
+    }
+
+    .bldi-floor-row-n {
+      color: #ffe000;
+    }
+
+    .bldi-floor-row-name {
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+.bldi-floor-row-n {
+  width: 26px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.bldi-floor-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bldi-floor-row-name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+
+.bldi-floor-row-cams {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+
+  i {
+    font-size: 10.5px;
+  }
+
+  &.is-empty {
+    color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &.has-some {
+    color: #3d75f4;
+    background: rgba(61, 117, 244, 0.14);
+  }
+}
+
+/* floor slider row (legacy .bldi-floor-sliderview 4679) */
+.bldi-floor-sliderview {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: #ffe000;
+    cursor: pointer;
+  }
+}
+
+.bldi-fsv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bldi-fsv-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.bldi-fsv-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── bottom controls pill (legacy 1847 + 2119 refinement) ── */
+.bld3d-bottom-ctrls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  background: rgba(15, 17, 22, 0.46);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 0.5px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 6;
+}
+
+.bld3d-ctrl-btn {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+
+  .ti {
+    font-size: 13.5px;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  &.active {
+    background: rgba(255, 214, 10, 0.1);
+    color: #fff;
+
+    .ti {
+      color: #ffd60a;
+    }
+  }
+
+  &.primary {
+    background: rgba(240, 24, 94, 0.12);
+    color: #fff;
+
+    .ti {
+      color: #f0185e;
+    }
+
+    &:hover {
+      background: rgba(240, 24, 94, 0.22);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.bld3d-ctrl-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+
+/* ── plan overlay — covers the body (legacy 1318) ── */
+.bld3d-plan-overlay {
+  position: absolute;
+  inset: 0;
+  background: #16171b;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.bld3d-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(120, 120, 128, 0.36);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  flex-shrink: 0;
+}
+
+/* icon button of the plan head (back arrow, nearby-ghosts toggle) */
+.bld3d-back {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 15.5px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+
+  &.is-off {
+    opacity: 0.35;
+  }
+}
+
+.bld3d-plan-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex: 1;
+
+  span {
+    color: #f0185e;
+  }
+}
+
+.bld3d-plan-floornav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+
+  > i {
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  input[type='range'] {
+    width: 120px;
+    accent-color: #f0185e;
+    cursor: pointer;
+  }
+}
+
+.bld3d-plan-floornav-val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.bld3d-editor-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: transparent;
+}
+
+.bld3d-plan-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* floors visibility stack, right edge (legacy 3534) */
+.bld3d-floors-stack {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 30;
+  pointer-events: none; /* children re-enable */
+  max-height: 86%;
+  overflow-y: auto;
+}
+
+.bld3d-floor-block {
+  pointer-events: auto;
+  position: relative;
+  width: 180px;
+  min-height: 64px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  background: rgba(10, 16, 34, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  color: rgba(255, 255, 255, 0.78);
+  user-select: none;
+  flex-shrink: 0;
+
+  &:hover {
+    transform: translateX(-5px);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  &.selected {
+    background: linear-gradient(
+        135deg,
+        rgba(255, 214, 10, 0.2),
+        rgba(255, 214, 10, 0.06)
+      ),
+      rgba(10, 16, 34, 0.78);
+    border-color: rgba(255, 214, 10, 0.45);
+    color: #ffd60a;
+    box-shadow: 0 16px 36px rgba(255, 214, 10, 0.16),
+      0 0 0 1px rgba(255, 214, 10, 0.18),
+      inset 0 0 0 1px rgba(255, 214, 10, 0.08);
+
+    &:hover {
+      transform: translateX(-7px) scale(1.015);
+      box-shadow: 0 20px 44px rgba(255, 214, 10, 0.22),
+        0 0 0 1px rgba(255, 214, 10, 0.28);
+    }
+
+    .bld3d-floor-block-name {
+      font-weight: 600;
+    }
+  }
+}
+
+.bld3d-floor-block-num {
+  font-size: 27.5px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  min-width: 34px;
+  text-align: center;
+  line-height: 1;
+}
+
+.bld3d-floor-block-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  flex: 1;
+  letter-spacing: 0.1px;
+}
+
+.bld3d-floor-block-star {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 11.5px;
+  color: #ffd60a;
+  pointer-events: none;
+}
+
+/* ── EFFECTS (FX) style-controls panel (legacy #bld3d-fx-panel,
+   dashboard.css 1408–1512) — token-driven surface/text/borders, the legacy
+   gold head + pink slider/reset kept as signature accents (same #ffd60a /
+   #f0185e this file already uses). Pinned left; top:84px clears the
+   top-left floor badge; scrolls internally past the viewport. */
+.bld3d-fx-panel {
+  position: absolute;
+  top: 84px;
+  bottom: 74px;
+  left: 16px;
+  width: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: color-mix(in srgb, var(--ms-solid) 94%, transparent);
+  border: 0.5px solid var(--ms-line);
+  border-radius: var(--ms-r-lg, 10px);
+  padding: 12px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ms-line-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--ms-line-strong);
+    border-radius: 3px;
+  }
+}
+
+.bld3d-fx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: #ffd60a; /* legacy FX gold — matches this file's floor-badge gold */
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.bld3d-fx-close {
+  background: transparent;
+  border: none;
+  color: var(--ms-text-3);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+
+  &:hover {
+    color: var(--ms-text);
+  }
+}
+
+.bld3d-fx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bld3d-fx-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ms-text-2);
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+
+  b {
+    color: var(--ms-text);
+    font-weight: 700;
+  }
+}
+
+.bld3d-fx-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--ms-line);
+  border-radius: 2px;
+  outline: none;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #f0185e; /* legacy system primary (pink) */
+    border: 2px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: #f0185e;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+}
+
+.bld3d-fx-reset {
+  background: transparent;
+  border: 0.5px solid color-mix(in srgb, #f0185e 40%, transparent);
+  color: #f0185e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 4px;
+
+  &:hover {
+    background: color-mix(in srgb, #f0185e 12%, transparent);
+    color: #fff;
+  }
+}
+
+.bld3d-fx-sep {
+  height: 0.5px;
+  background: var(--ms-line);
+  margin: 4px 0 2px;
+}
+
+.bld3d-fx-section {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+  color: var(--ms-text-3);
+  text-transform: uppercase;
+  margin: 2px 0 -2px;
+}

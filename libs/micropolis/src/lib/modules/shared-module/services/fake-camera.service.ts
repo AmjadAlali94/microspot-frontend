@@ -1,7 +1,7 @@
 // libs/micropolis/src/lib/modules/shared-module/services/fake-camera.service.ts
 // The dummy YouTube fleet, database-backed (Amjad 2026-07-14): the backend
 // seeded the legacy 151,852-camera expansion into SQL Server; the dashboard
-// «فيك كاميرا» tab manages the rows and the map app renders the dataset, so
+// "Fake Cameras" tab manages the rows and the map app renders the dataset, so
 // a delete in the tab disappears from the home page on its next load.
 // '/api' is proxied to the Spring backend in dev (proxy.conf.json) and by
 // nginx in docker — same-origin in both.
@@ -88,7 +88,20 @@ export class FakeCameraService {
     page: number,
     size: number,
     q: string,
-    area: string
+    area: string,
+    // per-column filters (Amjad 2026-07-16 generalisation) — optional
+    f?: {
+      /** csv of area codes (the sector→community tree multi-select) */
+      areas?: string;
+      /** in | st | out */
+      kind?: string;
+      /** Name column contains (matches name OR id server-side) */
+      nameQ?: string;
+      minFloor?: string;
+      maxFloor?: string;
+      /** stream presence: '' all, 'T' has stream, 'F' none */
+      stream?: string;
+    }
   ): Promise<FakeCameraPage> {
     const u = new URLSearchParams({
       page: String(page),
@@ -96,6 +109,17 @@ export class FakeCameraService {
       q,
       area,
     });
+    for (const k of [
+      'areas',
+      'kind',
+      'nameQ',
+      'minFloor',
+      'maxFloor',
+      'stream',
+    ] as const) {
+      const v = (f?.[k] || '').trim();
+      if (v !== '') u.set(k, v);
+    }
     const r = await fetch(BASE + '?' + u.toString());
     if (!r.ok) throw new Error('fake-cameras page unavailable');
     return (await r.json()) as FakeCameraPage;

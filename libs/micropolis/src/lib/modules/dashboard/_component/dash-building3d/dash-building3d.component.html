@@ -1,0 +1,245 @@
+<!-- legacy bld3d-view region tree, verbatim structure (v976 map.html §429):
+     topbar → body → canvas wrap (loading / floor badge / info panel /
+     bottom ctrls) → plan overlay covering the body -->
+<section class="bld3d-view" #overlay>
+  <!-- no header of its own — the FIXED dashboard topbar stays above the viewer
+       and carries the «Buildings › name» breadcrumb (Amjad 2026-07-18) -->
+
+  <div class="bld3d-body">
+    <!-- DOMINANT: 3D viewer takes most of the screen -->
+    <div class="bld3d-canvas-wrap">
+      <canvas #stageCv class="bld3d-canvas"></canvas>
+      <div class="bld3d-loading" *ngIf="!modelReady">
+        {{ 'DASHBOARD.B3D_LOADING' | translate }}
+      </div>
+
+      <!-- floor number badge, top-left (legacy #bld3d-floor-badge) -->
+      <div class="bld3d-floor-badge">
+        <div class="bld3d-hud-floor-num">{{ floorNum(floor) }}</div>
+        <div class="bld3d-hud-floor-lbl">{{ floorLbl(floor) }}</div>
+      </div>
+
+      <!-- EFFECTS (FX) style-controls panel — legacy #bld3d-fx-panel
+           (map.html 481–609): left overlay, hidden until the Effects button.
+           5 groups (Building has no header, then Floor slab / Surroundings /
+           Ground / Map), data-driven from fxRows. -->
+      <div class="bld3d-fx-panel" *ngIf="fxOpen">
+        <div class="bld3d-fx-head">
+          <span>EFFECTS</span>
+          <button
+            type="button"
+            class="bld3d-fx-close"
+            aria-label="Close"
+            (click)="fxOpen = false"
+          >
+            ×
+          </button>
+        </div>
+        <ng-container *ngFor="let r of fxRows">
+          <div class="bld3d-fx-sep" *ngIf="r.sep"></div>
+          <div class="bld3d-fx-section" *ngIf="r.section">{{ r.section }}</div>
+          <div class="bld3d-fx-row" *ngIf="r.k">
+            <div class="bld3d-fx-label">
+              {{ r.label }} <b>{{ fx[r.k!] }}{{ r.unit }}</b>
+            </div>
+            <input
+              type="range"
+              class="bld3d-fx-slider"
+              #sl
+              [min]="r.min!"
+              [max]="r.max!"
+              [step]="r.step || 1"
+              [value]="fx[r.k!]"
+              (input)="onFx(r.k!, sl.value)"
+            />
+          </div>
+        </ng-container>
+        <button type="button" class="bld3d-fx-reset" (click)="fxReset()">
+          RESET DEFAULTS
+        </button>
+      </div>
+
+      <!-- floating info cards over the 3D (legacy #bld3d-info-panel) -->
+      <aside class="bld3d-info-panel">
+        <!-- compact stat pills (legacy .bldi-pills) -->
+        <div class="bldi-pills">
+          <div class="bldi-pill">
+            <div class="bldi-pill-val gold">{{ dispH.toFixed(1) }} m</div>
+            <div class="bldi-pill-lbl">
+              {{ 'DASHBOARD.B3D_HEIGHT' | translate }}
+            </div>
+          </div>
+          <div class="bldi-pill">
+            <div class="bldi-pill-val">~{{ floorCount }}</div>
+            <div class="bldi-pill-lbl">
+              {{ 'DASHBOARD.B3D_FLOORS_TTL' | translate }}
+            </div>
+          </div>
+          <div class="bldi-pill">
+            <div class="bldi-pill-val">
+              {{ areaM2 > 0 ? areaM2.toLocaleString() + ' m²' : '—' }}
+            </div>
+            <div class="bldi-pill-lbl">
+              {{ 'DASHBOARD.B3D_FOOTPRINT' | translate }}
+            </div>
+          </div>
+          <div class="bldi-pill">
+            <div class="bldi-pill-val">{{ facilitiesCount }}</div>
+            <div class="bldi-pill-lbl">
+              {{ 'DASHBOARD.B3D_FACILITIES' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOOR STACK — every floor at a glance (legacy .bldi-section) -->
+        <div class="bldi-section">
+          <div class="bldi-section-head">
+            <h3 class="bldi-section-ttl">
+              {{ 'DASHBOARD.B3D_FLOORS_TTL' | translate }}
+            </h3>
+            <span class="bldi-section-sub">{{ floorsSub }}</span>
+          </div>
+          <div class="bldi-floor-stack">
+            <div
+              class="bldi-floor-row"
+              *ngFor="let row of floorRows"
+              [class.is-active]="row.f === floor"
+              (click)="setFloor(row.f)"
+            >
+              <span class="bldi-floor-row-n">{{ row.num }}</span>
+              <span class="bldi-floor-row-body">
+                <span class="bldi-floor-row-name">{{ row.name }}</span>
+                <span
+                  class="bldi-floor-row-cams"
+                  [class.is-empty]="row.cams === 0"
+                  [class.has-some]="row.cams > 0"
+                >
+                  <i class="ti ti-camera"></i>{{ row.cams }}
+                </span>
+              </span>
+            </div>
+          </div>
+          <!-- slider row (legacy .bldi-floor-sliderview) -->
+          <div class="bldi-floor-sliderview">
+            <div class="bldi-fsv-head">
+              <span class="bldi-fsv-name">{{ floorName(floor) }}</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              [max]="floorCount"
+              step="1"
+              [value]="floor"
+              (input)="onFloorInput($any($event.target).value)"
+            />
+            <div class="bldi-fsv-ends">
+              <span>G</span><span>{{ floorCount }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- bottom controls — compact glass pill (legacy .bld3d-bottom-ctrls) -->
+      <div class="bld3d-bottom-ctrls">
+        <button
+          type="button"
+          class="bld3d-ctrl-btn"
+          [class.active]="autoRotate"
+          [title]="'DASHBOARD.B3D_ROTATE' | translate"
+          (click)="toggleRotate()"
+        >
+          <i class="ti ti-rotate-clockwise-2"></i>
+          <span>{{ 'DASHBOARD.B3D_ROTATE' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="bld3d-ctrl-btn"
+          [title]="'DASHBOARD.B3D_RESET' | translate"
+          (click)="resetView()"
+        >
+          <i class="ti ti-3d-cube-sphere"></i>
+          <span>{{ 'DASHBOARD.B3D_RESET' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="bld3d-ctrl-btn"
+          [class.active]="fxOpen"
+          title="Effects"
+          (click)="toggleFx()"
+        >
+          <i class="ti ti-sparkles"></i>
+          <span>Effects</span>
+        </button>
+        <div class="bld3d-ctrl-sep"></div>
+        <button
+          type="button"
+          class="bld3d-ctrl-btn primary"
+          [disabled]="!modelReady"
+          [title]="'DASHBOARD.B3D_EDIT_PLAN' | translate"
+          (click)="enterFloor()"
+        >
+          <i class="ti ti-pencil"></i>
+          <span>{{ 'DASHBOARD.B3D_EDIT_PLAN' | translate }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Plan overlay — covers the body, NOT the whole screen
+         (legacy #bld3d-plan-overlay: own head + slider + floors pill) -->
+    <section class="bld3d-plan-overlay" *ngIf="floorViewOpen">
+      <div class="bld3d-plan-head">
+        <button
+          type="button"
+          class="bld3d-back"
+          [title]="'DASHBOARD.B3D_BACK' | translate"
+          (click)="closeFloorView()"
+        >
+          <i class="ti ti-arrow-left"></i>
+        </button>
+        <div class="bld3d-plan-title">
+          {{ planTitle.pre }}<span>{{ fvFloor }}</span>{{ planTitle.post }}
+        </div>
+        <div class="bld3d-plan-floornav" [title]="'DASHBOARD.B3D_FLOOR' | translate">
+          <i class="ti ti-stack-2"></i>
+          <input
+            type="range"
+            min="1"
+            [max]="floorCount"
+            step="1"
+            [value]="fvFloor"
+            (input)="onFvFloorInput($any($event.target).value)"
+          />
+          <span class="bld3d-plan-floornav-val">{{ floorNum(fvFloor) }}</span>
+        </div>
+        <button
+          type="button"
+          class="bld3d-back"
+          [class.is-off]="!fvGhosts"
+          [title]="'DASHBOARD.B3D_NEARBY' | translate"
+          (click)="fvToggleGhosts()"
+        >
+          <i class="ti ti-stack-2"></i>
+        </button>
+      </div>
+      <div class="bld3d-editor-canvas-wrap">
+        <canvas #fvCv class="bld3d-plan-canvas"></canvas>
+        <!-- floors visibility stack, right edge (legacy _renderFloorsPill) -->
+        <div class="bld3d-floors-stack">
+          <div
+            class="bld3d-floor-block"
+            *ngFor="let row of floorRows"
+            [class.selected]="row.f === fvFloor"
+            (click)="fvSelect(row.f)"
+          >
+            <i
+              class="ti ti-star-filled bld3d-floor-block-star"
+              *ngIf="row.f === fvFloor"
+            ></i>
+            <span class="bld3d-floor-block-num">{{ row.num }}</span>
+            <span class="bld3d-floor-block-name">{{ row.name }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>

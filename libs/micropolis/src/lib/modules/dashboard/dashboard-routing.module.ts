@@ -10,6 +10,7 @@ import { DashboardShellComponent } from './_component/dashboard-shell/dashboard-
 import { DashCamerasComponent } from './_component/dash-cameras/dash-cameras.component';
 import { DashFakeCamerasComponent } from './_component/dash-fake-cameras/dash-fake-cameras.component';
 import { DashTableComponent } from './_component/dash-table/dash-table.component';
+import { DashAreasComponent } from './_component/dash-areas/dash-areas.component';
 
 const routes: Routes = [
   {
@@ -19,6 +20,11 @@ const routes: Routes = [
       { path: '', redirectTo: 'buildings', pathMatch: 'full' },
       { path: 'cameras', component: DashCamerasComponent },
       { path: 'fake-cameras', component: DashFakeCamerasComponent },
+      {
+        path: 'areas',
+        component: DashAreasComponent,
+        data: { catKey: 'areas' },
+      },
       {
         path: 'buildings',
         component: DashTableComponent,

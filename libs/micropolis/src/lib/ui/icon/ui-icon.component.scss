@@ -1,0 +1,18 @@
+// Icon — sized by the host's font-size, coloured by currentColor.
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ui-icon-svg {
+  display: inline-flex;
+}
+
+// innerHTML content carries no encapsulation attribute — pierce for the svg
+:host ::ng-deep .ui-icon-svg svg {
+  width: 1em;
+  height: 1em;
+  display: block;
+}

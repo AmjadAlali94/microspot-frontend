@@ -1,0 +1,13 @@
+// Central styles library entry (DESIGN-SYSTEM.md §1) — each app's styles.scss
+// loads this once:
+//   @use '../../../libs/micropolis/src/styles' as ms;
+// Forwards make tokens/typography/mixins available to component styles;
+// theme + utilities are loaded for their emitted CSS (custom properties on
+// :root and the u-* helper classes).
+@forward 'tokens';
+@forward 'typography';
+@forward 'mixins';
+
+@use 'fonts';
+@use 'theme';
+@use 'utilities';

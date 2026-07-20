@@ -4,7 +4,7 @@
 // The language toggle sits at bottom:16 / z-index:100002 — the nav button
 // stacks ~56px directly above it and stays just below in z-order.
 .nav-root {
-  font-family: Poppins, system-ui, sans-serif;
+  font-family:var(--ms-font);
 
   .nav-menu-btn {
     position: fixed;

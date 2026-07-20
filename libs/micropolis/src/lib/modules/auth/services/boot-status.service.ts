@@ -60,7 +60,10 @@ export class BootStatusService {
     return this.read<EngineStatusSnapshot>('/status');
   }
   recordingsStats(): Promise<RecordingsStatsSnapshot | null> {
-    return this.read<RecordingsStatsSnapshot>('/recordings/stats');
+    // the engine scans the whole recordings folder for this one (22k+ clips
+    // ≈ 2.4s measured) — the default 2.5s deadline flakes the DB/Video tiles,
+    // so this endpoint alone gets a wider window
+    return this.read<RecordingsStatsSnapshot>('/recordings/stats', false, 8000);
   }
   registryStats(): Promise<RegistryStatsSnapshot | null> {
     return this.read<RegistryStatsSnapshot>('/registry/stats');
@@ -69,9 +72,13 @@ export class BootStatusService {
     return this.read<CamerasStateSnapshot>('/cameras/state');
   }
 
-  private async read<T>(path: string, fresh = false): Promise<T | null> {
+  private async read<T>(
+    path: string,
+    fresh = false,
+    ms = 2500
+  ): Promise<T | null> {
     if (!fresh && this.cache.has(path)) return this.cache.get(path) as T;
-    const value = await this.fetchJson(path);
+    const value = await this.fetchJson(path, ms);
     this.cache.set(path, value);
     return value as T | null;
   }

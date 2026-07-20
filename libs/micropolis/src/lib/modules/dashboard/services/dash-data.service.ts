@@ -5,17 +5,28 @@
 // SESSION-MEMORY ONLY (never persisted); permanence is the export/ZIP flow.
 // Data ships as the same shapes in /geo/*.json (built from shared-assets).
 import { Injectable, computed, signal } from '@angular/core';
+import { BuildingModelDoc } from '../core/dash-backdrop.controller';
+import {
+  fetchBuildingModel,
+  saveBuildingModel,
+  uploadBuildingModel,
+} from '../../shared-module/services/building-model.api';
 
-/** [gId, maxH(m), partCount, lng, lat, name?, category?, landmark?] */
+/** [gId, maxH|null, partCount, lng, lat, name?, category?, landmark?,
+ *   floors?, nameAr?, osmId?] — maxH null = no source knows it; osmId is the
+ *   source feature id the map reports for this building. */
 export type BldTuple = [
   number,
-  number,
+  number | null,
   number,
   number,
   number,
   string?,
   string?,
-  (boolean | number)?
+  (boolean | number)?,
+  (number | null)?,
+  (string | null)?,
+  (number | null)?
 ];
 /** [rId, name, hwIdx, lng, lat] */
 export type RoadTuple = [number, string, number, number, number];
@@ -40,15 +51,21 @@ export interface DashRecord {
   id: number;
   areaCode: string;
   name: string;
+  /** buildings: Arabic display name (DB column, Amjad 2026-07-16) */
+  nameAr?: string;
   lng: number;
   lat: number;
   _src: 'original' | 'modified' | 'added';
   // buildings
-  maxH?: number;
+  /** null = no source publishes this building's height (~88% of Dubai) */
+  maxH?: number | null;
   parts?: number;
   category?: string;
   landmark?: boolean;
-  /** DB mode: explicit floor count (null = auto maxH/3.5) */
+  /** the SOURCE feature id — the same id the map reports for the building
+   *  under the cursor, so a click resolves to this row BY ID */
+  osmId?: number | null;
+  /** DB mode: explicit floor count (null = derive from maxH, or unknown) */
   floors?: number | null;
   // roads
   hwIdx?: number;
@@ -168,6 +185,7 @@ export class DashDataService {
         if (j) {
           this.buildings = j;
           this.bldIdx = null;
+          this.osmIdx = null;
           this.tick.update((t) => t + 1);
         }
       })
@@ -180,6 +198,7 @@ export class DashDataService {
       .then((r) => r.json())
       .then((j: Record<string, BldTuple[]>) => {
         this.buildings = j || {};
+        this.osmIdx = null;
         this.tick.update((t) => t + 1);
       })
       .catch(() => undefined);
@@ -197,6 +216,141 @@ export class DashDataService {
         this.tick.update((t) => t + 1);
       })
       .catch(() => undefined);
+  }
+
+  /** osmId → record. Built once per dataset load; the map reports the source
+   *  id of the building under the cursor and this lands on ITS row, exactly —
+   *  no radius, no nearest-centroid tie-break (Amjad 2026-07-17). */
+  private osmIdx: Map<string, { record: BldTuple; areaCode: string }> | null =
+    null;
+
+  findBuildingByOsmId(
+    osmId: string | number
+  ): { record: BldTuple; areaCode: string } | null {
+    if (!this.buildings) return null;
+    if (!this.osmIdx) {
+      this.osmIdx = new Map();
+      for (const aCode of Object.keys(this.buildings)) {
+        for (const b of this.buildings[aCode]) {
+          const oid = b[10];
+          if (oid != null)
+            this.osmIdx.set(String(oid), { record: b, areaCode: aCode });
+        }
+      }
+    }
+    return this.osmIdx.get(String(osmId)) ?? null;
+  }
+
+  /** legacy findBuildingNearLngLat (map-main.js, verbatim): nearest
+   *  building record to a map click within a small degree radius. Kept as the
+   *  fallback for features the tiles give no id for. */
+  findBuildingNear(
+    lng: number,
+    lat: number,
+    radiusDeg = 0.005
+  ): { record: BldTuple; areaCode: string } | null {
+    if (!this.buildings) return null;
+    const r = radiusDeg;
+    const minLng = lng - r,
+      maxLng = lng + r,
+      minLat = lat - r,
+      maxLat = lat + r;
+    let best: BldTuple | null = null;
+    let bestDist = Infinity;
+    let bestArea: string | null = null;
+    for (const aCode of Object.keys(this.buildings)) {
+      const arr = this.buildings[aCode];
+      for (const b of arr) {
+        if (b[3] < minLng || b[3] > maxLng || b[4] < minLat || b[4] > maxLat)
+          continue;
+        const dx = b[3] - lng,
+          dy = b[4] - lat;
+        const d = dx * dx + dy * dy;
+        if (d < bestDist) {
+          bestDist = d;
+          best = b;
+          bestArea = aCode;
+        }
+      }
+    }
+    return best ? { record: best, areaCode: bestArea as string } : null;
+  }
+
+  /** zero-based rank of a building inside the CURRENT filters (g_id order)
+   *  — powers the map-click → table-page jump. -1 = filtered out. */
+  async fetchBuildingRank(
+    gId: string,
+    f: Parameters<DashDataService['fetchGeoPage']>[2]
+  ): Promise<number> {
+    const p = new URLSearchParams({
+      gId,
+      q: f.q,
+      area: f.area,
+      hasName: String(f.hasName),
+      landmark: String(f.landmark),
+      modifiedOnly: String(f.modifiedOnly),
+    });
+    if (f.minH !== '') p.set('minH', f.minH);
+    if (f.maxH !== '') p.set('maxH', f.maxH);
+    for (const k of [
+      'areas',
+      'idQ',
+      'nameQ',
+      'nameArQ',
+      'catQ',
+      'src',
+      'minFl',
+      'maxFl',
+      'minP',
+      'maxP',
+    ] as const) {
+      const v = (f[k] || '').trim();
+      if (v !== '') p.set(k, v);
+    }
+    try {
+      const r = await fetch('/api/v1/geo/buildings/rank?' + p.toString());
+      if (!r.ok) return -1;
+      const j = (await r.json()) as { index: number };
+      return typeof j.index === 'number' ? j.index : -1;
+    } catch {
+      return -1;
+    }
+  }
+
+  /** distinct category values — the buildings Category filter list. */
+  async fetchBuildingCategories(): Promise<string[]> {
+    try {
+      const r = await fetch('/api/v1/geo/buildings/categories');
+      if (!r.ok) return [];
+      return (await r.json()) as string[];
+    } catch {
+      return [];
+    }
+  }
+
+  /** one building's stored 3D model — delegates to the SHARED api (one
+   *  implementation for both apps — Amjad: "wire it from the database", 2026-07-16). */
+  async fetchBuildingModel(
+    gId: string | number
+  ): Promise<(BuildingModelDoc & { source: string }) | null> {
+    return fetchBuildingModel(gId);
+  }
+
+  /** upsert a building's auto-generated model — shared api delegate. */
+  async saveBuildingModel(
+    gId: string | number,
+    model: BuildingModelDoc
+  ): Promise<void> {
+    return saveBuildingModel(gId, model);
+  }
+
+  /** persist a user-DESIGNED model (source=upload) — shared api delegate;
+   *  throws on failure so the modal can report it (Amjad 2026-07-17). */
+  async uploadBuildingModel(
+    gId: string | number,
+    model: BuildingModelDoc
+  ): Promise<void> {
+    return uploadBuildingModel(gId, model);
   }
 
   /** re-pull DB counts after a mutation (edits chip + sidebar). */
@@ -227,34 +381,38 @@ export class DashDataService {
       hasName: boolean;
       landmark: boolean;
       modifiedOnly: boolean;
+      // per-column filters (Amjad 2026-07-16, generalised) — optional
+      /** csv of area codes (the sector→community tree multi-select) */
+      areas?: string;
+      idQ?: string;
+      nameQ?: string;
+      nameArQ?: string;
+      catQ?: string;
+      src?: string;
+      minFl?: string;
+      maxFl?: string;
+      minP?: string;
+      maxP?: string;
+      // roads
+      refQ?: string;
+      maxspeedQ?: string;
+      /** yes/no columns: '' all, 'T' yes, 'F' no */
+      oneway?: string;
+      bridge?: string;
+      tunnel?: string;
+      sectorQ?: string;
+      minLen?: string;
+      maxLen?: string;
+      minW?: string;
+      maxW?: string;
     }
   ): Promise<{
     rows: DashRecord[];
     totalElements: number;
     totalPages: number;
   }> {
-    const p = new URLSearchParams({
-      page: String(f.page),
-      size: String(f.size),
-      q: f.q,
-      area: f.area,
-      hasName: String(f.hasName),
-      modifiedOnly: String(f.modifiedOnly),
-    });
-    let url = '/api/v1/geo/';
-    if (kind === 'buildings') {
-      url += 'buildings';
-      if (f.minH !== '') p.set('minH', f.minH);
-      if (f.maxH !== '') p.set('maxH', f.maxH);
-      p.set('landmark', String(f.landmark));
-    } else if (kind === 'roads') {
-      url += 'roads';
-      if (f.hwType !== '') p.set('hwIdx', f.hwType);
-    } else {
-      url += 'outdoor';
-      p.set('catIdx', String(catIdx ?? 0));
-    }
-    const r = await fetch(url + '?' + p.toString());
+    const { base, p } = this.geoSearchParams(kind, catIdx, f, true);
+    const r = await fetch(base + '?' + p.toString());
     if (!r.ok) throw new Error('geo page unavailable');
     const j = (await r.json()) as {
       content: Record<string, unknown>[];
@@ -268,6 +426,115 @@ export class DashDataService {
     };
   }
 
+  /** ALL matching ids in row order — the roads/outdoor map overlay draws
+   *  the whole filtered set (legacy behaviour, Amjad 2026-07-16). */
+  async fetchOverlayIds(
+    kind: DashKind,
+    catIdx: number | null,
+    f: Parameters<DashDataService['fetchGeoPage']>[2]
+  ): Promise<string[]> {
+    if (kind !== 'roads' && kind !== 'outdoor') return [];
+    try {
+      const { base, p } = this.geoSearchParams(kind, catIdx, f, false);
+      const r = await fetch(base + '/ids?' + p.toString());
+      if (!r.ok) return [];
+      return ((await r.json()) as (number | string)[]).map(String);
+    } catch {
+      return [];
+    }
+  }
+
+  /** shared query assembly for the paged search and the ids endpoints. */
+  private geoSearchParams(
+    kind: DashKind,
+    catIdx: number | null,
+    f: Parameters<DashDataService['fetchGeoPage']>[2],
+    withPaging: boolean
+  ): { base: string; p: URLSearchParams } {
+    const p = new URLSearchParams({
+      q: f.q,
+      area: f.area,
+      hasName: String(f.hasName),
+      modifiedOnly: String(f.modifiedOnly),
+    });
+    if (withPaging) {
+      p.set('page', String(f.page));
+      p.set('size', String(f.size));
+    }
+    let url = '/api/v1/geo/';
+    // per-column filters — only the current kind's keys, only when set
+    const colKeys: readonly (
+      | 'areas'
+      | 'idQ'
+      | 'nameQ'
+      | 'nameArQ'
+      | 'catQ'
+      | 'src'
+      | 'minFl'
+      | 'maxFl'
+      | 'minP'
+      | 'maxP'
+      | 'refQ'
+      | 'maxspeedQ'
+      | 'oneway'
+      | 'bridge'
+      | 'tunnel'
+      | 'sectorQ'
+      | 'minLen'
+      | 'maxLen'
+      | 'minW'
+      | 'maxW'
+    )[] =
+      kind === 'buildings'
+        ? [
+            'areas',
+            'idQ',
+            'nameQ',
+            'nameArQ',
+            'catQ',
+            'src',
+            'minFl',
+            'maxFl',
+            'minP',
+            'maxP',
+          ]
+        : kind === 'roads'
+        ? [
+            'areas',
+            'idQ',
+            'nameQ',
+            'src',
+            'refQ',
+            'maxspeedQ',
+            'oneway',
+            'bridge',
+            'tunnel',
+            'sectorQ',
+            'minLen',
+            'maxLen',
+            'minW',
+            'maxW',
+          ]
+        : ['areas', 'idQ', 'nameQ', 'src'];
+    for (const k of colKeys) {
+      const v = (f[k] || '').trim();
+      if (v !== '') p.set(k, v);
+    }
+    if (kind === 'buildings') {
+      url += 'buildings';
+      if (f.minH !== '') p.set('minH', f.minH);
+      if (f.maxH !== '') p.set('maxH', f.maxH);
+      p.set('landmark', String(f.landmark));
+    } else if (kind === 'roads') {
+      url += 'roads';
+      if (f.hwType !== '') p.set('hwIdx', f.hwType);
+    } else {
+      url += 'outdoor';
+      p.set('catIdx', String(catIdx ?? 0));
+    }
+    return { base: url, p };
+  }
+
   private entityToRecord(
     kind: DashKind,
     e: Record<string, unknown>
@@ -279,13 +546,17 @@ export class DashDataService {
         dbId: num(e['gId']),
         areaCode: String(e['areaCode'] ?? ''),
         name: (e['name'] as string) || '',
+        nameAr: (e['nameAr'] as string) || '',
         category: (e['category'] as string) || '',
         landmark: !!e['landmark'],
-        maxH: num(e['maxH']),
+        // height stays NULL when no source knows it — num() would turn that
+        // into a confident 0.0 m (Amjad 2026-07-17)
+        maxH: typeof e['maxH'] === 'number' ? (e['maxH'] as number) : null,
         parts: num(e['parts']) || 1,
         lng: num(e['lng']),
         lat: num(e['lat']),
         floors: (e['floors'] as number | null) ?? null,
+        osmId: (e['osmId'] as number | null) ?? null,
         _src: (e['src'] as DashRecord['_src']) || 'original',
       };
     }
@@ -354,6 +625,7 @@ export class DashDataService {
           lng: rec.lng,
           lat: rec.lat,
           name: rec.name || '',
+          nameAr: rec.nameAr || '',
           category: rec.category || '',
           landmark: !!rec.landmark,
           floors: rec.floors ?? null,
@@ -378,6 +650,7 @@ export class DashDataService {
           maxH: patch.maxH ?? rec.maxH ?? 0,
           parts: patch.parts ?? rec.parts ?? 1,
           name: patch.name ?? rec.name ?? '',
+          nameAr: patch.nameAr ?? rec.nameAr ?? '',
           category: patch.category ?? rec.category ?? '',
           landmark: patch.landmark ?? !!rec.landmark,
           floors:
@@ -648,7 +921,7 @@ export class DashDataService {
   }
 
   // ── floors override store (legacy microspot_bld_floors) ────────────────────
-  floorsFor(gId: number, maxH: number | undefined): number {
+  floorsFor(gId: number, maxH: number | undefined | null): number | null {
     try {
       const j = JSON.parse(localStorage.getItem(FLOORS_KEY) || '{}');
       const v = j[String(gId)];
@@ -656,7 +929,9 @@ export class DashDataService {
     } catch {
       /* corrupt store — fall through to the auto rule */
     }
-    return Math.max(1, Math.round((maxH || 30) / 3.5));
+    // no height anywhere → no floor count. 30 m was a stand-in that
+    // printed a confident number for a building nobody measured.
+    return maxH != null ? Math.max(1, Math.round(maxH / 4.0)) : null;
   }
 
   setFloorsFor(gId: number, floors: number | null): void {

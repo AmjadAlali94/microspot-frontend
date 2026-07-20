@@ -10,9 +10,6 @@
 // Distinct from the hover-only grouping already inside MapShellController
 // (private, not exported) — self-contained per the checkpoint-2a brief.
 import mapboxgl from 'mapbox-gl';
-import buffer from '@turf/buffer';
-import bbox from '@turf/bbox';
-import booleanIntersects from '@turf/boolean-intersects';
 import union from '@turf/union';
 import {
   featureCollection,
@@ -21,9 +18,26 @@ import {
 } from '@turf/helpers';
 import { BuildingPart } from './models/building.model';
 
-/** legacy buildings-3d.js constants */
-export const BUFFER_METERS = 2;
-export const DEFAULT_FLOOR_HEIGHT_M = 3.5;
+/** Metres per floor. Measured 2026-07-17 against the buildings that carry BOTH
+ *  a height and a real OSM floor count: the legacy 3.5 overshot 70% of them
+ *  (Emirates Office Tower: 54 real floors, 101 by the 3.5 rule); the median
+ *  implied ratio is 4.0. */
+export const DEFAULT_FLOOR_HEIGHT_M = 4.0;
+
+/** the height a building's yellow model gets when no source knows its real
+ *  one (Amjad 2026-07-17: 6 m, was 3 m — the 3 m pancakes read as flat). */
+export const DEFAULT_MODEL_HEIGHT_M = 6;
+
+/**
+ * The height to extrude a building's model to. Mapbox streets-v8 stamps a
+ * literal 3 m on every extrude=true building it has no real height for, so
+ * that sentinel — and a missing value — becomes the default; a real height
+ * passes through untouched.
+ */
+export function modelHeight(raw: unknown): number {
+  const h = typeof raw === 'number' && isFinite(raw) ? raw : 0;
+  return h <= 3 ? DEFAULT_MODEL_HEIGHT_M : h;
+}
 
 /** legacy computeFloorCount (dash-building3d.js 798). */
 export function computeFloorCount(h: number): number {
@@ -121,84 +135,46 @@ function getAllBuildings(map: mapboxgl.Map): BldFeature[] {
   return features;
 }
 
-function bboxOverlap(b1: number[], b2: number[], margin = 0): boolean {
-  return !(
-    b1[2] + margin < b2[0] ||
-    b1[0] - margin > b2[2] ||
-    b1[3] + margin < b2[1] ||
-    b1[1] - margin > b2[3]
-  );
+/**
+ * The identity of the BUILDING a tile feature belongs to (Amjad 2026-07-17).
+ *
+ * `building_id` points a `building:part` feature at its parent building, so
+ * every part of a multi-part building answers with the parent's id — Burj
+ * Khalifa's 35 parts included. A plain building has no `building_id` and
+ * answers with its own feature id, which each of its tile-clipped pieces
+ * repeats. Two touching NEIGHBOURS never share either.
+ */
+export function buildingIdentity(f: {
+  id?: string | number;
+  properties?: Record<string, unknown> | null;
+}): string | number | null {
+  const bid = f.properties?.['building_id'];
+  if (bid != null && bid !== '') return bid as string | number;
+  return f.id ?? null;
 }
 
 /**
- * legacy groupByBufferedFootprint — expand the clicked feature to every
- * touching piece via 2m-buffered footprint proximity (BFS).
+ * Group the clicked feature with the rest of ITS OWN building, by source
+ * identity (Amjad 2026-07-17 — replaces the legacy groupByBufferedFootprint,
+ * whose 2m-buffered proximity BFS fused touching neighbours into one
+ * selection; that same rule, used by the 2026-05 scan, is why the dataset
+ * carries merged records).
+ *
+ * Keeps: multi-part buildings whole (their parts point at one parent) and
+ * tile-clipped pieces reunited (one feature id, one piece per tile).
+ * Drops:  everything that merely touches.
+ *
+ * `all` is the caller's own source query — each controller owns a different
+ * building source. An identity-less feature (no id, no parent) selects alone.
  */
-export function groupByBufferedFootprint(
-  map: mapboxgl.Map,
-  clickedFeature: BldFeature
+export function groupBySourceIdentity(
+  clickedFeature: BldFeature,
+  all: BldFeature[]
 ): BldFeature[] {
-  const raw = getAllBuildings(map);
-  const seen = new Set<string | number>();
-  interface Item {
-    feature: BldFeature;
-    poly: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>;
-    box: number[];
-    buffered: GeoJSON.Feature | null;
-    checked: boolean;
-  }
-  const unique: Item[] = [];
-  for (const f of raw) {
-    if (f.id != null) {
-      if (seen.has(f.id)) continue;
-      seen.add(f.id);
-    }
-    const poly = getTurfPoly(f);
-    if (!poly) continue;
-    unique.push({
-      feature: f,
-      poly,
-      box: bbox(poly) as number[],
-      buffered: null,
-      checked: false,
-    });
-  }
-  const start =
-    unique.find((it) => it.feature.id === clickedFeature.id) || unique[0];
-  if (!start) return [clickedFeature];
-  const buf = (
-    p: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>
-  ): GeoJSON.Feature => {
-    try {
-      return (buffer(p, BUFFER_METERS, { units: 'meters' }) ||
-        p) as GeoJSON.Feature;
-    } catch {
-      return p as GeoJSON.Feature;
-    }
-  };
-  start.buffered = buf(start.poly);
-  const group: Item[] = [start];
-  const queue: Item[] = [start];
-  start.checked = true;
-  const margin = BUFFER_METERS / 111000;
-  while (queue.length) {
-    const current = queue.shift()!;
-    for (const c of unique) {
-      if (c.checked) continue;
-      if (!bboxOverlap(current.box, c.box, margin)) continue;
-      try {
-        if (booleanIntersects(current.buffered as GeoJSON.Feature, c.poly)) {
-          c.checked = true;
-          c.buffered = buf(c.poly);
-          group.push(c);
-          queue.push(c);
-        }
-      } catch {
-        /* turf hiccup — skip candidate */
-      }
-    }
-  }
-  return group.map((g) => g.feature);
+  const key = buildingIdentity(clickedFeature);
+  if (key == null) return [clickedFeature];
+  const group = all.filter((f) => buildingIdentity(f) === key);
+  return group.length ? group : [clickedFeature];
 }
 
 /**
@@ -274,7 +250,7 @@ export async function queryBuildingFeaturesAt(
     );
     return null;
   }
-  const grouped = groupByBufferedFootprint(map, clicked);
+  const grouped = groupBySourceIdentity(clicked, getAllBuildings(map));
   return expandToAllTilePieces(map, grouped);
 }
 
@@ -333,7 +309,7 @@ export function featuresToLocalPolygons(
 ): BuildingPart[] {
   const out: BuildingPart[] = [];
   for (const f of features) {
-    const height = (f.properties?.['height'] as number) || 30;
+    const height = modelHeight(f.properties?.['height']);
     const minHeight = (f.properties?.['min_height'] as number) || 0;
     const g = f.geometry;
     if (!g) continue;
@@ -461,7 +437,7 @@ export function ghostSurroundings(
     for (const f of all) {
       const g = f.geometry;
       if (!g) continue;
-      const height = ((f.properties && f.properties['height']) as number) || 30;
+      const height = modelHeight(f.properties && f.properties['height']);
       const minHeight =
         ((f.properties && f.properties['min_height']) as number) || 0;
       const rawPolys =

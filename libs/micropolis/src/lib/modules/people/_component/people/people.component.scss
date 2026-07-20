@@ -1,7 +1,7 @@
 /* Ported verbatim from styles/dashboard.css ~6013-6256 (People hub v1048-v1112)
    — see people/DECOMPOSITION.md §4. Generic borrowed classes are scoped under
    .ppl-screen (same rule as .rec-screen in recordings). */
-.ppl-screen{position:fixed;inset:0;z-index:1300;background:#0A0E18;display:flex;flex-direction:column;color:#fff;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.ppl-screen{position:fixed;inset:0;z-index:1300;background:#0A0E18;display:flex;flex-direction:column;color:#fff;font-family:var(--ms-font);}
 lib-ppl-known-table,lib-ppl-detected-table,lib-ppl-merge-review,lib-ppl-known-toolbar,lib-ppl-detected-toolbar{display:contents;}
 
 .ppl-screen .dash-filters{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(10,16,34,0.85);flex-shrink:0;flex-wrap:wrap;position:relative;z-index:8;}
@@ -95,7 +95,7 @@ lib-ppl-known-table,lib-ppl-detected-table,lib-ppl-merge-review,lib-ppl-known-to
 .idn-name-wrap{display:flex;flex-direction:column;gap:1px;min-width:0;}
 .idn-name{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .idn-sub{font-size:10.5px;color:rgba(255,255,255,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.idn-gid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:2px 7px;border-radius:6px;white-space:nowrap;}
+.idn-gid{font-family:var(--ms-font-mono);font-size:10px;color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:2px 7px;border-radius:6px;white-space:nowrap;}
 .idn-chip{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;}
 .idn-chip-unknown{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.55);border:1px solid rgba(255,255,255,0.1);}
 .idn-chip-approved{background:rgba(48,209,88,0.12);color:#30D158;border:1px solid rgba(48,209,88,0.3);}

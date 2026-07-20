@@ -2,6 +2,11 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UiChipComponent } from './chip/ui-chip.component';
 import { UiButtonComponent } from './button/ui-button.component';
+import { UiSelectComponent } from './select/ui-select.component';
+import { UiTreeCheckComponent } from './tree-check/ui-tree-check.component';
+import { UiMenuComponent } from './menu/ui-menu.component';
+import { UiIconComponent } from './icon/ui-icon.component';
+import { UiFloatDirective } from './float/ui-float.directive';
 
 /**
  * Shared, framework-standard presentational components (Emulated
@@ -11,8 +16,24 @@ import { UiButtonComponent } from './button/ui-button.component';
  * pagination, modal, empty-state, …).
  */
 @NgModule({
-  declarations: [UiChipComponent, UiButtonComponent],
+  declarations: [
+    UiChipComponent,
+    UiButtonComponent,
+    UiSelectComponent,
+    UiTreeCheckComponent,
+    UiMenuComponent,
+    UiIconComponent,
+    UiFloatDirective,
+  ],
   imports: [CommonModule],
-  exports: [UiChipComponent, UiButtonComponent],
+  exports: [
+    UiChipComponent,
+    UiButtonComponent,
+    UiSelectComponent,
+    UiTreeCheckComponent,
+    UiMenuComponent,
+    UiIconComponent,
+    UiFloatDirective,
+  ],
 })
 export class UiModule {}

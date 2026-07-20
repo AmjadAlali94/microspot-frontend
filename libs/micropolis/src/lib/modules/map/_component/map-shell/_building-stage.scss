@@ -19,7 +19,7 @@
   backdrop-filter: blur(28px) saturate(1.4); -webkit-backdrop-filter: blur(28px) saturate(1.4);
   border: 1px solid rgba(255,255,255,0.10); border-radius: 20px;
   box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-  z-index: 120; display: flex; flex-direction: column; overflow: hidden; font-family: Poppins, sans-serif;
+  z-index: 120; display: flex; flex-direction: column; overflow: hidden; font-family:var(--ms-font);
   transform: translateX(28px) scale(0.98); opacity: 0; pointer-events: none;
   transition: transform 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease; }
 .map-screen .bld-home-panel.open { transform: none; opacity: 1; pointer-events: auto; }
@@ -105,7 +105,7 @@
 .map-screen .bldp-count .v { font-size: 17px; font-weight: 700; color: #fff; line-height: 1; }
 .map-screen .bldp-count .l { font-size: 9.5px; color: rgba(255,255,255,0.5); text-transform: uppercase;
   letter-spacing: 0.5px; margin-top: 3px; }
-/* (v1096: INSIGHTS section deleted — «الانسايت حذفها»; its facilities hint
+/* (v1096: INSIGHTS section deleted — Amjad: "delete the insights"; its facilities hint
    became the FACILITIES empty state) */
 /* plan (map-oriented, compass) */
 .map-screen .bldp-plan { position: relative; background: rgba(255,255,255,0.03);
@@ -115,8 +115,8 @@
   background: rgba(10,16,34,0.78); border: 1px solid rgba(255,255,255,0.14);
   display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .map-screen .bldp-pin { cursor: pointer; }
-/* v1099: ONE prominent "Look inside" button on the plan («يكون اوضح…
-   خلص بس زر») — gold, glowing, bottom-centre of the plan card */
+/* v1099: ONE prominent "Look inside" button on the plan (Amjad: "make it
+   clearer… just a button") — gold, glowing, bottom-centre of the plan card */
 .map-screen .bldp-plan-fls { position: absolute; bottom: 10px; left: 50%;
   transform: translateX(-50%); z-index: 2; }
 .map-screen .bldp-plan-enter { display: inline-flex; align-items: center; gap: 7px;
@@ -197,7 +197,7 @@
    the hero must paint above its canvas */
 .map-screen .bld-stage-hero { position: absolute; left: 50%; bottom: 22px; z-index: 120;
   display: flex; flex-direction: column; align-items: center; gap: 12px;
-  font-family: Poppins, sans-serif;
+  font-family:var(--ms-font);
   opacity: 0; transform: translateX(-50%) translateY(70px);
   transition: transform 0.5s cubic-bezier(0.22,1,0.36,1) 0.28s, opacity 0.4s ease 0.28s; }
 .map-screen .bld-3d-stage.open .bld-stage-hero { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -233,7 +233,7 @@
 .map-screen .bld-3d-stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 190px;
   background: linear-gradient(to top, rgba(4,6,12,0.9), transparent); pointer-events: none; z-index: 1; }
 .map-screen .bld-stage-hint { position: absolute; left: 16px; bottom: 14px; z-index: 120; display: flex; align-items: center; gap: 5px;
-  font-size: 10px; color: rgba(255,255,255,0.4); pointer-events: none; font-family: Poppins, sans-serif; }
+  font-size: 10px; color: rgba(255,255,255,0.4); pointer-events: none; font-family:var(--ms-font); }
 .map-screen .bld-stage-hint i { font-size: 13px; }
 /* v1079: the map widgets JOIN the map→3D choreography — the robot/patrol
    cards, the left camera/device rail and the zoom control all SLIDE OFF
@@ -270,7 +270,7 @@
      scrolling (camera rows spilled below the viewport, unreachable) and
      widget cards could ride down into the hero band over the close X. */
   /* v1096: with col-l gone the lone column must PIN RIGHT — space-between
-     was flex-starting the single item to the LEFT («لازم تكون على اليمين») */
+     was flex-starting the single item to the LEFT (Amjad: "it must be on the right") */
   .map-screen .bld-home-panel.stage-on .bldp-body { flex-direction: row; align-items: stretch;
     justify-content: flex-end; overflow: visible; min-height: 0;
     padding: 6px 4px 96px; gap: 0; }
@@ -287,7 +287,7 @@
      — col-l holds only the mini 3D (hidden during the stage), so it
      disappears entirely and the left strip belongs to the drawer alone */
   .map-screen .bld-home-panel.stage-on .bldp-col-l { display: none; }
-  /* v1096: the usual panel width («العرض تبعها نفس الي عم نسخدمو كلعادة») */
+  /* v1096: the usual panel width (Amjad: "same width we normally use") */
   .map-screen .bld-home-panel.stage-on .bldp-col-r { width: 344px; }
 }
 @keyframes bldpWgInL { from { opacity: 0; transform: translateX(-46px); } to { opacity: 1; transform: none; } }

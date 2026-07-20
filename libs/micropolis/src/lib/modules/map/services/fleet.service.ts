@@ -98,7 +98,7 @@ export class FleetService {
   }
 
   /** DB-FIRST (Amjad 2026-07-14): the fleet lives in the fake_cameras table
-   *  now — the dashboard's «فيك كاميرا» tab manages it, so a delete there
+   *  now — the dashboard's "Fake cameras" tab manages it, so a delete there
    *  disappears here on the next load. Falls back to the legacy static
    *  expansion when the backend is unreachable or the table is empty. */
   private async expand(): Promise<TreeCamRecord[]> {

@@ -2,25 +2,40 @@
   display: inline-block;
 }
 
+// mono pill with a leading status dot (Amjad's reference row, 2026-07-15) —
+// technical-label styling per DESIGN-SYSTEM.md §5; dot inherits the tone
 .chip {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  border: 1px solid var(--ms-line);
-  background: var(--ms-line-06);
-  color: var(--ms-ink-70);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--ms-r-xs);
+  font-family: var(--ms-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--ms-line-strong);
+  background: transparent;
+  color: var(--ms-text-2);
+}
+.chip::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.75;
+  flex-shrink: 0;
 }
 
 .chip.modified,
 .chip.landmark {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: rgba(245, 158, 11, 0.3);
-  color: var(--ms-amber-ink);
+  background: color-mix(in srgb, var(--ms-warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ms-warning) 35%, transparent);
+  color: var(--ms-warning);
 }
 
 .chip.added {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--ms-green-ink);
+  background: color-mix(in srgb, var(--ms-success) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ms-success) 35%, transparent);
+  color: var(--ms-success);
 }

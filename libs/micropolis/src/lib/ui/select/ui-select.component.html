@@ -1,0 +1,21 @@
+<div class="sel" [class.sm]="size === 'sm'">
+  <button #trig type="button" class="sel-trigger" [class.open]="open" [class.disabled]="disabled" [disabled]="disabled" (click)="toggle($event)">
+    <span class="sel-label" [class.placeholder]="!value">{{ selectedLabel }}</span>
+    <i class="ti ti-chevron-down sel-caret"></i>
+  </button>
+
+  <div class="sel-pop" *ngIf="open" [libUiFloat]="trig" [floatUp]="drop === 'up'" (floatClose)="open = false" (click)="$event.stopPropagation()">
+    <input class="sel-search" *ngIf="searchable" [value]="query" (input)="query = $any($event.target).value">
+    <div class="sel-list">
+      <button
+        type="button"
+        class="sel-opt"
+        *ngFor="let o of filtered"
+        [class.active]="o.value === value"
+        (click)="pick(o, $event)">
+        <i class="ti ti-check sel-check"></i><span>{{ o.label }}</span>
+      </button>
+      <div class="sel-empty" *ngIf="!filtered.length">—</div>
+    </div>
+  </div>
+</div>

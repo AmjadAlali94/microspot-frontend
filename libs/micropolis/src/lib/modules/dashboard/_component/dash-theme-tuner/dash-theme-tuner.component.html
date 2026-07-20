@@ -1,0 +1,31 @@
+<div class="tn-panel" dir="rtl">
+  <div class="tn-head">
+    <b>Theme tuner (temporary)</b>
+    <button class="tn-x" (click)="closed.emit()"><i class="ti ti-x"></i></button>
+  </div>
+
+  <div class="tn-list">
+    <div class="tn-row" *ngFor="let r of rows">
+      <label>{{ r.label }}</label>
+      <div class="tn-ctrl">
+        <input type="range" [min]="r.min" [max]="r.max" step="1" [value]="r.val" (input)="onVal(r, $any($event.target).value)">
+        <input class="tn-num" type="number" [min]="r.min" [max]="r.max" [value]="r.val" (input)="onVal(r, $any($event.target).value)">
+        <span class="tn-unit">{{ r.unit }}</span>
+      </div>
+    </div>
+
+    <div class="tn-sec">Colors</div>
+    <div class="tn-row" *ngFor="let c of colorRows">
+      <label>{{ c.label }}</label>
+      <div class="tn-ctrl">
+        <input type="color" [value]="c.val" (input)="onColor(c, $any($event.target).value)">
+        <span class="tn-hex">{{ c.val }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tn-foot">
+    <lib-ui-button variant="secondary" (click)="reset()">Reset to defaults</lib-ui-button>
+    <lib-ui-button variant="primary" (click)="copySpec()">{{ copied ? 'Copied ✓' : 'Copy values' }}</lib-ui-button>
+  </div>
+</div>

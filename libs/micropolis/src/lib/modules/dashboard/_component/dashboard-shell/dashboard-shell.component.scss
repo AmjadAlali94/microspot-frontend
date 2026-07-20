@@ -6,9 +6,10 @@
    modal styles for every category screen live here too (legacy had them in
    the one dashboard.css). */
 
-.dash-screen{position:fixed;inset:0;z-index:1200;background:#0A0E18;color:#fff;font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden;}
+.dash-screen{position:fixed;inset:0;z-index:1200;background:#0A0E18;color:#fff;font-family:var(--ms-font);overflow:hidden;}
 
-/* live Mapbox backdrop (legacy: the home map at body root) */
+/* live Mapbox backdrop (legacy: the home map at body root) — full-screen; the
+   table card floats over it and the map shows in the slice to its right */
 .dash-screen .dash-backdrop{position:absolute;inset:0;}
 .dash-screen .dash-backdrop .mapboxgl-canvas{outline:none;}
 
@@ -19,38 +20,79 @@
 .dash-screen .dash-topbar,
 .dash-screen .dash-sidebar,
 .dash-screen .dash-filters,
+.dash-screen .dash-result-bar,
 .dash-screen .dash-split-left,
 .dash-screen .dash-split-divider,
 .dash-screen .dash-modal-bg{pointer-events:auto;}
 
 /* ── topbar (legacy 47-53, 136-141) ── */
-.dash-screen .dash-topbar{height:44px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:14px;background:rgba(120,120,128,0.36);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex-shrink:0;position:relative;z-index:10;}
-.dash-screen .dash-back{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:rgba(255,255,255,0.55);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.12s,color 0.12s;}
+/* topbar surface = the table card surface (Amjad 2026-07-16) */
+.dash-screen .dash-topbar{height:48px;padding:0 16px;border-bottom:1px solid var(--ms-line-12);display:flex;align-items:center;gap:14px;background:linear-gradient(calc(var(--tune-light-angle, -45deg) + 180deg), color-mix(in srgb, #fff var(--tune-sheen, 0%), transparent), transparent 42%), color-mix(in srgb, var(--ms-glass) var(--tune-chrome, 90%), transparent);backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));-webkit-backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));box-shadow:inset 0 1px 0 color-mix(in srgb, #fff var(--tune-edge-hi, 0%), transparent), inset 0 -1px 0 color-mix(in srgb, #000 var(--tune-edge-lo, 0%), transparent);flex-shrink:0;position:relative;z-index:10;}
+.dash-screen .dash-topbar-logo{height:20px;display:block;user-select:none;}
+.dash-screen .dash-back{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:rgba(255,255,255,0.55);font-size:15.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.12s,color 0.12s;}
 .dash-screen .dash-back:hover{background:rgba(255,255,255,0.07);color:#fff;}
-.dash-screen .dash-title{font-size:15px;font-weight:600;letter-spacing:0.2px;}
-.dash-screen .dash-title-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-left:8px;}
+.dash-screen .dash-title{font-size:14.5px;font-weight:600;letter-spacing:0.2px;}
+.dash-screen .dash-title-sub{font-size:11.5px;color:rgba(255,255,255,0.45);margin-left:8px;display:flex;align-items:center;gap:5px;min-width:0;}
+/* drill-in breadcrumb inside the fixed topbar (Amjad 2026-07-18) */
+.dash-screen .dash-crumb-root{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:rgba(255,255,255,0.45);transition:color 0.12s;}
+.dash-screen .dash-crumb-root:hover{color:#fff;}
+.dash-screen .dash-crumb-sep{font-size:10px;color:rgba(255,255,255,0.3);}
+:root[dir='rtl'] .dash-screen .dash-crumb-sep{transform:scaleX(-1);}
+.dash-screen .dash-crumb-cur{color:rgba(255,255,255,0.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .dash-screen .dash-topbar-spacer{flex:1;}
-.dash-screen .dash-stat-chip{font-size:11px;padding:6px 10px;border-radius:7px;background:rgba(61,117,244,0.12);border:1px solid rgba(61,117,244,0.3);color:var(--ms-blue-ink);}
-.dash-screen .dash-btn{height:32px;padding:0 14px;border-radius:7px;background:rgba(61,117,244,0.18);border:1px solid rgba(61,117,244,0.4);color:var(--ms-blue-ink);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.12s;font-family:inherit;}
-.dash-screen .dash-btn:hover{background:rgba(61,117,244,0.28);}
+.dash-screen .dash-stat-chip{font-size:10.5px;padding:6px 10px;border-radius:7px;background:color-mix(in srgb, var(--ms-primary) 12%, transparent);border:1px solid color-mix(in srgb, var(--ms-primary) 30%, transparent);color:var(--ms-blue-ink);}
+.dash-screen .dash-btn{height:32px;padding:0 14px;border-radius:7px;background:color-mix(in srgb, var(--ms-primary) 18%, transparent);border:1px solid color-mix(in srgb, var(--ms-primary) 40%, transparent);color:var(--ms-blue-ink);font-size:11.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.12s;font-family:inherit;}
+.dash-screen .dash-btn:hover{background:color-mix(in srgb, var(--ms-primary) 28%, transparent);}
 .dash-screen .dash-btn.secondary{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:#fff;}
 .dash-screen .dash-btn.secondary:hover{background:rgba(255,255,255,0.08);}
 .dash-screen .dash-btn.danger{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#FCA5A5;}
 .dash-screen .dash-btn.danger:hover{background:rgba(239,68,68,0.25);}
+
+/* bell + avatar — copied verbatim from the home topbar (map-shell 57-64) */
+.dash-screen .dash-topbar-btn{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.55);font-size:15.5px;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-topbar-btn:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.dash-screen .dash-save{position:relative;display:inline-flex;}
+.dash-screen .dash-tuner{position:relative;display:inline-flex;}
+.dash-screen .dash-save-count{min-width:18px;height:18px;padding:0 5px;margin-inline-start:2px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.22);border-radius:9px;font-size:10px;font-family:var(--ms-font-mono);}
+.dash-screen .dash-topbar-bell{position:relative;}
+.dash-screen .dash-topbar-bell .badge{position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--ms-pink);border-radius:50%;border:1.5px solid rgba(10,16,34,0.9);}
+.dash-screen .dash-topbar-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;flex:none;border:1.5px solid rgba(255,255,255,0.15);}
+
+/* ── account button + popover (language / theme / sign out) ── */
+.dash-screen .dash-acct{position:relative;}
+.dash-screen .dash-acct-btn{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 10px 0 5px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--ms-text);cursor:pointer;transition:background 0.12s,border-color 0.12s;font-family:inherit;}
+.dash-screen .dash-acct-btn:hover,.dash-screen .dash-acct-btn.open{background:var(--ms-hover);border-color:var(--ms-line);}
+.dash-screen .dash-acct-name{font-size:12px;font-weight:600;white-space:nowrap;}
+.dash-screen .dash-acct-caret{font-size:13.5px;color:var(--ms-text-3);transition:transform 0.15s;}
+.dash-screen .dash-acct-btn.open .dash-acct-caret{transform:rotate(180deg);}
+.dash-screen .dash-acct-menu{position:absolute;top:calc(100% + 8px);right:0;width:240px;padding:8px;background:var(--ms-solid);border:1px solid var(--ms-line-strong);border-radius:var(--ms-r-lg);box-shadow:0 18px 44px rgba(0,0,0,0.45);z-index:60;}
+:root[dir='rtl'] .dash-screen .dash-acct-menu{right:auto;left:0;}
+.dash-screen .dash-acct-head{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;border-bottom:1px solid var(--ms-line);margin-bottom:6px;}
+.dash-screen .dash-acct-head-txt{display:flex;flex-direction:column;min-width:0;}
+.dash-screen .dash-acct-head-txt b{font-size:12.5px;font-weight:600;color:var(--ms-text);}
+.dash-screen .dash-acct-head-txt span{font-size:10.5px;color:var(--ms-text-3);}
+.dash-screen .dash-acct-sec{padding:8px 10px 4px;font-size:9.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ms-text-label);}
+.dash-screen .dash-acct-seg{display:flex;gap:6px;padding:0 8px 6px;}
+.dash-screen .dash-acct-seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;border:1px solid var(--ms-line);border-radius:var(--ms-r-sm);background:transparent;color:var(--ms-text-2);font-size:11.5px;font-weight:500;font-family:inherit;cursor:pointer;transition:background 0.12s,color 0.12s,border-color 0.12s;}
+.dash-screen .dash-acct-seg button:hover{background:var(--ms-hover);color:var(--ms-text);}
+.dash-screen .dash-acct-seg button.active{background:color-mix(in srgb, var(--ms-primary) 16%, transparent);border-color:color-mix(in srgb, var(--ms-primary) 45%, transparent);color:var(--ms-text);}
+.dash-screen .dash-acct-div{height:1px;background:var(--ms-line);margin:6px 8px;}
+.dash-screen .dash-acct-item{display:flex;align-items:center;gap:9px;width:calc(100% - 8px);margin:0 4px 2px;padding:8px 10px;border:none;border-radius:var(--ms-r-sm);background:transparent;color:var(--ms-text-2);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;text-align:start;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-acct-item:hover{background:var(--ms-hover);color:var(--ms-text);}
 
 /* ── main + floating sidebar + pane (legacy 55-82) ── */
 .dash-screen .dash-main{flex:1;display:flex;min-height:0;--dash-sidebar-w:248px;/* 240 width + 8 right gap */}
 .dash-screen .dash-main.sb-hidden{--dash-sidebar-w:0px;}
 .dash-screen .dash-sidebar{
   position:absolute;
-  top:52px;left:8px;bottom:8px;
+  top:56px;left:8px;bottom:8px; /* aligned with the table card top (Amjad 2026-07-17) */
   width:240px;
-  background:var(--ms-glass);
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
+  background:linear-gradient(calc(var(--tune-light-angle, -45deg) + 180deg), color-mix(in srgb, #fff var(--tune-sheen, 0%), transparent), transparent 42%), color-mix(in srgb, var(--ms-glass) var(--tune-chrome, 90%), transparent);
+  backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+  -webkit-backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
   border:1px solid rgba(255,255,255,0.08);
   border-radius:15px;
-  box-shadow:0 20px 30px rgba(0,0,0,0.4);
+  box-shadow:0 20px 30px rgba(0,0,0,0.4), inset 0 1px 0 color-mix(in srgb, #fff var(--tune-edge-hi, 0%), transparent), inset 0 -1px 0 color-mix(in srgb, #000 var(--tune-edge-lo, 0%), transparent);
   padding:6px 8px 14px;
   overflow-y:auto;
   z-index:7;
@@ -59,18 +101,17 @@
 }
 .dash-screen .dash-sidebar.hidden{width:0;padding:6px 0 14px;border-width:0;overflow:hidden;opacity:0;pointer-events:none;}
 .dash-screen .dash-sb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 8px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:6px;flex-shrink:0;}
-.dash-screen .dash-sb-head-ttl{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.55);font-weight:600;}
-.dash-screen .dash-sb-collapse{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:rgba(255,255,255,0.55);font-size:15px;cursor:pointer;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-sb-head-ttl{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.55);font-weight:600;}
+.dash-screen .dash-sb-collapse{width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:rgba(255,255,255,0.55);font-size:14.5px;cursor:pointer;transition:background 0.12s,color 0.12s;}
 .dash-screen .dash-sb-collapse:hover{background:rgba(255,255,255,0.07);color:#fff;}
-.dash-screen .dash-sb-section{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.5);padding:4px 12px 4px;flex-shrink:0;}
-.dash-screen .dash-sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;font-size:13px;color:rgba(255,255,255,0.7);cursor:pointer;transition:background 0.12s ease,color 0.12s ease;margin-bottom:1px;flex-shrink:0;white-space:nowrap;}
+.dash-screen .dash-sb-section{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.5);padding:4px 12px 4px;flex-shrink:0;}
+.dash-screen .dash-sb-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;font-size:12.5px;color:rgba(255,255,255,0.7);cursor:pointer;transition:background 0.12s ease,color 0.12s ease;margin-bottom:1px;flex-shrink:0;white-space:nowrap;}
 .dash-screen .dash-sb-item:hover{background:rgba(255,255,255,0.04);color:#fff;}
-.dash-screen .dash-sb-item.active{background:rgba(61,117,244,0.14);color:var(--ms-blue-ink);border:1px solid rgba(61,117,244,0.3);padding:8px 11px;}
-.dash-screen .dash-sb-item .dash-sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-.dash-screen .dash-sb-item .dash-sb-count{margin-left:auto;font-size:11px;color:rgba(255,255,255,0.4);font-variant-numeric:tabular-nums;}
-.dash-screen .dash-sb-item .ti{width:16px;height:16px;font-size:15px;}
+.dash-screen .dash-sb-item.active{background:color-mix(in srgb, var(--ms-primary) 14%, transparent);color:var(--ms-blue-ink);border:1px solid color-mix(in srgb, var(--ms-primary) 30%, transparent);padding:8px 11px;}
+.dash-screen .dash-sb-item .dash-sb-ico{font-size:14.5px;flex-shrink:0;}
+.dash-screen .dash-sb-item .dash-sb-count{margin-inline-start:auto;}
+.dash-screen .dash-sb-item .ti{width:16px;height:16px;font-size:14.5px;}
 /* sign out — bottom of the card, clear of the floating language toggle */
-.dash-screen .dash-sb-signout{margin-top:auto;margin-bottom:48px;width:100%;background:transparent;border:0;font-family:inherit;text-align:start;}
 
 /* pane: transparent; CONTAINMENT for the migrated fullscreen screens —
    a transformed ancestor is the containing block for their
@@ -86,122 +127,143 @@
 .dash-screen .dash-cat-host .dash-split-divider{pointer-events:auto;}
 
 /* ── floating filter bar (legacy 87, 127-147) ── */
-.dash-screen .dash-filters{position:absolute;top:8px;left:calc(8px + var(--dash-sidebar-w,248px));right:8px;margin:0;padding:6px 16px;border:1px solid rgba(255,255,255,0.08);border-radius:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ms-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 24px rgba(0,0,0,0.35);z-index:6;transition:left 0.22s ease;}
-.dash-screen .dash-input,.dash-screen .dash-select{height:32px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:7px;padding:0 12px;font-size:12px;outline:none;transition:border 0.12s;font-family:inherit;}
-.dash-screen .dash-input:focus,.dash-screen .dash-select:focus{border-color:rgba(61,117,244,0.5);}
+/* merged: the filter row is now the TOP SECTION of the drawer panel (not a
+   separate floating bar) — one continuous glass card (Amjad 2026-07-15) */
+/* filters — the table card's header row (full width of the card) */
+.dash-screen .dash-filters{padding:11px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);flex-shrink:0;}
+.dash-screen .dash-input,.dash-screen .dash-select{height:32px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#fff;border-radius:7px;padding:0 12px;font-size:11.5px;outline:none;transition:border 0.12s;font-family:inherit;}
+.dash-screen .dash-input:focus,.dash-screen .dash-select:focus{border-color:color-mix(in srgb, var(--ms-primary) 50%, transparent);}
 .dash-screen .dash-input::placeholder{color:rgba(255,255,255,0.35);}
 .dash-screen .dash-input.search{width:260px;padding-left:34px;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>');background-repeat:no-repeat;background-position:11px center;}
 .dash-screen .dash-select option{background:var(--ms-solid);color:#fff;}
 .dash-screen .dash-range{display:flex;align-items:center;gap:4px;}
 .dash-screen .dash-range .dash-input{width:70px;padding:0 8px;}
-.dash-screen .dash-range-sep{color:rgba(255,255,255,0.3);font-size:11px;}
-.dash-screen .dash-check{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,0.7);cursor:pointer;user-select:none;padding:0 4px;}
+.dash-screen .dash-range-sep{color:rgba(255,255,255,0.3);font-size:10.5px;}
+.dash-screen .dash-check{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(255,255,255,0.7);cursor:pointer;user-select:none;padding:0 4px;}
 .dash-screen .dash-check input{accent-color:var(--ms-blue);}
 
 /* collapsed-sidebar cat strip (legacy 4564-4592) */
-.dash-screen .dash-filter-cat-strip{display:none;align-items:center;gap:6px;padding-right:4px;border-right:1px solid rgba(255,255,255,0.10);margin-right:2px;}
-.dash-screen .dash-main.sb-hidden .dash-filter-cat-strip{display:inline-flex;}
-.dash-screen .dash-cat-expand{width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:rgba(255,255,255,0.55);font-size:16px;cursor:pointer;transition:background 0.12s,color 0.12s;}
-.dash-screen .dash-cat-expand:hover{background:rgba(255,255,255,0.07);color:#fff;}
-.dash-screen .dash-cat-name{font-size:12px;font-weight:600;color:#fff;letter-spacing:-0.1px;padding-right:4px;}
 
 /* ── result bar (legacy 142-147) ── */
-.dash-screen .dash-result-bar{padding:10px 18px;font-size:12px;color:rgba(255,255,255,0.55);display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,0.06);}
-.dash-screen .dash-result-bar strong{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;}
+.dash-screen .dash-result-bar{padding:10px 18px;font-size:11.5px;color:rgba(255,255,255,0.55);display:flex;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;}
+.dash-screen .dash-result-bar strong{color:#fff;font-weight:600;font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;}
+.dash-screen .dash-result-bar .dash-cols{margin-inline-start:auto;}
+.dash-screen .dash-cols-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:transparent;border:none;border-radius:6px;color:var(--ms-text-2);font-family:inherit;font-size:11px;font-weight:500;cursor:pointer;transition:background 0.12s,color 0.12s;}
+.dash-screen .dash-cols-btn:hover{background:var(--ms-hover);color:var(--ms-text);}
+.dash-screen .dash-cols-btn i{font-size:13.5px;}
 .dash-screen .cam-result-count{display:inline-flex;align-items:center;}
+.dash-screen .cam-result-count b,.dash-screen .cam-grp-count{font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;}
 .dash-screen .cam-group-bar{margin-left:auto;display:inline-flex;align-items:center;}
 
 /* ── table (legacy 171-198, 300-301) ── */
 .dash-screen .dash-table-wrap{flex:1;overflow:auto;position:relative;transform:translateZ(0);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
-.dash-screen table.dash-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;}
-.dash-screen table.dash-table thead th{position:sticky;top:0;z-index:2;background:var(--ms-solid);text-align:left;font-weight:500;color:rgba(255,255,255,0.55);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;transform:translateZ(0);will-change:transform;}
+.dash-screen table.dash-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;font-variant-numeric:tabular-nums;}
+.dash-screen table.dash-table thead th{position:sticky;top:0;z-index:2;background:var(--ms-surface-table-head);text-align:left;font-weight:500;color:rgba(255,255,255,0.55);padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:10.5px;text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;transform:translateZ(0);will-change:transform;}
 .dash-screen table.dash-table tbody td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(255,255,255,0.85);vertical-align:middle;white-space:nowrap;}
 .dash-screen table.dash-table tbody tr{cursor:pointer;}
 .dash-screen table.dash-table tbody tr:hover{background:rgba(255,255,255,0.03);}
 .dash-screen table.dash-table tbody tr.is-modified td{background:rgba(245,158,11,0.06);}
 .dash-screen table.dash-table tbody tr.is-added td{background:rgba(16,185,129,0.06);}
-.dash-screen table.dash-table tbody tr.row-highlight td{background:rgba(61,117,244,0.18) !important;}
-.dash-screen .cell-mono{font-family:'SF Mono',Menlo,monospace;font-size:11.5px;color:rgba(255,255,255,0.55);}
+.dash-screen table.dash-table tbody tr.row-highlight td{background:color-mix(in srgb, var(--ms-primary) 18%, transparent) !important;}
+.dash-screen .cell-mono{font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;font-size:11px;color:rgba(255,255,255,0.55);}
 .dash-screen .cell-name{color:#fff;font-weight:500;}
 .dash-screen .cell-name.empty{color:rgba(255,255,255,0.3);font-style:italic;font-weight:400;}
-.dash-screen .cell-height{font-variant-numeric:tabular-nums;color:#6EE7B7;}
-.dash-screen .cell-dim{font-size:11.5px;color:rgba(255,255,255,0.6);}
+.dash-screen .cell-height{font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;color:var(--ms-success);}
+/* technical-value numbers (DESIGN-SYSTEM.md §5) — mono + aligned digits */
+.dash-screen .cell-num{font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;}
+.dash-screen .cell-dim{font-size:11px;color:rgba(255,255,255,0.6);}
 .dash-screen .cell-soft{color:rgba(255,255,255,0.75);}
 .dash-screen .cell-none{color:rgba(255,255,255,0.3);}
-.dash-screen .cell-tag{display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:10.5px;border:1px solid rgba(255,255,255,0.08);}
+.dash-screen .cell-tag{display:inline-block;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7);font-size:10px;border:1px solid rgba(255,255,255,0.08);}
 .dash-screen .cell-tag.landmark{background:rgba(245,158,11,0.15);color:#FCD34D;border-color:rgba(245,158,11,0.3);}
 .dash-screen .cell-tag.added{background:rgba(16,185,129,0.15);color:#6EE7B7;border-color:rgba(16,185,129,0.35);}
 .dash-screen .cell-tag.modified{background:rgba(245,158,11,0.15);color:#FCD34D;border-color:rgba(245,158,11,0.3);}
 .dash-screen .row-actions{display:flex;gap:4px;}
-.dash-screen .row-actions button{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.65);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.dash-screen .row-actions button{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.65);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13.5px;}
 .dash-screen .row-actions button:hover{background:rgba(255,255,255,0.1);color:#fff;}
 .dash-screen .row-actions button.delete:hover{background:rgba(239,68,68,0.2);color:#FCA5A5;border-color:rgba(239,68,68,0.3);}
 .dash-screen .dash-empty-cell{text-align:center;padding:30px;color:rgba(255,255,255,0.4);}
 
 /* ── pagination (legacy) ── */
-.dash-screen .dash-pagination{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px;font-size:12.5px;background:rgba(11,17,35,0.4);}
-.dash-screen .dash-pagination button{height:30px;min-width:30px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);cursor:pointer;font-size:12.5px;font-family:inherit;}
+.dash-screen .dash-pagination{padding:12px 18px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px;font-size:12px;background:color-mix(in srgb, var(--ms-surface-table-head) var(--tune-pgfoot, 40%), transparent);}
+.dash-screen .dash-page-size{margin-inline-start:auto;width:74px;flex:none;}
+.dash-screen .dash-pagination button{height:30px;min-width:30px;padding:0 9px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.75);cursor:pointer;font-size:12px;font-family:var(--ms-font-mono);font-variant-numeric:tabular-nums;}
 .dash-screen .dash-pagination button:hover:not(:disabled){background:rgba(255,255,255,0.1);}
 .dash-screen .dash-pagination button:disabled{opacity:0.35;cursor:default;}
-.dash-screen .dash-pagination button.current{background:rgba(61,117,244,0.18);color:var(--ms-blue-ink);border-color:rgba(61,117,244,0.4);}
+.dash-screen .dash-pagination button.current{background:color-mix(in srgb, var(--ms-primary) 18%, transparent);color:var(--ms-blue-ink);border-color:color-mix(in srgb, var(--ms-primary) 40%, transparent);}
 .dash-screen .dash-pagination .dash-page-ellipsis{color:rgba(255,255,255,0.3);padding:0 4px;}
 .dash-screen .dash-pagination .dash-page-info{margin-left:auto;color:rgba(255,255,255,0.45);}
 
-/* ── floating table drawer + divider + gradients (legacy 200-278) ── */
+/* ── table card + map backdrop (Amjad 2026-07-15): the table is its own
+   self-contained floating card (filters header + result + rows + pagination),
+   and the live map is the full-screen backdrop shown in the slice to its
+   right — the two are SEPARATE, not merged. The divider is a full-height
+   handle flush with the card's right edge; drag sets --dash-panel-w (px). ── */
 .dash-screen .dash-split{position:absolute;inset:0;display:flex;min-height:0;min-width:0;pointer-events:none;}
 .dash-screen .dash-split-left{
-  position:absolute;top:60px;left:calc(8px + var(--dash-sidebar-w,248px));bottom:8px;
-  width:var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6));max-width:1100px;
-  display:flex;flex-direction:column;
-  min-width:0;min-height:0;
-  background:var(--ms-glass);
-  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-  border:1px solid rgba(255,255,255,0.08);
-  border-radius:15px;
-  box-shadow:0 20px 30px rgba(0,0,0,0.4);
+  position:absolute;top:8px;left:calc(8px + var(--dash-sidebar-w,248px));bottom:8px;
+  width:var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6));
+  /* never let the card cross the 8px right margin — caps a stale px drag width
+     when the window narrows or the sidebar opens (JS re-clamps --dash-panel-w
+     so the divider stays glued; this is the paint-frame safety net) */
+  max-width:calc(100% - 16px - var(--dash-sidebar-w,248px));
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:linear-gradient(calc(var(--tune-light-angle, -45deg) + 180deg), color-mix(in srgb, #fff var(--tune-sheen, 0%), transparent), transparent 42%), color-mix(in srgb, var(--ms-glass) var(--tune-chrome, 90%), transparent);
+  backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));-webkit-backdrop-filter:blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+  border:1px solid var(--ms-line-12);
+  border-radius:var(--ms-r-xl);
+  box-shadow:0 20px 30px rgba(0,0,0,0.4), inset 0 1px 0 color-mix(in srgb, #fff var(--tune-edge-hi, 0%), transparent), inset 0 -1px 0 color-mix(in srgb, #000 var(--tune-edge-lo, 0%), transparent);
   z-index:5;overflow:hidden;
   transition:left 0.22s ease,width 0.22s ease;
 }
 .dash-screen .dash-split-right{position:absolute;inset:0;width:100%;min-width:0;background:transparent;pointer-events:none;}
-.dash-screen .dash-split-right::before,.dash-screen .dash-split-right::after{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:1;}
-.dash-screen .dash-split-right::before{top:0;height:244px;background:linear-gradient(to bottom,#000E23 0%,rgba(29,32,44,0) 100%);}
-.dash-screen .dash-split-right::after{bottom:0;height:150px;background:linear-gradient(to top,#000E23 0%,rgba(29,32,44,0) 100%);}
+/* invisible hit-area straddling the card's right edge — NO full-height line in
+   any state; the only visible part is the short grip pill (::before) */
 .dash-screen .dash-split-divider{
-  position:absolute;top:50%;transform:translateY(-50%);
-  left:calc(8px + var(--dash-sidebar-w,248px) + var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6)) - 3px);
-  width:10px;height:64px;border-radius:6px;
-  background:rgba(255,255,255,0.10);
-  border:1px solid rgba(255,255,255,0.10);
+  position:absolute;top:8px;bottom:8px;
+  left:calc(8px + var(--dash-sidebar-w,248px) + var(--dash-panel-w,calc((100% - 16px - var(--dash-sidebar-w,248px)) * 0.6)) - 6px);
+  width:12px;
+  background:transparent;
   cursor:col-resize;z-index:8;
   display:flex;align-items:center;justify-content:center;
-  transition:background 0.12s;
+  /* animate in lock-step with the card (which transitions left/width) so the
+     grip never separates during a sidebar open/close; frozen while dragging */
+  transition:left 0.22s ease;
 }
-.dash-screen .dash-split-divider::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:2px;height:28px;background:rgba(255,255,255,0.25);border-radius:1px;transition:background 0.12s,height 0.12s;}
-.dash-screen .dash-split-divider:hover{background:rgba(61,117,244,0.25);}
-.dash-screen .dash-split-divider:hover::before{background:rgba(167,197,251,0.85);height:40px;}
-.dash-screen .dash-split-divider.dragging{background:rgba(61,117,244,0.45);}
-.dash-screen .dash-split-divider.dragging::before{background:var(--ms-blue-ink);height:40px;}
+.dash-screen .dash-split-divider::before{content:'';width:4px;height:46px;border-radius:3px;background:rgba(255,255,255,0.4);box-shadow:0 1px 4px rgba(0,0,0,0.4);transition:background 0.12s,height 0.12s;}
+.dash-screen .dash-split-divider:hover::before{background:rgba(255,255,255,0.75);height:54px;}
+.dash-screen .dash-split-divider.dragging::before{background:#fff;height:54px;}
 .dash-screen.dash-resizing,.dash-screen.dash-resizing *{cursor:col-resize !important;user-select:none !important;}
+/* freeze the card's width transition while dragging so the grip stays glued to
+   the card's right edge instead of lagging behind it */
+.dash-screen.dash-resizing .dash-split-left,
+.dash-screen.dash-resizing .dash-split-divider{transition:none;}
+/* during a window-resize burst the card's % max-width caps it INSTANTLY while a
+   transitioning divider would lag behind — freeze both so the grip tracks the
+   card edge frame-for-frame; transitions return once resizing settles (the
+   sidebar open/close still animates because it is not a resize) */
+.dash-screen.dash-win-resizing .dash-split-left,
+.dash-screen.dash-win-resizing .dash-split-divider{transition:none;}
 .dash-screen.dash-resizing .mapboxgl-canvas{pointer-events:none;}
 
 /* ── cameras group-by dropdown (legacy 148-169) ── */
 .dash-screen .cam-group-dd{position:relative;display:inline-flex;}
-.dash-screen .cam-group-trigger{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:8px;color:rgba(255,255,255,0.85);font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.dash-screen .cam-group-trigger{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:8px;color:rgba(255,255,255,0.85);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
 .dash-screen .cam-group-trigger:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.18);}
-.dash-screen .cam-group-trigger.open{background:rgba(61,117,244,0.14);border-color:rgba(61,117,244,0.55);}
-.dash-screen .cam-group-trigger > i:first-child{font-size:16px;color:var(--ms-blue);}
+.dash-screen .cam-group-trigger.open{background:color-mix(in srgb, var(--ms-primary) 14%, transparent);border-color:color-mix(in srgb, var(--ms-primary) 55%, transparent);}
+.dash-screen .cam-group-trigger > i:first-child{font-size:15.5px;color:var(--ms-blue);}
 .dash-screen .cam-group-summary{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.dash-screen .cam-group-caret{font-size:14px;opacity:.6;transition:transform .18s ease;}
+.dash-screen .cam-group-caret{font-size:13.5px;opacity:.6;transition:transform .18s ease;}
 .dash-screen .cam-group-trigger.open .cam-group-caret{transform:rotate(180deg);}
 .dash-screen .cam-group-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:230px;background:var(--ms-menu);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,0.55);z-index:200;display:none;text-align:left;}
 .dash-screen .cam-group-menu.open{display:block;animation:camGroupIn .14s ease;}
 @keyframes camGroupIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
-.dash-screen .cam-group-menu-title{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-weight:700;padding:6px 10px 8px;}
-.dash-screen .cam-group-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:transparent;border:none;border-radius:7px;color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;font-family:inherit;text-align:left;cursor:pointer;transition:background .12s ease;}
+.dash-screen .cam-group-menu-title{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-weight:700;padding:6px 10px 8px;}
+.dash-screen .cam-group-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;background:transparent;border:none;border-radius:7px;color:rgba(255,255,255,0.8);font-size:12.5px;font-weight:500;font-family:inherit;text-align:left;cursor:pointer;transition:background .12s ease;}
 .dash-screen .cam-group-item:hover{background:rgba(255,255,255,0.06);}
-.dash-screen .cam-group-item-icon{font-size:16px;opacity:.65;}
+.dash-screen .cam-group-item-icon{font-size:15.5px;opacity:.65;}
 .dash-screen .cam-group-check{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid rgba(255,255,255,0.25);border-radius:5px;flex:0 0 18px;transition:background .12s ease,border-color .12s ease;}
-.dash-screen .cam-group-check i{font-size:12px;color:#fff;opacity:0;transition:opacity .12s ease;}
+.dash-screen .cam-group-check i{font-size:11.5px;color:#fff;opacity:0;transition:opacity .12s ease;}
 .dash-screen .cam-group-item.checked .cam-group-check{background:var(--ms-blue);border-color:var(--ms-blue);}
 .dash-screen .cam-group-item.checked .cam-group-check i{opacity:1;}
 .dash-screen .cam-group-item.checked{color:#fff;}
@@ -209,9 +271,9 @@
 
 /* cameras row action buttons (legacy 5623-5636) */
 .dash-screen .cam-act-btn{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.65);border-radius:7px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
-.dash-screen .cam-act-btn:hover{background:rgba(61,117,244,0.18);color:#fff;border-color:rgba(61,117,244,0.5);}
+.dash-screen .cam-act-btn:hover{background:color-mix(in srgb, var(--ms-primary) 18%, transparent);color:#fff;border-color:color-mix(in srgb, var(--ms-primary) 50%, transparent);}
 .dash-screen .cam-act-btn.cam-act-del:hover{background:rgba(242,15,102,0.18);color:#fff;border-color:rgba(242,15,102,0.55);}
-.dash-screen .cam-act-btn .ti{font-size:14px;}
+.dash-screen .cam-act-btn .ti{font-size:13.5px;}
 .dash-screen .cam-row:hover .cam-row-actions{opacity:1;}
 .dash-screen .cam-row-actions{opacity:0.85;display:inline-flex;gap:4px;}
 
@@ -220,13 +282,143 @@
 .dash-screen .dash-modal-bg.active{display:flex;}
 .dash-screen .dash-modal{width:min(520px,92vw);background:var(--ms-solid);border:1px solid rgba(255,255,255,0.1);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,0.5);max-height:90vh;overflow-y:auto;}
 .dash-screen .dash-modal-head{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;}
-.dash-screen .dash-modal-title{font-size:15px;font-weight:600;}
-.dash-screen .dash-modal-close{width:30px;height:30px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.55);cursor:pointer;font-size:14px;}
+.dash-screen .dash-modal-title{font-size:14.5px;font-weight:600;}
+.dash-screen .dash-modal-close{width:30px;height:30px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.55);cursor:pointer;font-size:13.5px;}
 .dash-screen .dash-modal-close:hover{background:rgba(255,255,255,0.05);color:#fff;}
 .dash-screen .dash-modal-body{padding:20px;}
 .dash-screen .dash-modal-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:10px;justify-content:flex-end;}
 .dash-screen .dash-field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
-.dash-screen .dash-field label{font-size:11.5px;color:rgba(255,255,255,0.55);}
+.dash-screen .dash-field label{font-size:11px;color:rgba(255,255,255,0.55);}
 .dash-screen .dash-field .dash-input,.dash-screen .dash-field .dash-select{width:100%;}
 .dash-screen .dash-field.row{flex-direction:row;gap:10px;}
 .dash-screen .dash-field.row > div{flex:1;display:flex;flex-direction:column;gap:6px;}
+
+/* ── per-column filter row — shared by every table screen (buildings/roads/
+   outdoor/fake-cameras); sticks right under the header row ── */
+.dash-screen table.dash-table thead .dash-cf-row th{top:37px;padding:6px 10px 8px;background:var(--ms-surface-table-head);}
+/* sticky th cells are sibling stacking contexts — the cell with an OPEN
+   popover must rise above its neighbours or the list's top strip renders
+   beneath them (the container-distortion Amjad flagged) */
+.dash-screen table.dash-table thead .dash-cf-row th:has(.tc-pop),
+.dash-screen table.dash-table thead .dash-cf-row th:has(.sel-pop),
+.dash-screen table.dash-table thead .dash-cf-row th:has(.mn-pop){z-index:6;}
+/* filter controls sit on the translucent head strip — their own fill is
+   20% more transparent too (Amjad 2026-07-16) */
+.dash-screen .dash-cf-row .dash-cf-input,
+.dash-screen .dash-cf-row .sel-trigger,
+.dash-screen .dash-cf-row .tc-trigger{background:color-mix(in srgb, var(--ms-surface-input) var(--tune-field, 39%), transparent);}
+.dash-screen .dash-cf-input{width:100%;min-width:56px;height:26px;padding:0 8px;background:var(--ms-surface-input);border:1px solid var(--ms-line);border-radius:6px;color:var(--ms-text);font-size:10.5px;font-family:inherit;outline:none;transition:border 0.12s;}
+.dash-screen .dash-cf-input:focus{border-color:color-mix(in srgb, var(--ms-primary) 50%, transparent);}
+.dash-screen .dash-cf-input::placeholder{color:var(--ms-text-placeholder);}
+.dash-screen select.dash-cf-input{padding:0 4px;}
+.dash-screen .dash-cf-pair{display:flex;gap:4px;}
+.dash-screen .dash-cf-pair .dash-cf-input{min-width:0;}
+/* number spinners eat the tiny width — hide them */
+.dash-screen .dash-cf-input::-webkit-outer-spin-button,
+.dash-screen .dash-cf-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+/* extra checkbox filters live inside a lib-ui-menu popover (Amjad: folded
+   into a dropdown, not inline). The flex pairs an input with its menu. */
+.dash-screen .dash-cf-flex{display:flex;align-items:center;position:relative;}
+.dash-screen .dash-cf-flex .dash-cf-input{padding-inline-end:26px;}
+.dash-screen .dash-cf-flex lib-ui-menu{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);}
+.dash-screen .dash-cf-flex .mn-trigger{width:22px;height:22px;background:transparent;border:none;font-size:12.5px;color:var(--ms-text-3);}
+.dash-screen .dash-cf-flex .mn-trigger:hover{color:var(--ms-text);background:transparent;}
+.dash-screen .dash-cf-flex .mn-trigger.active{color:var(--ms-primary);background:transparent;border:none;}
+/* .dash-cf-check + the custom checkboxes render inside panels that libUiFloat
+   reparents to <body> while open — they must NOT require the .dash-screen
+   ancestor (deliberate exception to the root-class scoping rule) */
+.dash-cf-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--ms-text-2);white-space:nowrap;cursor:pointer;user-select:none;}
+.dash-cf-check:hover{color:var(--ms-text);}
+/* custom checkbox (default = border only; checked = primary + tick) —
+   shared look with the tree-check component */
+.dash-cf-check input,
+.dash-cols-item input,
+.dash-sel-cell input{
+  appearance:none;-webkit-appearance:none;
+  width:15px;height:15px;margin:0;
+  border:1.5px solid var(--ms-line-strong);border-radius:4px;
+  background:transparent;display:grid;place-content:center;cursor:pointer;flex:none;
+  transition:background 0.1s,border-color 0.1s;
+}
+.dash-cf-check input::before,
+.dash-cols-item input::before,
+.dash-sel-cell input::before{
+  content:'';width:8px;height:8px;transform:scale(0);background:#fff;
+  clip-path:polygon(14% 44%, 0 60%, 40% 100%, 100% 16%, 84% 4%, 39% 73%);
+}
+.dash-cf-check input:hover,
+.dash-cols-item input:hover,
+.dash-sel-cell input:hover{border-color:var(--ms-border-hover);}
+.dash-cf-check input:checked,
+.dash-cols-item input:checked,
+.dash-sel-cell input:checked{background:var(--ms-primary);border-color:var(--ms-primary);}
+.dash-cf-check input:checked::before,
+.dash-cols-item input:checked::before,
+.dash-sel-cell input:checked::before{transform:scale(1);}
+
+/* actions group — always pinned to the table's end side (right in LTR);
+   order from the right: Add → Export → Columns */
+.dash-screen .dash-filter-actions{display:flex;align-items:center;gap:10px;margin-inline-start:auto;}
+
+/* ── column picker dropdown ── (body-portaled while open — no .dash-screen) */
+.dash-screen .dash-cols{position:relative;}
+.dash-cols-menu{position:absolute;top:calc(100% + 6px);right:0;width:200px;padding:6px;background:color-mix(in srgb, var(--ms-solid) var(--tune-pop, 50%), transparent);backdrop-filter:blur(var(--tune-pop-blur, 10px));-webkit-backdrop-filter:blur(var(--tune-pop-blur, 10px));border:1px solid var(--ms-line-strong);border-radius:var(--tune-pop-radius, 13px);box-shadow:0 16px 40px rgba(0,0,0,0.45);z-index:60;}
+:root[dir='rtl'] .dash-cols-menu{right:auto;left:0;}
+.dash-cols-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:6px;font-size:11.5px;color:var(--ms-text-2);cursor:pointer;user-select:none;}
+.dash-cols-item:hover{background:var(--ms-hover);color:var(--ms-text);}
+
+/* ── roads multi-select + merge (legacy v269/v734) ── */
+.dash-screen th.dash-sel-cell,
+.dash-screen td.dash-sel-cell{width:36px;min-width:36px;padding-inline-end:0;}
+.dash-screen table.dash-table tbody tr.row-checked td{background:color-mix(in srgb, var(--ms-primary) 10%, transparent);}
+.dash-screen .dash-merge-hint{margin:0 0 10px;font-size:11.5px;color:var(--ms-text-2);line-height:1.6;}
+.dash-screen .dash-merge-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:11.5px;color:var(--ms-text-2);cursor:pointer;user-select:none;}
+.dash-screen .dash-merge-row:hover{background:var(--ms-hover);color:var(--ms-text);}
+.dash-screen .dash-merge-row input{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:0;border:1.5px solid var(--ms-line-strong);border-radius:50%;display:grid;place-content:center;cursor:pointer;flex:none;transition:background 0.1s,border-color 0.1s;}
+.dash-screen .dash-merge-row input::before{content:'';width:6px;height:6px;border-radius:50%;transform:scale(0);background:#fff;}
+.dash-screen .dash-merge-row input:checked{background:var(--ms-primary);border-color:var(--ms-primary);}
+.dash-screen .dash-merge-row input:checked::before{transform:scale(1);}
+.dash-screen .dash-toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(10,16,34,0.92);border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:10px 16px;font-size:12px;color:#fff;z-index:900;pointer-events:none;}
+
+/* scrollbars — slim dark thumbs (Amjad 2026-07-16: the default light
+   thumb looked broken on the card) */
+.dash-screen .dash-table-wrap::-webkit-scrollbar,
+.dash-screen .dash-sidebar::-webkit-scrollbar{width:9px;height:9px;}
+.dash-screen .dash-table-wrap::-webkit-scrollbar-thumb,
+.dash-screen .dash-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:5px;border:2px solid transparent;background-clip:padding-box;}
+.dash-screen .dash-table-wrap::-webkit-scrollbar-thumb:hover,
+.dash-screen .dash-sidebar::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.28);background-clip:padding-box;}
+.dash-screen .dash-table-wrap::-webkit-scrollbar-track,
+.dash-screen .dash-table-wrap::-webkit-scrollbar-corner,
+.dash-screen .dash-sidebar::-webkit-scrollbar-track{background:transparent;}
+
+/* ── split grid (Amjad 2026-07-16): heads OUTSIDE the rows' scroll container ── */
+.dash-screen .dash-grid-head{position:relative;z-index:5;flex-shrink:0;overflow:visible;}
+.dash-screen .dash-grid-head table.dash-table{position:relative;z-index:1;}
+.dash-screen .dash-grid-head table.dash-table{table-layout:fixed;}
+.dash-screen .dash-grid-head table.dash-table thead th{position:static;background:color-mix(in srgb, var(--ms-surface-table-head) var(--tune-head, 40%), transparent);}
+.dash-screen .dash-grid-head table.dash-table thead .dash-cf-row th{position:static;background:color-mix(in srgb, var(--ms-surface-table-head) var(--tune-cf, 40%), transparent);}
+.dash-screen .dash-grid-body table.dash-table{table-layout:fixed;}
+.dash-screen .dash-grid-body td{overflow:hidden;text-overflow:ellipsis;}
+/* scrolled: the title row folds away SMOOTHLY and only the filter row
+   remains — cells animate their box to zero (row height follows), so the
+   column widths never change and the body edge glides with it */
+.dash-screen .dash-grid-head table.dash-table thead tr:not(.dash-cf-row) th{transition:padding 0.22s ease,font-size 0.22s ease,line-height 0.22s ease,border-bottom-width 0.22s ease;}
+.dash-screen .dash-grid-head.head-collapsed table.dash-table thead tr:not(.dash-cf-row) th{padding-top:0;padding-bottom:0;font-size:0;line-height:0;border-bottom-width:0;overflow:hidden;}
+
+/* liquid-glass refraction opt-in (the tuner's "edge distortion" toggle) — one displacement
+   filter PER surface (map generated at the surface's size/radius, thin rim
+   band like the Control-Center pills); it runs BEFORE blur/saturate. */
+:root.ms-refract .dash-screen .dash-topbar{
+  backdrop-filter:url('#ms-liquid-tb') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+  -webkit-backdrop-filter:url('#ms-liquid-tb') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+}
+:root.ms-refract .dash-screen .dash-sidebar{
+  backdrop-filter:url('#ms-liquid-sb') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+  -webkit-backdrop-filter:url('#ms-liquid-sb') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+}
+:root.ms-refract .dash-screen .dash-split-left{
+  backdrop-filter:url('#ms-liquid-card') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+  -webkit-backdrop-filter:url('#ms-liquid-card') blur(var(--tune-chrome-blur, 20px)) saturate(var(--tune-chrome-sat, 100%));
+}

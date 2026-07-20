@@ -100,22 +100,15 @@ export class CameraStoreService {
   async boot(): Promise<void> {
     if (this.booted) return;
     this.booted = true;
-    let dbTried = false;
-    for (let i = 0; i < 40; i++) {
-      if (await this.pullOnce()) {
-        this.status$.next('synced');
-        return;
-      }
-      if (!dbTried) {
-        // engine asleep — the DATABASE mirror carries the durable copy of
-        // cameras + plans (walls) while we keep retrying the engine
-        dbTried = true;
-        await this.pullDbMirror();
-      }
-      await this.discovery.resolve(true); // engine may still be starting — rediscover
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-    this.status$.next('offline');
+    // The APP owns the floor plans in the DB now (Amjad 2026-07-18: "the app
+    // owns the floor plans in the database, independent of the engine" +
+    // "remove this [engine boot pull] for now").
+    // The engine is out of the boot path — its registry no longer overwrites
+    // ours on start. The DB mirror IS the source of truth; the engine still
+    // gets a best-effort write-through copy on save, and pullOnce() stays as a
+    // manual hook if we ever wire the engine back in.
+    await this.pullDbMirror();
+    this.status$.next('synced');
   }
 
   /** Durable DB copy of the registry document (walls/plans + cameras) —

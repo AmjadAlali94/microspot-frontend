@@ -1,0 +1,44 @@
+<div class="rv-panel">
+    <div class="rv-head">
+      <div class="rv-title">
+        {{ 'DASHBOARD.REVIEW_TITLE' | translate }}
+        <span class="rv-count" *ngIf="rows.length">{{ rows.length }}</span>
+      </div>
+      <button class="rv-x" [disabled]="saving" (click)="close()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <label class="rv-check rv-all" *ngIf="rows.length > 1">
+      <input type="checkbox" [checked]="allSelected" [disabled]="saving" (change)="toggleAll($event)">
+      <span>{{ 'DASHBOARD.REVIEW_SELECT_ALL' | translate }}</span>
+    </label>
+
+    <div class="rv-list">
+      <div class="rv-empty" *ngIf="!rows.length">{{ 'DASHBOARD.REVIEW_EMPTY' | translate }}</div>
+      <div class="rv-row" *ngFor="let r of rows" [class.is-done]="r.state === 'done'">
+        <label class="rv-check">
+          <input type="checkbox" [checked]="r.selected" [disabled]="saving || r.state === 'done'" (change)="toggleRow(r, $event)">
+        </label>
+        <i class="ti rv-ico" [ngClass]="r.chg.icon"></i>
+        <div class="rv-txt">
+          <b>{{ r.chg.title }}</b>
+          <span *ngIf="r.chg.detail">{{ r.chg.detail }}</span>
+        </div>
+        <span class="rv-state">
+          <i class="ti ti-loader-2 rv-spin" *ngIf="r.state === 'saving'"></i>
+          <i class="ti ti-check rv-ok" *ngIf="r.state === 'done'"></i>
+          <span class="rv-fail" *ngIf="r.state === 'failed'">{{ 'DASHBOARD.CHG_FAILED' | translate }}</span>
+          <button class="rv-discard" *ngIf="!saving && r.state !== 'done'" [title]="'DASHBOARD.REVIEW_DISCARD' | translate" (click)="discard(r, $event)"><i class="ti ti-trash"></i></button>
+        </span>
+      </div>
+    </div>
+
+    <div class="rv-progress" *ngIf="saving || done > 0">
+      <div class="rv-progress-track"><div class="rv-progress-bar" [style.width.%]="pct"></div></div>
+      <span class="rv-progress-num">{{ done }}/{{ total }}</span>
+    </div>
+
+    <div class="rv-foot">
+      <lib-ui-button variant="secondary" [disabled]="saving" (click)="close()">{{ 'DASHBOARD.CANCEL' | translate }}</lib-ui-button>
+      <lib-ui-button variant="primary" [disabled]="saving || !selCount" (click)="save()">{{ saveLabel }}</lib-ui-button>
+    </div>
+</div>

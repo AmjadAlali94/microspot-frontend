@@ -1,0 +1,41 @@
+<div class="bp">
+  <div class="bp-stage" #stage [class.bp-stage-preview]="previewDoc">
+    <div class="bp-note" *ngIf="loading">{{ 'DASHBOARD.MODEL3D_LOADING' | translate }}</div>
+    <div class="bp-note" *ngIf="!loading && heightUnknown && !previewDoc">{{ 'DASHBOARD.MODEL3D_NO_HEIGHT' | translate }}</div>
+    <div class="bp-note" *ngIf="!loading && !heightUnknown && !model && !previewDoc">{{ 'DASHBOARD.MODEL3D_MISSING' | translate }}</div>
+    <!-- review badge: the viewer is showing the picked file, not what is saved -->
+    <div class="bp-preview-badge" *ngIf="previewDoc"><i class="ti ti-eye"></i> {{ 'DASHBOARD.MODEL3D_IMP_PREVIEW' | translate }}</div>
+  </div>
+
+  <!-- validation panel — errors block Save; warnings only inform -->
+  <div class="bp-import-report" *ngIf="importFileName && (importErrors.length || importWarnings.length)">
+    <div class="bp-imp-file">{{ importFileName }}</div>
+    <div class="bp-imp-err" *ngFor="let e of importErrors"><i class="ti ti-alert-triangle"></i> {{ ('DASHBOARD.' + e) | translate }}</div>
+    <div class="bp-imp-warn" *ngFor="let w of importWarnings"><i class="ti ti-info-circle"></i> {{ ('DASHBOARD.' + w) | translate }}</div>
+  </div>
+
+  <!-- review bar: save the previewed design, or discard and go back -->
+  <div class="bp-actions" *ngIf="previewDoc; else normalActions">
+    <lib-ui-button variant="primary" [disabled]="importSaving" (click)="saveImport()">
+      {{ (importSaving ? 'DASHBOARD.MODEL3D_IMP_SAVING' : 'DASHBOARD.MODEL3D_IMP_SAVE') | translate }}
+    </lib-ui-button>
+    <lib-ui-button variant="secondary" [disabled]="importSaving" (click)="discardImport()">
+      {{ 'DASHBOARD.MODEL3D_IMP_DISCARD' | translate }}
+    </lib-ui-button>
+  </div>
+
+  <ng-template #normalActions>
+    <div class="bp-actions">
+      <lib-ui-button variant="secondary" [disabled]="!model" (click)="download()">
+        {{ 'DASHBOARD.MODEL3D_DOWNLOAD' | translate }}
+      </lib-ui-button>
+      <lib-ui-button variant="secondary" [disabled]="loading" (click)="refresh.emit()">
+        {{ 'DASHBOARD.MODEL3D_REFRESH' | translate }}
+      </lib-ui-button>
+      <lib-ui-button variant="secondary" (click)="pickFile()">
+        {{ 'DASHBOARD.MODEL3D_UPLOAD' | translate }}
+      </lib-ui-button>
+      <input #fileInput type="file" accept=".geojson,.json,application/geo+json,application/json" hidden (change)="onFile($event)">
+    </div>
+  </ng-template>
+</div>
